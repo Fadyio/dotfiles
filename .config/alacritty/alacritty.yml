@@ -332,6 +332,9 @@ color_schemes:
       - { index: 16, color: '#FAB387' }
       - { index: 17, color: '#F5E0DC' }
 
+
+
+colors: *macchiato
 font:
   # Normal (roman) font face
   normal:
@@ -364,4 +367,4 @@ font:
   #  x: 0
   #  y: 0
 
-colors: *macchiato
+  
