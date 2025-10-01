@@ -1,5 +1,8 @@
 [general]
 live_config_reload = true
+import = [
+  "~/.config/alacritty/catppuccin-mocha.toml"
+]
 
 [font]
 size = 13
@@ -17,13 +20,6 @@ size = 13
 
 [terminal]
 shell = "/bin/zsh"
-
-[window]
-opacity = 0.9
-
-  [window.dimensions]
-  columns = 160
-  lines = 80
 
 [cursor]
 unfocused_hollow = false
