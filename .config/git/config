@@ -1,7 +1,7 @@
 [user]
   name =  Fady Nagh
   email = Fady@Fadyio.com
-  signingkey = B32E4B958EAB3137
+  ; signingkey lives in ~/.config/git/config.local (machine-local, gitignored)
 
 [core]
   editor = nvim
@@ -32,17 +32,13 @@
   navigate = true            # Enable navigation between diff sections
   side-by-side = true        # Show diffs side by side
 
-[difftool]
-  prompt = false             # Don't ask before launching difftool
-
 [diff]
   algorithm = histogram      # Use histogram diff algorithm (better than default)
   colorMoved = plain         # Color moved lines differently
-  mnemonicPrefix = true      # Use a/b/c/ prefixes instead of old/new
+  mnemonicPrefix = true      # Use i/w/c/o (index/worktree/commit/object) prefixes instead of a/b
   renames = true             # Detect renamed files during diff
 
 [push]
-  default = simple           # Push current branch to upstream branch of same name
   autoSetupRemote = true     # Auto-create upstream tracking branch when pushing
   followTags = true          # Include tags related to pushed branches
 
@@ -54,17 +50,8 @@
 [help]
   autocorrect = prompt       # Suggest corrections for mistyped commands
 
-[color]
-  ui = true                  # Enable color output in terminal
-
 [merge]
   conflictstyle = zdiff3
-
-[color "diff-highlight"]
-  oldNormal = red bold       # Format for unchanged parts of removed lines
-  oldHighlight = red bold 52 # Format for changed parts of removed lines
-  newNormal = green bold     # Format for unchanged parts of added lines
-  newHighlight = green bold 22 # Format for changed parts of added lines
 
 [color "diff"]
   meta = 11                  # Color for meta information
@@ -75,6 +62,17 @@
   new = green bold           # Color for added lines
   whitespace = red reverse   # Color for whitespace errors
 
-; Force GitHub to use SSH
+; Push to GitHub over SSH; fetch/clone HTTPS URLs stay anonymous HTTPS, so
+; fresh machines without an SSH key can still clone (e.g. zsh plugins).
 [url "ssh://git@github.com/"]
-  insteadOf = https://github.com/ # Convert HTTPS GitHub URLs to SSH automatically
+  pushInsteadOf = https://github.com/
+
+; Strips app-written version stamps from .pig/agent/settings.json on
+; `git add` (wired up in ~/.dotfiles/.gitattributes). Missing jq = no-op.
+[filter "pig-settings"]
+  clean = jq --indent 2 'del(.lastChangelogVersion, .extensionChangelogVersions)'
+  smudge = cat
+
+; Machine-local overrides (signing key, credential helpers, ...)
+[include]
+  path = ~/.config/git/config.local

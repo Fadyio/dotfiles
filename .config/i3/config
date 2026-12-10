@@ -2,7 +2,7 @@
 set $mod Mod4
 
 # start a terminal
-bindsym $mod+Return exec kitty
+bindsym $mod+Return exec rex
 
 # kill focused window
 bindsym $mod+Shift+q kill
@@ -85,8 +85,8 @@ for_window [window_role="pop-up"] floating enable
 for_window [window_role="task_dialog"] floating enable
 
 ##-- Autostart ---------------------------
-exec_always --no-startup-id 	~/.config/i3/autostart.sh
-exec_always --no-startup-id dunst
+exec --no-startup-id ~/.config/i3/autostart.sh
+exec --no-startup-id dunst
 
 ##-- Colors and Fonts------------------------------
 set $rosewater #f5e0dc
@@ -127,7 +127,7 @@ font pango: JetBrainsMono Nerd Font
 
 bar {
     position top
-    status_command /usr/bin/i3status-rs /home/f0dy/.config/i3status-rust/config.toml
+    status_command i3status-rs
   colors {
     background         $base
     statusline         $text
@@ -222,6 +222,7 @@ mode "Resize" {
 bindsym Left resize shrink width 10 px or 10 ppt
 bindsym Down resize grow height 10 px or 10 ppt
 bindsym Up resize shrink height 10 px or 10 ppt
+bindsym Right resize grow width 10 px or 10 ppt
 
 bindsym h resize shrink width 10 px or 10 ppt
 bindsym j resize grow height 10 px or 10 ppt

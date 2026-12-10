@@ -1,5 +1,4 @@
 .DS_Store
-.DS_Store
 .DS_Store?
 ._*
 .Spotlight-V100
@@ -15,3 +14,5 @@ npm-debug.log
 out/
 cmake-build-*/
 .idea_modules/
+# Qoder local files (private, not committed)
+*.local.md

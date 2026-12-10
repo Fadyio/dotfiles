@@ -1,4 +1,5 @@
 {
+    "global": { "show_in_menu_bar": false },
     "profiles": [
         {
             "complex_modifications": {
@@ -14,6 +15,21 @@
                                 },
                                 "parameters": { "basic.to_if_held_down_threshold_milliseconds": 500 },
                                 "to_if_alone": [{ "key_code": "application" }],
+                                "to_if_held_down": [{ "key_code": "f18" }],
+                                "type": "basic"
+                            }
+                        ]
+                    },
+                    {
+                        "description": "Hold Fn (Globe) for 500ms to trigger MacWhisper (laptop)",
+                        "manipulators": [
+                            {
+                                "from": {
+                                    "apple_vendor_top_case_key_code": "keyboard_fn",
+                                    "modifiers": { "optional": ["any"] }
+                                },
+                                "parameters": { "basic.to_if_held_down_threshold_milliseconds": 500 },
+                                "to_if_alone": [{ "apple_vendor_top_case_key_code": "keyboard_fn" }],
                                 "to_if_held_down": [{ "key_code": "f18" }],
                                 "type": "basic"
                             }

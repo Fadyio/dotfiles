@@ -1,11 +1,14 @@
 Assets
-Ansible
-install.sh
 LICENSE.md
 README.md
-.gitignore
-.gitmodules
-.git
-Scripts
-.DS_Store
 CONTRIBUTING.md
+\.gitignore
+\.gitattributes
+\.git
+\.DS_Store
+\.stowrc
+\.stow-local-ignore
+# Linked by hand as whole directories (see README): Pig needs a real
+# path, and Karabiner replaces a symlinked karabiner.json on save.
+^/\.pig
+^/\.config/karabiner
