@@ -45,4 +45,11 @@ history_filter = [
   "^doppler",
   "^qrencode",
   "^export",
+  "^printenv",
+  "^env( |$)",
+  "TOKEN=",
+  "SECRET=",
+  "API_KEY=",
+  "--token",
+  "gh auth token",
 ]

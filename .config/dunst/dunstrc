@@ -37,8 +37,6 @@
     max_icon_size = 96
     sticky_history = yes
     history_length = 6
-    dmenu = /usr/bin/dmenu -p dunst:
-    browser =  /usr/bin/microsoft-edge-stable -new-tab
     always_run_script = true
     title = Dunst
     class = Dunst

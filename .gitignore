@@ -1,51 +1,29 @@
-# Compiled Lua sources
-luac.out
-
-# luarocks build files
-*.src.rock
-*.zip
-*.tar.gz
-*.bak
-
-**/nvim**
-.DS_Store
-
-# Object files
-*.o
-*.os
-*.ko
-*.obj
-*.elf
-
-# Precompiled Headers
-*.gch
-*.pch
-
-# Libraries
-*.lib
-*.a
-*.la
-*.lo
-*.def
-*.exp
-
-# Shared objects (inc. Windows DLLs)
-*.dll
-*.so
-*.so.*
-*.dylib
-
-# Executables
-*.exe
-*.out
-*.app
-*.i*86
-*.x86_64
-*.hex
-
-.config/gh
-.config/mpv/watch_later
-local-patch
-patched-src
+# OS junk
 **/.DS_Store
+
+# Local tool state (never commit)
+.config/gh/
+.config/mpv/watch_later
+.config/git/config.local
 .ansible
+local-patch/
+patched-src/
+
+# Runtime state written into the (whole-directory) Karabiner link
+.config/karabiner/automatic_backups/
+
+# Pig agent dir lives here via the ~/.pig symlink, but holds sessions,
+# transcripts, caches and credentials. Only the small hand-made files
+# allowlisted below are force-added; everything else stays out.
+.pig/*
+!.pig/agent/
+.pig/agent/*
+!.pig/agent/settings.json
+!.pig/agent/keybindings.json
+!.pig/agent/AGENTS.md
+!.pig/agent/agents/
+.pig/agent/agents/*
+!.pig/agent/agents/reviewer.md
+!.pig/agent/themes/
+.pig/agent/themes/*
+!.pig/agent/themes/catppuccin-mocha.json

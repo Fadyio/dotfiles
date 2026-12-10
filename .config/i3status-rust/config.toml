@@ -42,7 +42,6 @@ idle_fg = "#a6e3a1"
 
 [[block]]
 block = "net"
-device = "eno1"
 [block.theme_overrides]
 idle_bg = "#1e1e2e"
 idle_fg = "#94e2d5"

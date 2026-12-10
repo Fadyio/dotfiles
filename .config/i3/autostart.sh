@@ -1,3 +1,4 @@
+#!/bin/sh
 copyq &
 maestral_qt &
 flameshot &

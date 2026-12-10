@@ -47,24 +47,33 @@
 
 **OS**: [Arch Linux](https://archlinux.org) And [Mac OS](https://www.apple.com/uk/macos/macos-sequoia)
 
-**Bar**: [i3status-rust](https://github.com/greshake/i3status-rust)
+**Bar (Linux)**: [i3status-rust](https://github.com/greshake/i3status-rust)
 
-**Notifications**: [dunst](https://github.com/dunst-project/dunst)
+**Notifications (Linux)**: [dunst](https://github.com/dunst-project/dunst)
 
-**Wallpaper Loader**: [Feh](https://feh.finalrewind.org)
+**Wallpaper Loader (Linux)**: [Feh](https://feh.finalrewind.org)
 
-**Terminal**: [Ghostty](https://ghostty.org)
+**Terminal**: [Rex](https://rex.superlogical.dev)
 
-**Search menu**: [Rofi](https://github.com/davatorium/rofi)
+**Editors**: Neovim (LazyVim) and [Zed](https://zed.dev)
 
-**Fetch script**: [neofetch](https://github.com/dylanaraps/neofetch)
+**Prompt**: [oh-my-posh](https://ohmyposh.dev) with [eza](https://github.com/eza-community/eza), [zoxide](https://github.com/ajeetdsouza/zoxide), [Atuin](https://atuin.sh), and [television](https://github.com/alexpasmantier/television)
 
 **Font**: [Nerd Font](https://www.nerdfonts.com/)
 
 **Theme and Wallpaper**: [catppuccin](https://github.com/catppuccin/catppuccin)
 
+Dependencies worth installing first (Homebrew names on macOS): `stow zsh tmux git neovim ghostty oh-my-posh eza zoxide atuin television yazi delta yt-dlp`.
 
-I use [GNU Stow](https://www.gnu.org/software/stow/) to manage my dotfiles.  It includes my `zsh`, `tmux`, `git`, `i3`, ... config files.
+I use [GNU Stow](https://www.gnu.org/software/stow/) to manage my dotfiles. It includes my `zsh`, `tmux`, `git`, `ghostty`, `zed`, `karabiner`, ... config files. Linux-only configs (i3, dunst, picom, keyd) are stowed harmlessly on macOS; delete those symlinks if they bother you.
+
+### Notes
+
+- **Neovim** is a LazyVim config tracked in `.config/nvim` (based on the LazyVim starter).
+- **Git signing key** is machine-local: create `~/.config/git/config.local` (gitignored) containing a `[user]` section with `signingkey = <your key id>`; the tracked config includes it if present.
+- **Pig** keeps its agent dir at `~/.pig` (a symlink into this repo). Only a few hand-made files under `.pig/agent/` are force-tracked (settings, keybindings, theme, agent prompt) — sessions, transcripts, models, and credentials are gitignored. Recreate the `pi` launcher symlink with `mkdir -p ~/.local/share/pig-as-pi && ln -s ~/.local/bin/pig ~/.local/share/pig-as-pi/pi`.
+- **Zsh plugins** are cloned into `~/.zplugins` on first shell start, pinned to commits in `.zshrc` (`ZPLUG_PINS`). Bumping a pin checks the new commit out on the next shell start.
+- **Yazi** flavors are pinned in `.config/yazi/package.toml`; run `ya pkg install` after stowing.
 
 ## How to Use
 
@@ -72,7 +81,7 @@ These instructions assume you have Git and GNU Stow installed.
 
 1. **Clone the repository:**
    ```bash
-   git clone --recursive https://github.com/fadyio/dotfiles.git ~/.dotfiles
+   git clone https://github.com/Fadyio/dotfiles.git ~/.dotfiles
    ```
 
 2. **Navigate to the cloned directory:**
@@ -82,13 +91,21 @@ These instructions assume you have Git and GNU Stow installed.
 
 3. **Install using Stow:**
    ```bash
+   stow -n -v .   # dry run first
    stow .
    ```
-   This will symlink the necessary files into your home directory.  If you only want specific parts, you can use `stow .zsh .zshrc` to only install the zsh configuration.
+   This symlinks everything not listed in `.stow-local-ignore` (README, LICENSE, Assets, …) into your home directory. `.stowrc` sets `--no-folding` and `--target=~`, so directories in `~` stay real and only files are linked; apps' runtime files then land in `~`, not in the repo. Remove with `stow -D .`. The repo stows as a single package.
+
+4. **Link the two whole directories Stow skips:**
+   ```bash
+   ln -s .dotfiles/.pig ~/.pig
+   ln -s ../.dotfiles/.config/karabiner ~/.config/karabiner
+   ```
+   Pig needs its agent dir reachable as one real path, and Karabiner replaces a symlinked `karabiner.json` on save, so both are linked as directories.
 
 
 ## License
 
-<p align="center"><a href="https://github.com/fadyio/dotfiles/blob/main/LICENSE"><img src="https://img.shields.io/static/v1.svg?style=for-the-badge&label=License&message=MIT&logoColor=d9e0ee&colorA=363a4f&colorB=b7bdf8"/></a></p>
+<p align="center"><a href="https://github.com/Fadyio/dotfiles/blob/main/LICENSE.md"><img src="https://img.shields.io/static/v1.svg?style=for-the-badge&label=License&message=MIT&logoColor=d9e0ee&colorA=363a4f&colorB=b7bdf8"/></a></p>
 
 Copyright (c) 2026 [@Fadyio.com](https://fadyio.com)

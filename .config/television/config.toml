@@ -6,8 +6,6 @@ tick_rate = 50
 default_channel = "files"
 # Maximum number of entries to keep in the search history. Set to 0 to disable history functionality.
 history_size = 0
-# When false: history navigation is scoped to the current channel
-global_history = false
 
 [ui]
 # Percentage of terminal space to allocate for the Television UI.
@@ -97,7 +95,7 @@ fallback_channel = "files"
 [shell_integration.channel_triggers]
 "alias" = ["alias", "unalias"]
 "env" = ["export", "unset"]
-"dirs" = ["cd", "ls", "rmdir", "z"]
+"dirs" = ["cd", "ls", "rmdir"]
 "files" = [
   "cat",
   "less",

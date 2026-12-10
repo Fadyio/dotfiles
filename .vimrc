@@ -19,10 +19,6 @@ nnoremap <silent> <Esc><Esc> <Esc>:nohlsearch<CR><Esc>
 vnoremap <silent> < <gv
 vnoremap <silent> > >gv
 
-" Move text up and down
-vnoremap <silent> <A-j> :m .+1<CR>==
-vnoremap <silent> <A-k> :m .-2<CR>==
-
 " Maintain the cursor position when yanking a visual selection
 " http://ddrscott.github.io/blog/2016/yank-without-jank/
 vnoremap <silent> y myy`y

@@ -9,7 +9,7 @@
       "x": ["workspace::SendKeystrokes", "\" _ x"],
 
       // Window Navigation (Fixed to correct Zed internal names)
-      "ctrl-h": "pane::ActivatePreviousItem", // or workspace::ActivatePaneLeft
+      "ctrl-h": "workspace::ActivatePaneLeft",
       "ctrl-j": "workspace::ActivatePaneDown",
       "ctrl-k": "workspace::ActivatePaneUp",
       "ctrl-l": "workspace::ActivatePaneRight",
@@ -58,20 +58,13 @@
   {
     "context": "ProjectPanel && not_editing",
     "bindings": {
-      // THE FIX: Jump back to the editor (Right) from the sidebar
-      "space e": "workspace::ActivatePaneRight",
+      // Jump back to the editor from the sidebar (inverse of the editor binding)
+      "space e": "project_panel::ToggleFocus",
 
       // Standard tree navigation
       "h": "project_panel::CollapseSelectedEntry",
       "l": "project_panel::ExpandSelectedEntry",
       "enter": "project_panel::OpenPermanent",
-    },
-  },
-  {
-    "context": "ProjectPanel",
-    "bindings": {
-      // From the explorer: Close it and go back to editor
-      "space e": "workspace::ToggleRightDock",
     },
   },
 ]
