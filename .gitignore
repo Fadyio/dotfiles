@@ -33,3 +33,10 @@ patched-src/
 .pig/agent/extensions/pig-dir-patches/*
 !.pig/agent/extensions/pig-dir-patches/index.js
 !.pig/agent/extensions/pig-dir-patches/patches.mjs
+!.pig/agent/extensions/magpie-classifier/
+.pig/agent/extensions/magpie-classifier/*
+!.pig/agent/extensions/magpie-classifier/index.js
+
+# pi-lens: only the config is tracked; its per-project cache is not.
+.pi-lens/*
+!.pi-lens/config.json
