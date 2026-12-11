@@ -1,0 +1,62 @@
+{
+  "ui": {
+    "compactLspStatus": false,
+    "hideLspStatus": false,
+    "issuesStatus": true
+  },
+  "widget": {
+    "visible": false,
+    "hideWhenClean": true
+  },
+  "ignore": [
+    "**/keybindings.json"
+  ],
+  "languages": {
+    "typescript": {
+      "lint": {
+        "tools": [
+          "oxlint"
+        ]
+      },
+      "format": {
+        "formatter": "oxfmt"
+      }
+    },
+    "typescriptreact": {
+      "lint": {
+        "tools": [
+          "oxlint"
+        ]
+      },
+      "format": {
+        "formatter": "oxfmt"
+      }
+    },
+    "javascript": {
+      "lint": {
+        "tools": [
+          "oxlint"
+        ]
+      },
+      "format": {
+        "formatter": "oxfmt"
+      }
+    },
+    "javascriptreact": {
+      "lint": {
+        "tools": [
+          "oxlint"
+        ]
+      },
+      "format": {
+        "formatter": "oxfmt"
+      }
+    }
+  },
+  "warningsAsErrors": {
+    "enabled": true
+  },
+  "guard": {
+    "enabled": true
+  }
+}
