@@ -27,3 +27,9 @@ patched-src/
 !.pig/agent/themes/
 .pig/agent/themes/*
 !.pig/agent/themes/catppuccin-mocha.json
+!.pig/agent/extensions/
+.pig/agent/extensions/*
+!.pig/agent/extensions/pig-dir-patches/
+.pig/agent/extensions/pig-dir-patches/*
+!.pig/agent/extensions/pig-dir-patches/index.js
+!.pig/agent/extensions/pig-dir-patches/patches.mjs
