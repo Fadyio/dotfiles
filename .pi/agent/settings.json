@@ -1,0 +1,26 @@
+{
+  "subagents": {
+    "defaultThinking": "max"
+  },
+  "defaultProvider": "magpie",
+  "defaultModel": "meta/muse-ember-1.1",
+  "$schema": "https://pi.dev/schemas/settings.schema.json",
+  "defaultTools": [
+    "+codemode",
+    "+tool_search"
+  ],
+  "hideThinkingBlock": false,
+  "defaultProjectTrust": "always",
+  "quietStartup": true,
+  "theme": "catppuccin-mocha",
+  "fullscreenScrollbar": "hidden",
+  "outputPad": 0,
+  "packages": [
+    "npm:pi-lens",
+    "npm:pi-subagents",
+    "npm:@adeildo/pi-look",
+    "npm:pi-web-access",
+    "npm:pi-context-decisions",
+    "./packages/pi-advisor-flow"
+  ]
+}

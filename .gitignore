@@ -12,30 +12,41 @@ patched-src/
 # Runtime state written into the (whole-directory) Karabiner link
 .config/karabiner/automatic_backups/
 
-# Pig agent dir lives here via the ~/.pig symlink, but holds sessions,
-# transcripts, caches and credentials. Only the small hand-made files
-# allowlisted below are force-added; everything else stays out.
-.pig/*
-!.pig/agent/
-.pig/agent/*
-!.pig/agent/settings.json
-!.pig/agent/keybindings.json
-!.pig/agent/AGENTS.md
-!.pig/agent/agents/
-.pig/agent/agents/*
-!.pig/agent/agents/reviewer.md
-!.pig/agent/themes/
-.pig/agent/themes/*
-!.pig/agent/themes/catppuccin-mocha.json
-!.pig/agent/extensions/
-.pig/agent/extensions/*
-!.pig/agent/extensions/pig-dir-patches/
-.pig/agent/extensions/pig-dir-patches/*
-!.pig/agent/extensions/pig-dir-patches/index.js
-!.pig/agent/extensions/pig-dir-patches/patches.mjs
-!.pig/agent/extensions/magpie-classifier/
-.pig/agent/extensions/magpie-classifier/*
-!.pig/agent/extensions/magpie-classifier/index.js
+# Pi agent dir lives here via the ~/.pi symlink. Only hand-written config is
+# tracked; credentials, sessions, the managed install and packages are not.
+.pi/*
+!.pi/.pi-lens.json
+!.pi/agent/
+.pi/agent/*
+!.pi/agent/settings.json
+!.pi/agent/keybindings.json
+!.pi/agent/AGENTS.md
+!.pi/agent/agents/
+.pi/agent/agents/*
+!.pi/agent/agents/reviewer.md
+!.pi/agent/agents/reviewer-readonly.js
+!.pi/agent/agents/reviewer-readonly.test.mjs
+!.pi/agent/pi-context-decisions/
+.pi/agent/pi-context-decisions/*
+!.pi/agent/pi-context-decisions/settings.json
+!.pi/agent/pi-context-decisions/allowlists.json
+!.pi/agent/themes/
+.pi/agent/themes/*
+!.pi/agent/themes/catppuccin-mocha.json
+!.pi/agent/extensions/
+.pi/agent/extensions/*
+!.pi/agent/extensions/magpie-classifier/
+.pi/agent/extensions/magpie-classifier/*
+!.pi/agent/extensions/magpie-classifier/index.js
+!.pi/agent/packages/
+.pi/agent/packages/*
+!.pi/agent/packages/pi-advisor-flow/
+!.pi/agent/packages/pi-advisor-flow/**
+.pi/agent/packages/pi-advisor-flow/node_modules/
+.pi/agent/packages/pi-advisor-flow/.DS_Store
+.pi/agent/packages/pi-advisor-flow/coverage/
+!.pi/agent/advisor.json
+
 
 # pi-lens: only the config is tracked; its per-project cache is not.
 .pi-lens/*
