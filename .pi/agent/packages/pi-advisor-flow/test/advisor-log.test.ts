@@ -65,11 +65,17 @@ describe("appendAdvisorLog", () => {
 
   test("survives a missing agent directory", async () => {
     const agentDir = freshAgentDir();
+    const missingDir = join(agentDir, "does-not-exist");
+
+    process.env.PI_CODING_AGENT_DIR = missingDir;
+    expect(existsSync(missingDir)).toBe(false);
+
     const { appendAdvisorLog } = await import("../src/tools/advisor-log.ts");
 
     expect(() =>
       appendAdvisorLog({ markdown: "Verdict: sound", model: "m", trigger: "manual" })
     ).not.toThrow();
-    expect(existsSync(join(agentDir, "advisor-log.md"))).toBe(true);
+    // appendAdvisorLog mkdirs the agent dir recursively before appending.
+    expect(existsSync(join(missingDir, "advisor-log.md"))).toBe(true);
   });
 });
