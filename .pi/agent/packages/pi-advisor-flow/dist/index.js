@@ -13909,7 +13909,7 @@ var assembleConsultationContext = async (options) => {
   const level = effectiveGitContextLevel(options.gitContext, allowed);
   const gitBudget = advisorGitContextBudget(contextMaxCharsRef, advisorGitContextMaxCharsRef);
   const changes = await collectGitContext(ctx.cwd, level, gitBudget, advisorRedactSecretsRef ? redactSecrets : undefined);
-  const changeText = advisorRepositoryContext(changes, options.gitContext ?? allowed, level, gitBudget);
+  const changeText = advisorRepositoryContext(changes, options.gitContext ?? level, level, gitBudget);
   const conversationBudget = Math.max(0, contextMaxCharsRef - changeText.length);
   const imageNonce = randomUUID2();
   const selection = freshConversation(ctx, conversationBudget, options.currentInvocationId, undefined, undefined, advisorToolPoliciesRef, advisorRedactSecretsRef, true, imageNonce);
@@ -16593,12 +16593,13 @@ var MAX_LOG_ADVICE_CHARS = 6000;
 var MAX_LOG_BYTES = 1048576;
 var advisorLogPath = () => join4(getAgentDir4(), "advisor-log.md");
 var formatEntry = (entry, now) => {
-  const advice = entry.markdown.length > MAX_LOG_ADVICE_CHARS ? `${entry.markdown.slice(0, MAX_LOG_ADVICE_CHARS)}
-[...truncated for log...]` : entry.markdown;
+  const redacted = redactSecrets(entry.markdown);
+  const advice = redacted.length > MAX_LOG_ADVICE_CHARS ? `${redacted.slice(0, MAX_LOG_ADVICE_CHARS)}
+[...truncated for log...]` : redacted;
   return [
     `## ${now.toISOString()} — ${entry.trigger}${entry.followUp ? " (follow-up)" : ""} — ${entry.model}`,
     "",
-    redactSecrets(advice),
+    advice,
     ""
   ].join(`
 `);

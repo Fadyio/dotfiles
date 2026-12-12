@@ -106,7 +106,9 @@ export const assembleConsultationContext = async (
   // outside the zero-byte Git budget so disabling disclosure cannot erase it.
   const changeText = advisorRepositoryContext(
     changes,
-    options.gitContext ?? allowed,
+    // Effective request (omitted defaults to summary, fork): keeps the
+    // withheld-context note honest about why a fuller view is absent.
+    options.gitContext ?? level,
     level,
     gitBudget
   );
