@@ -63,6 +63,29 @@ describe("appendAdvisorLog", () => {
     expect(log).toContain("[REDACTED SECRET]");
   });
 
+  test("redacts a secret straddling the truncation cut", async () => {
+    const agentDir = freshAgentDir();
+    const { appendAdvisorLog } = await import("../src/tools/advisor-log.ts");
+
+    // An AKIA key whose first 10 chars fall inside the 6000-char cap: the
+    // fragment alone no longer matches the AKIA pattern, so slicing before
+    // redacting would leak "AKIAZ9K8M7". Redact-first removes the full key
+    // (the marker itself then straddles the cut).
+    const padding = "x".repeat(5971);
+
+    appendAdvisorLog({
+      markdown: `Verdict: proceed\n\n${padding} AKIAZ9K8M7P4Q2X5R8T3`,
+      model: "m",
+      trigger: "manual",
+    });
+
+    const log = readFileSync(join(agentDir, "advisor-log.md"), "utf-8");
+
+    expect(log).not.toContain("AKIAZ9K8M7");
+    expect(log).toContain("[REDACTED");
+    expect(log).toContain("truncated for log");
+  });
+
   test("survives a missing agent directory", async () => {
     const agentDir = freshAgentDir();
     const missingDir = join(agentDir, "does-not-exist");

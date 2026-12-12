@@ -18,15 +18,18 @@ const MAX_LOG_BYTES = 1_048_576;
 const advisorLogPath = (): string => join(getAgentDir(), "advisor-log.md");
 
 const formatEntry = (entry: AdvisorLogEntry, now: Date): string => {
+  // Redact before slicing: slicing first could split a secret across the
+  // cut and let the fragment evade the redactor.
+  const redacted = redactSecrets(entry.markdown);
   const advice =
-    entry.markdown.length > MAX_LOG_ADVICE_CHARS
-      ? `${entry.markdown.slice(0, MAX_LOG_ADVICE_CHARS)}\n[...truncated for log...]`
-      : entry.markdown;
+    redacted.length > MAX_LOG_ADVICE_CHARS
+      ? `${redacted.slice(0, MAX_LOG_ADVICE_CHARS)}\n[...truncated for log...]`
+      : redacted;
 
   return [
     `## ${now.toISOString()} — ${entry.trigger}${entry.followUp ? " (follow-up)" : ""} — ${entry.model}`,
     "",
-    redactSecrets(advice),
+    advice,
     "",
   ].join("\n");
 };
