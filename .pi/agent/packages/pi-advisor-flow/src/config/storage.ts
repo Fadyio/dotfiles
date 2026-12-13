@@ -32,8 +32,6 @@ import {
 } from "./session-overrides.ts";
 import {
   advisorActivationRef,
-  advisorJevClassifierRef,
-  advisorJevFilterEnabledRef,
   setAdvisorOutcomeLoggingRef,
   setPersistedModelRefs,
 } from "./state.ts";
@@ -214,13 +212,36 @@ const readConfigCached = (path: string): AdvisorConfig => {
   return config;
 };
 
+const warnUnknownConfigKeys = (
+  ctx: ExtensionContext,
+  global: string,
+  globalConfig: AdvisorConfig
+) => {
+  const warningIdentity = `${global}:${configIdentity(global)}`;
+  const unknownKeys = unknownConfigKeys(globalConfig).filter(
+    (key) => !RESERVED_ADVISOR_JSON_KEYS.has(key)
+  );
+
+  if (
+    unknownKeys.length > 0 &&
+    ctx.hasUI &&
+    !warnedUnknownConfigIdentities.has(warningIdentity)
+  ) {
+    ctx.ui.notify(
+      `${t("notify.unknownConfigKeys.at", "Advisor configuration at")} ${global} ${t("notify.unknownConfigKeys.contains", "contains unrecognized key(s)")} ${unknownKeys.map((key) => JSON.stringify(key)).join(", ")}. ${t("notify.unknownConfigKeys.preserved", "They were preserved but ignored; check for typos or upgrade pi-advisor.")}`,
+      "warning"
+    );
+    warnedUnknownConfigIdentities.add(warningIdentity);
+  }
+};
+
+const readGlobalConfig = (global: string): AdvisorConfig | undefined =>
+  existsSync(global) ? readConfigCached(global) : undefined;
+
 export const loadConfig = (_ctx: ExtensionContext) => {
   resetDefaults();
   const global = join(getAgentDir(), "advisor.json");
-
-  const globalConfig = existsSync(global)
-    ? readConfigCached(global)
-    : undefined;
+  const globalConfig = readGlobalConfig(global);
 
   setPersistedModelRefs(
     configuredModelRef(globalConfig?.advisor),
@@ -229,40 +250,7 @@ export const loadConfig = (_ctx: ExtensionContext) => {
 
   if (globalConfig) {
     applyConfig(globalConfig);
-
-    const warningIdentity = `${global}:${configIdentity(global)}`;
-
-    if (
-      advisorJevFilterEnabledRef &&
-      !advisorJevClassifierRef &&
-      _ctx.hasUI &&
-      !warnedFilterWithoutClassifierIdentities.has(warningIdentity)
-    ) {
-      warnedFilterWithoutClassifierIdentities.add(warningIdentity);
-      _ctx.ui.notify(
-        t(
-          "notify.jevFilterNoClassifier.message",
-          "The Jev consultation filter is enabled but no Jev classifier is selected; consultations are not screened until you pick one in /advisor-settings."
-        ),
-        "warning"
-      );
-    }
-
-    const unknownKeys = unknownConfigKeys(globalConfig).filter(
-      (key) => !RESERVED_ADVISOR_JSON_KEYS.has(key)
-    );
-
-    if (
-      unknownKeys.length > 0 &&
-      _ctx.hasUI &&
-      !warnedUnknownConfigIdentities.has(warningIdentity)
-    ) {
-      _ctx.ui.notify(
-        `${t("notify.unknownConfigKeys.at", "Advisor configuration at")} ${global} ${t("notify.unknownConfigKeys.contains", "contains unrecognized key(s)")} ${unknownKeys.map((key) => JSON.stringify(key)).join(", ")}. ${t("notify.unknownConfigKeys.preserved", "They were preserved but ignored; check for typos or upgrade pi-advisor.")}`,
-        "warning"
-      );
-      warnedUnknownConfigIdentities.add(warningIdentity);
-    }
+    warnUnknownConfigKeys(_ctx, global, globalConfig);
   }
 
   // Repository-controlled project configuration is never applied. Models,
@@ -337,19 +325,23 @@ export const saveConfig = (
   const nextLoadedState = { ...current };
 
   if (!persistAdvisor) {
-    nextLoadedState.advisor = baseline
-      ? baseline.advisor
-      : configuredModelRef(
-          isString(existing.advisor) ? existing.advisor : undefined
-        );
+    if (baseline) {
+      nextLoadedState.advisor = baseline.advisor;
+    } else if (isString(existing.advisor)) {
+      nextLoadedState.advisor = configuredModelRef(existing.advisor);
+    } else {
+      nextLoadedState.advisor = undefined;
+    }
   }
 
   if (!persistExecutor) {
-    nextLoadedState.executor = baseline
-      ? baseline.executor
-      : configuredModelRef(
-          isString(existing.executor) ? existing.executor : undefined
-        );
+    if (baseline) {
+      nextLoadedState.executor = baseline.executor;
+    } else if (isString(existing.executor)) {
+      nextLoadedState.executor = configuredModelRef(existing.executor);
+    } else {
+      nextLoadedState.executor = undefined;
+    }
   }
 
   loadedConfigState = nextLoadedState;

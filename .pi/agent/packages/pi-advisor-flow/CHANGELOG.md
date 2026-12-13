@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## Unreleased
 
+## 0.19.0 - 2026-12-13
+
+Removed the advisor Jev feature entirely (this fork): the classifier consultation filter, the proactive turn gate, all `advisorJev*` settings, the Jev settings UI, the `src/jev/*` clients/key stores, and session Jev accounting are gone. `advisor.json` keys from older versions are now unknown fields (preserved, warned, ignored). What remains is free and local: identical-question repeat dedup (`force: true` still bypasses it), the plan/failure/completion/nudge gates, and the loop gate. Classifier-based skill/tool picking now lives only in `pi-context-decisions` (direct Clef Flash via Magpie). BREAKING for the settings UI/API: `getAdvisorSettings()` no longer returns `jev*` fields, and `AdvisorToolDetails` no longer carries `jev`.
+
 ## 0.18.3 - 2026-12-12
 
 Fork of upstream `pi-advisor-flow` 0.18.2 (philipbrembeck/pi-advisor, MIT) applying the Cursor Advisor plugin's checkpoint protocol. Vendored and maintained locally; upstream attribution preserved in `LICENSE`.

@@ -91,65 +91,28 @@ const completeUsageSnapshot = <Input>(usage: Input) => {
   return { snapshot, usage };
 };
 
-const cleanUsage = (usage: Usage): Usage => {
-  const { cost } = usage;
+const piUsageCost = (
+  cost: RecordValue | undefined,
+  total: number | undefined
+): Usage["cost"] => ({
+  cacheRead: finite(cost?.cacheRead) ?? 0,
+  cacheWrite: finite(cost?.cacheWrite) ?? 0,
+  input: finite(cost?.input) ?? 0,
+  output: finite(cost?.output) ?? 0,
+  total: total ?? 0,
+});
 
-  const totalTokens =
-    usage.input + usage.output + usage.cacheRead + usage.cacheWrite;
+const applyOptionalUsageFields = (piUsage: Usage, usage: RecordValue) => {
+  const cacheWrite1h = finite(usage.cacheWrite1h);
+  const reasoning = finite(usage.reasoning);
 
-  return {
-    cacheRead: usage.cacheRead,
-    cacheWrite: usage.cacheWrite,
-    cost: {
-      cacheRead: cost.cacheRead,
-      cacheWrite: cost.cacheWrite,
-      input: cost.input,
-      output: cost.output,
-      total: cost.total,
-    },
-    input: usage.input,
-    output: usage.output,
-    totalTokens,
-  };
-};
-
-export const combineAdvisorAndClassifierUsage = (
-  advisor: Usage | undefined,
-  classifier: Usage | undefined
-): Usage | undefined => {
-  if (!(advisor || classifier)) {
-    return undefined;
+  if (cacheWrite1h !== undefined) {
+    piUsage.cacheWrite1h = cacheWrite1h;
   }
 
-  const left = advisor ? cleanUsage(advisor) : undefined;
-  const right = classifier ? cleanUsage(classifier) : undefined;
-
-  if (!left) {
-    return right;
+  if (reasoning !== undefined) {
+    piUsage.reasoning = reasoning;
   }
-
-  if (!right) {
-    return left;
-  }
-
-  return {
-    cacheRead: left.cacheRead + right.cacheRead,
-    cacheWrite: left.cacheWrite + right.cacheWrite,
-    cost: {
-      cacheRead: left.cost.cacheRead + right.cost.cacheRead,
-      cacheWrite: left.cost.cacheWrite + right.cost.cacheWrite,
-      input: left.cost.input + right.cost.input,
-      output: left.cost.output,
-      total:
-        left.cost.total +
-        right.cost.input +
-        right.cost.cacheRead +
-        right.cost.cacheWrite,
-    },
-    input: left.input + right.input,
-    output: left.output + right.output,
-    totalTokens: left.totalTokens + right.totalTokens,
-  };
 };
 
 export const advisorUsageForPi = <Input>(usage: Input): Usage | undefined => {
@@ -160,11 +123,7 @@ export const advisorUsageForPi = <Input>(usage: Input): Usage | undefined => {
   }
 
   const { snapshot } = complete;
-
-  const cost = isRecordOf(complete.usage.cost)
-    ? complete.usage.cost
-    : undefined;
-
+  const cost = isRecordOf(complete.usage.cost) ? complete.usage.cost : undefined;
   const input = snapshot.input ?? 0;
   const output = snapshot.output ?? 0;
   const cacheRead = snapshot.cacheRead ?? 0;
@@ -173,29 +132,13 @@ export const advisorUsageForPi = <Input>(usage: Input): Usage | undefined => {
   const piUsage: Usage = {
     cacheRead,
     cacheWrite,
-    cost: {
-      cacheRead: finite(cost?.cacheRead) ?? 0,
-      cacheWrite: finite(cost?.cacheWrite) ?? 0,
-      input: finite(cost?.input) ?? 0,
-      output: finite(cost?.output) ?? 0,
-      total: snapshot.cost ?? 0,
-    },
+    cost: piUsageCost(cost, snapshot.cost),
     input,
     output,
-    totalTokens:
-      snapshot.totalTokens ?? input + output + cacheRead + cacheWrite,
+    totalTokens: snapshot.totalTokens ?? input + output + cacheRead + cacheWrite,
   };
 
-  const cacheWrite1h = finite(complete.usage.cacheWrite1h);
-  const reasoning = finite(complete.usage.reasoning);
-
-  if (cacheWrite1h !== undefined) {
-    piUsage.cacheWrite1h = cacheWrite1h;
-  }
-
-  if (reasoning !== undefined) {
-    piUsage.reasoning = reasoning;
-  }
+  applyOptionalUsageFields(piUsage, complete.usage);
 
   return piUsage;
 };

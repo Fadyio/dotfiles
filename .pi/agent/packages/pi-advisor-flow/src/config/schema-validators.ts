@@ -1,15 +1,11 @@
 import { isString } from "../content-utils.ts";
-import { normalizeJevBaseUrl } from "../jev/base-url.ts";
 import {
   ADVISOR_TOOL_POLICIES,
   GATE_FAILURE_MODES,
-  JEV_TRANSPORTS,
   MAX_CONTEXT_MAX_CHARS,
-  MAX_JEV_TIMEOUT_MS,
   MAX_SCOUT_TIMEOUT_MS,
   TRACKED_FILE_HANDOFF_MODES,
 } from "./types.ts";
-import type { JevTransport } from "./types.ts";
 
 const isNonEmptyModel = (model: unknown): model is string =>
   typeof model === "string" && model.trim().length > 0;
@@ -74,45 +70,8 @@ export const isValidToolResultMaxLines = (value: unknown): value is number =>
 export const isValidToolResultMaxBytes = (value: unknown): value is number =>
   isValidNonNegativeSafeInteger(value);
 
-export const isValidJevTimeoutMs = (value: unknown): value is number =>
-  typeof value === "number" &&
-  Number.isSafeInteger(value) &&
-  value >= 1 &&
-  value <= MAX_JEV_TIMEOUT_MS;
-
 export const isValidScoutTimeoutMs = (value: unknown): value is number =>
   typeof value === "number" &&
   Number.isSafeInteger(value) &&
   value >= 1 &&
   value <= MAX_SCOUT_TIMEOUT_MS;
-
-export const isValidJevDigestMaxChars = (value: unknown): value is number =>
-  isValidNonNegativeSafeInteger(value);
-
-export const isValidJevPricePerMtok = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value) && value > 0;
-
-export const isValidJevSkipConfidence = (value: unknown): value is number =>
-  typeof value === "number" &&
-  Number.isFinite(value) &&
-  value >= 0.5 &&
-  value <= 1;
-
-export const isValidJevNoulMargin = (value: unknown): value is number =>
-  typeof value === "number" &&
-  Number.isFinite(value) &&
-  value >= 0 &&
-  value <= 0.5;
-
-const JEV_TRANSPORT_NAMES = new Set<string>(JEV_TRANSPORTS);
-
-export const isValidJevTransport = (value: unknown): value is JevTransport =>
-  isString(value) && JEV_TRANSPORT_NAMES.has(value);
-
-/** An empty value clears the endpoint; anything else must be a usable Base URL. */
-export const isValidJevBaseUrl = (value: unknown): value is string =>
-  isString(value) &&
-  (value.trim() === "" || normalizeJevBaseUrl(value).baseUrl !== undefined);
-
-export const isValidJevKeyProvider = (value: unknown): value is string =>
-  isString(value) && (value.trim() === "" || !/\s/u.test(value.trim()));

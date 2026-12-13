@@ -51,7 +51,7 @@ export const registerAdvisorConfigurationTool = (
 ) => {
   runtime.pi.registerTool({
     description:
-      "Read or update pi-advisor settings at the user's request. Start with action=read to inspect current effective settings, persisted global overrides, and writable keys. For action=update, pass a sparse changes object using exact keys from writableKeys; use null to remove a saved override and restore the extension default. Every changing update previews global old-to-new values and requires user confirmation. Model settings open the existing interactive model picker; supplied model strings are proposed selections, not approval. Jev classifier/credential setup must use /advisor-settings, and outcome logging must be changed by itself through its dedicated consent path.",
+      "Read or update pi-advisor settings at the user's request. Start with action=read to inspect current effective settings, persisted global overrides, and writable keys. For action=update, pass a sparse changes object using exact keys from writableKeys; use null to remove a saved override and restore the extension default. Every changing update previews global old-to-new values and requires user confirmation. Model settings open the existing interactive model picker; supplied model strings are proposed selections, not approval. Outcome logging must be changed by itself through its dedicated consent path.",
     async execute(_id, params, signal, _onUpdate, ctx) {
       if (params.action === "read") {
         if (params.changes) {
@@ -81,7 +81,7 @@ export const registerAdvisorConfigurationTool = (
     promptGuidelines: [
       "Use advisor_config when the user asks to inspect or change pi-advisor settings. Read before updates when the current value affects the requested outcome.",
       "Send only settings the user asked to change. advisor_config asks for confirmation before writing and preserves unrelated settings; do not edit advisor.json directly.",
-      "Wait for advisor_config to report a successful update before saying a setting changed. Use /advisor-settings for Jev classifier/credential setup.",
+      "Wait for advisor_config to report a successful update before saying a setting changed. Use /advisor-settings.",
     ],
     promptSnippet: "Read or change the user's pi-advisor configuration",
     renderCall: () =>

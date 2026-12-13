@@ -1,11 +1,6 @@
 import { AdvisorFollowUpCache } from "./follow-up.ts";
-import type {
-  AdvisorFollowUpLookup,
-  AdvisorFollowUpPayload,
-} from "./follow-up.ts";
+import type { AdvisorFollowUpPayload } from "./follow-up.ts";
 import { t } from "./i18n.ts";
-import { AdvisorJevLedgerState } from "./jev/ledger.ts";
-import type { AdvisorJevUsage } from "./jev/ledger.ts";
 import { normalizedToolSignature } from "./tool-input-normalization.ts";
 import {
   addAdvisorUsage,
@@ -24,7 +19,7 @@ export type { NormalizedToolInput } from "./tool-input-normalization.ts";
 
 export type GateDecision = "proceed" | "revise" | "blocked";
 
-export type ConsultationTrigger = "manual" | "executor-requested" | "turn-gate";
+export type ConsultationTrigger = "manual" | "executor-requested";
 
 export type GateTrigger =
   "repeated-tool-call" | "completion-review" | "custom-rule";
@@ -101,6 +96,43 @@ const freshPendingEdits = (): PendingEditsState => ({
   nudged: false,
 });
 
+const PATH_BOUNDARY_BEFORE = new Set([" ", "\t", "\n", "\r", "\"", "'", "`", "(", "[", "]"]);
+const PATH_BOUNDARY_AFTER = new Set([
+  " ",
+  "\t",
+  "\n",
+  "\r",
+  "\"",
+  "'",
+  "`",
+  ")",
+  ",",
+  ";",
+  ":",
+  "!",
+  "?",
+  "]",
+]);
+
+/** Plain substring scan with the same boundary rules as the old regex. */
+const mentionsPath = (advice: string, path: string): boolean => {
+  if (!path) return false;
+  let from = 0;
+  for (;;) {
+    const index = advice.indexOf(path, from);
+    if (index === -1) return false;
+    const beforeOk = index === 0 || PATH_BOUNDARY_BEFORE.has(advice[index - 1] ?? "");
+    const afterIndex = index + path.length;
+    const afterChar = advice[afterIndex];
+    const afterOk =
+      afterChar === undefined ||
+      PATH_BOUNDARY_AFTER.has(afterChar) ||
+      (afterChar === "." && afterIndex + 1 < advice.length && /\s/u.test(advice[afterIndex + 1] ?? ""));
+    if (beforeOk && afterOk) return true;
+    from = index + 1;
+  }
+};
+
 export class AdvisorSessionState {
   #repetition = freshRepetition();
   #blockedReason?: string;
@@ -109,14 +141,14 @@ export class AdvisorSessionState {
   #consumedCalls = 0;
   #callReservations = new Set<string>();
   #pendingEdits = freshPendingEdits();
-  readonly #jev = new AdvisorJevLedgerState();
-  readonly #followUps: AdvisorFollowUpCache;
+  #lastSkip: { normalizedQuestion?: string; turn: number } | undefined;
+  readonly followUps: AdvisorFollowUpCache;
   #sessionTurnOrdinal = 0;
   #turnsSinceConsultation = 0;
   sessionToolsEnabled = false;
 
   constructor(now?: () => number) {
-    this.#followUps = new AdvisorFollowUpCache(now);
+    this.followUps = new AdvisorFollowUpCache(now);
   }
 
   resetTask() {
@@ -128,8 +160,8 @@ export class AdvisorSessionState {
     this.#consumedCalls = 0;
     this.#callReservations.clear();
     this.#pendingEdits = freshPendingEdits();
-    this.#jev.reset();
-    this.#followUps.clear();
+    this.#lastSkip = undefined;
+    this.followUps.clear();
     this.#sessionTurnOrdinal = 0;
     this.#turnsSinceConsultation = 0;
   }
@@ -218,15 +250,11 @@ export class AdvisorSessionState {
   }
 
   advanceFollowUpToolCall() {
-    this.#followUps.advanceToolCall();
+    this.followUps.advanceToolCall();
   }
 
   clearFollowUps() {
-    this.#followUps.clear();
-  }
-
-  followUpFor(adviceId: string): AdvisorFollowUpLookup {
-    return this.#followUps.get(adviceId);
+    this.followUps.clear();
   }
 
   captureFollowUp(
@@ -234,7 +262,7 @@ export class AdvisorSessionState {
     payload: AdvisorFollowUpPayload,
     replacesAdviceId?: string
   ) {
-    this.#followUps.capture(adviceId, payload, replacesAdviceId);
+    this.followUps.capture(adviceId, payload, replacesAdviceId);
   }
 
   /** Counts one completed executor turn on both turn counters. The ordinal
@@ -307,7 +335,6 @@ export class AdvisorSessionState {
     id: string,
     advice: string,
     trigger: ConsultationTrigger,
-    draft = false,
     normalizedQuestion?: string
   ) {
     const issued: IssuedAdvice = { advice, trigger };
@@ -318,10 +345,10 @@ export class AdvisorSessionState {
 
     this.#ledger.issued.set(id, issued);
     this.#ledger.lastAdvice = advice;
+  }
 
-    if (draft) {
-      this.#ledger.draftConsultations += 1;
-    }
+  noteDraftConsultation() {
+    this.#ledger.draftConsultations += 1;
   }
 
   /** Returns earlier advice for an exactly-matching normalized question. */
@@ -347,15 +374,7 @@ export class AdvisorSessionState {
       return false;
     }
 
-    const mentioned = paths.every((path) => {
-      const escaped = path.replaceAll(/[.*+?^${}()|[\]\\]/gu, "\\$&");
-
-      const boundary = `(^|[\\s"'\`()\\[])${
-        escaped
-      }(?=$|[\\s"'\`),;:!?\\]]|\\.(?=\\s|$))`;
-
-      return new RegExp(boundary, "u").test(advice);
-    });
+    const mentioned = paths.every((path) => mentionsPath(advice, path));
 
     if (!mentioned) {
       return false;
@@ -439,7 +458,6 @@ export class AdvisorSessionState {
         [
           "manual",
           "executor-requested",
-          "turn-gate",
           "repeated-tool-call",
           "completion-review",
           "custom-rule",
@@ -450,48 +468,27 @@ export class AdvisorSessionState {
     );
   }
 
-  recordJevFilterAllowed() {
-    this.#jev.recordFilterAllowed();
-  }
-  recordJevFilterSkipped(repeat: boolean, normalizedQuestion?: string) {
-    this.#jev.recordFilterSkipped(
-      repeat,
-      normalizedQuestion,
-      this.#sessionTurnOrdinal
-    );
-  }
-  get lastJevSkip() {
-    return this.#jev.lastSkip;
-  }
-  recordJevFilterOverride() {
-    this.#jev.recordFilterOverride();
-  }
-  recordJevFilterFailure() {
-    this.#jev.recordFilterFailure();
-  }
-  recordJevFilterUsage(usage: AdvisorJevUsage) {
-    this.#jev.recordFilterUsage(usage);
+  /** Local (network-free) repeat tracking for the consultation dedup. */
+  recordRepeatSkipped(normalizedQuestion?: string) {
+    const skip: { normalizedQuestion?: string; turn: number } = {
+      turn: this.#sessionTurnOrdinal,
+    };
+
+    if (normalizedQuestion) {
+      skip.normalizedQuestion = normalizedQuestion;
+    }
+
+    this.#lastSkip = skip;
   }
 
-  recordJevGateCheck(usage?: AdvisorJevUsage) {
-    this.#jev.recordGateCheck(usage);
-  }
-  recordJevGateConsultation() {
-    this.#jev.recordGateConsultation();
-  }
-  recordJevGateFailure() {
-    this.#jev.recordGateFailure();
+  get lastSkip() {
+    return this.#lastSkip;
   }
 
   summary(limit: number | undefined) {
     const { invocations, totals } = this.#usage;
-    const jevLines = this.#jev.summaryLines(invocations);
 
-    if (
-      invocations.length === 0 &&
-      this.#repetition.interventions === 0 &&
-      jevLines.length === 0
-    ) {
+    if (invocations.length === 0 && this.#repetition.interventions === 0) {
       return;
     }
 
@@ -529,7 +526,6 @@ export class AdvisorSessionState {
       `${t("sessionSummary.loopMatching.label", "Loop matching: normalized tool signatures;")} ${this.#repetition.interventions} ${t("sessionSummary.loopMatching.gateIntervention", "gate intervention")}${this.#repetition.interventions === 1 ? "" : "s"}`,
       `${t("sessionSummary.executionEffects.label", "Execution effects:")} ${effects("tool-blocked")} ${t("sessionSummary.executionEffects.toolBlocked", "tool blocked")}, ${effects("session-blocked")} ${t("sessionSummary.executionEffects.sessionsBlocked", "sessions blocked")}, ${effects("continued")} ${t("sessionSummary.executionEffects.continued", "continued")}`,
       `${t("sessionSummary.failures.label", "Failures:")} ${failures.length ? failures.join(", ") : t("sessionSummary.none", "none")}`,
-      ...jevLines,
     ].join("\n");
   }
 }

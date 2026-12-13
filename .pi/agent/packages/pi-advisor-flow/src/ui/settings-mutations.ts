@@ -118,9 +118,13 @@ const applyCoreMutation = (
 
     case "toolPolicies": {
       // SAFETY: the value originates from the settings submenu's previously validated JSON editor.
-      settings.toolPolicies = JSON.parse(
-        value
-      ) as AdvisorSettings["toolPolicies"];
+      try {
+        settings.toolPolicies = JSON.parse(
+          value
+        ) as AdvisorSettings["toolPolicies"];
+      } catch {
+        return false;
+      }
 
       return true;
     }
@@ -202,73 +206,6 @@ const applyNumericMutation = (
   }
 };
 
-const applyJevMutation = (
-  settings: AdvisorSettings,
-  id: string,
-  value: string
-): boolean => {
-  switch (id) {
-    case "jevFilter": {
-      settings.jevFilterEnabled = value === "On";
-
-      return true;
-    }
-
-    case "jevFilterSkipConfidence": {
-      settings.jevFilterSkipConfidence = Number(value);
-
-      return true;
-    }
-
-    case "jevFilterNoulMargin": {
-      settings.jevFilterNoulMargin = Number(value);
-
-      return true;
-    }
-
-    case "jevFilterOverrideWindow": {
-      settings.jevFilterOverrideWindow = Number(value.replace(" turns", ""));
-
-      return true;
-    }
-
-    case "jevTurnGateEveryTurns": {
-      settings.jevTurnGateEveryTurns =
-        value === "Off" ? 0 : Number(value.replaceAll(/[^0-9]/gu, ""));
-
-      return true;
-    }
-
-    case "jevTurnGateNoulThreshold": {
-      settings.jevTurnGateNoulThreshold = Number(value);
-
-      return true;
-    }
-
-    case "jevTimeoutMs": {
-      settings.jevTimeoutMs = Number(value);
-
-      return true;
-    }
-
-    case "scoutTimeoutMs": {
-      settings.scoutTimeoutMs = Number(value);
-
-      return true;
-    }
-
-    case "jevDigestMaxChars": {
-      settings.jevDigestMaxChars = Number(value);
-
-      return true;
-    }
-
-    default: {
-      return false;
-    }
-  }
-};
-
 export const mutateAdvisorSettings = (
   settings: AdvisorSettings,
   id: string,
@@ -284,10 +221,6 @@ export const mutateAdvisorSettings = (
   }
 
   if (applyNumericMutation(settings, id, value)) {
-    return;
-  }
-
-  if (applyJevMutation(settings, id, value)) {
     return;
   }
 

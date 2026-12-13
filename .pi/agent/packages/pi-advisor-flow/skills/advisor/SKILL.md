@@ -32,7 +32,7 @@ In pi-advisor-flow terms: you are the **Executor**, the separate model is the **
 
 The Advisor is whatever `advisor` is configured to (see `/advisor-models`); it does not have to be the model you are chatting with, and same-model consultations are skipped by default to avoid redundant calls. The default in this fork is a frontier group model at `xhigh` effort with an optional fallback model for provider failures. Executor model changes are pins saved in config; they take effect when `/advisor` activates. If a consultation is skipped, check whether Executor and Advisor are the same provider/model.
 
-To inspect or change settings through chat, use the `advisor_config` tool: read first, then a sparse update with only the requested keys, and wait for the user's confirmation. Model fields open the interactive picker; Jev classifier setup stays in `/advisor-settings`. Never edit `advisor.json` by hand.
+To inspect or change settings through chat, use the `advisor_config` tool: read first, then a sparse update with only the requested keys, and wait for the user's confirmation. Model fields open the interactive picker; Never edit `advisor.json` by hand.
 
 ## Checkpoints
 
@@ -93,5 +93,5 @@ Report each consult to the user in one or two lines: `Advisor (<model>): <verdic
 ## Troubleshooting
 
 - Skipped consult: Executor and Advisor are the same provider/model (skipped by default), budget exhausted, or the model is not whitelisted. Check `/advisor-models` and `/advisor-settings`.
-- Automatic reviews do not run: check Simple mode, that advisor tools are enabled, the relevant gate setting, and (for the Jev turn gate) that a classifier is selected.
+- Automatic reviews do not run: check Simple mode, that advisor tools are enabled, the relevant gate setting,.
 - `/advisor` asks for a model: no available Advisor is configured; choose one rather than assuming a default.

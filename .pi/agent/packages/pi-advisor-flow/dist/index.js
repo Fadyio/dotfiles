@@ -8,27 +8,8 @@ var MAX_CONTEXT_MAX_CHARS = Number.MAX_SAFE_INTEGER;
 var DEFAULT_ADVISOR_TOOL_RESULT_MAX_LINES = PI_DEFAULT_MAX_LINES;
 var DEFAULT_ADVISOR_TOOL_RESULT_MAX_BYTES = PI_DEFAULT_MAX_BYTES;
 var DEFAULT_ADVISOR_GIT_CONTEXT_MAX_CHARS = 20000;
-var DEFAULT_JEV_MODEL = "jev-latest";
-var JEV_API_KEY_CLASSIFIER = "jev-api-key";
-var DEFAULT_JEV_TIMEOUT_MS = 8000;
 var DEFAULT_SCOUT_TIMEOUT_MS = 30000;
 var MAX_SCOUT_TIMEOUT_MS = 2147483647;
-var MAX_JEV_TIMEOUT_MS = 2147483647;
-var DEFAULT_JEV_DIGEST_MAX_CHARS = 4000;
-var DEFAULT_JEV_PRICE_PER_MTOK = 0.042;
-var DEFAULT_JEV_FILTER_SKIP_CONFIDENCE = 0.85;
-var DEFAULT_JEV_FILTER_NOUL_MARGIN = 0.35;
-var DEFAULT_JEV_FILTER_OVERRIDE_WINDOW = 10;
-var DEFAULT_JEV_TURN_GATE_EVERY_TURNS = 0;
-var DEFAULT_JEV_TURN_GATE_NOUL_THRESHOLD = 0.8;
-var DEFAULT_JEV_TRANSPORT = "auto";
-var JEV_TRANSPORTS = [
-  "auto",
-  "typesafe",
-  "openrouter",
-  "openai-decisions",
-  "typesafe-compatible"
-];
 var ADVISOR_TOOL_POLICIES = [
   "full",
   "summary",
@@ -73,21 +54,6 @@ var advisorActivationRef = "persistent";
 var alwaysOnRef = false;
 var advisorFailureModeRef = "block-session";
 var advisorHerdrIntegrationRef = true;
-var advisorJevFilterEnabledRef = false;
-var advisorJevFilterSkipConfidenceRef = DEFAULT_JEV_FILTER_SKIP_CONFIDENCE;
-var advisorJevFilterNoulMarginRef = DEFAULT_JEV_FILTER_NOUL_MARGIN;
-var advisorJevFilterOverrideWindowRef = DEFAULT_JEV_FILTER_OVERRIDE_WINDOW;
-var advisorJevModelRef = DEFAULT_JEV_MODEL;
-var advisorJevClassifierRef;
-var advisorJevClassifierModeRef = "pi";
-var advisorJevTimeoutMsRef = DEFAULT_JEV_TIMEOUT_MS;
-var advisorJevDigestMaxCharsRef = DEFAULT_JEV_DIGEST_MAX_CHARS;
-var advisorJevPricePerMtokRef = DEFAULT_JEV_PRICE_PER_MTOK;
-var advisorJevBaseUrlRef;
-var advisorJevKeyProviderRef;
-var advisorJevTransportRef = DEFAULT_JEV_TRANSPORT;
-var advisorJevTurnGateEveryTurnsRef = DEFAULT_JEV_TURN_GATE_EVERY_TURNS;
-var advisorJevTurnGateNoulThresholdRef = DEFAULT_JEV_TURN_GATE_NOUL_THRESHOLD;
 var advisorToolResultMaxLinesRef = DEFAULT_ADVISOR_TOOL_RESULT_MAX_LINES;
 var advisorToolResultMaxBytesRef = DEFAULT_ADVISOR_TOOL_RESULT_MAX_BYTES;
 var advisorRedactSecretsRef = false;
@@ -194,49 +160,6 @@ var setAdvisorFailureModeRef = (value) => {
 var setAdvisorHerdrIntegrationRef = (enabled) => {
   advisorHerdrIntegrationRef = enabled;
 };
-var setAdvisorJevClassifierRef = (ref) => {
-  advisorJevClassifierRef = ref?.trim() || undefined;
-  advisorJevClassifierModeRef = advisorJevClassifierRef === "jev-api-key" ? "api-key" : "pi";
-};
-var setAdvisorJevFilterEnabledRef = (enabled) => {
-  advisorJevFilterEnabledRef = enabled;
-};
-var setAdvisorJevFilterSkipConfidenceRef = (value) => {
-  advisorJevFilterSkipConfidenceRef = value;
-};
-var setAdvisorJevFilterNoulMarginRef = (value) => {
-  advisorJevFilterNoulMarginRef = value;
-};
-var setAdvisorJevFilterOverrideWindowRef = (value) => {
-  advisorJevFilterOverrideWindowRef = value;
-};
-var setAdvisorJevModelRef = (model) => {
-  advisorJevModelRef = model?.trim() || DEFAULT_JEV_MODEL;
-};
-var setAdvisorJevTimeoutMsRef = (value) => {
-  advisorJevTimeoutMsRef = value;
-};
-var setAdvisorJevDigestMaxCharsRef = (value) => {
-  advisorJevDigestMaxCharsRef = value;
-};
-var setAdvisorJevPricePerMtokRef = (value) => {
-  advisorJevPricePerMtokRef = value;
-};
-var setAdvisorJevBaseUrlRef = (value) => {
-  advisorJevBaseUrlRef = value?.trim() || undefined;
-};
-var setAdvisorJevKeyProviderRef = (value) => {
-  advisorJevKeyProviderRef = value?.trim() || undefined;
-};
-var setAdvisorJevTransportRef = (value) => {
-  advisorJevTransportRef = value;
-};
-var setAdvisorJevTurnGateEveryTurnsRef = (value) => {
-  advisorJevTurnGateEveryTurnsRef = value;
-};
-var setAdvisorJevTurnGateNoulThresholdRef = (value) => {
-  advisorJevTurnGateNoulThresholdRef = value;
-};
 var setAdvisorToolResultMaxLinesRef = (value) => {
   advisorToolResultMaxLinesRef = value;
 };
@@ -298,20 +221,6 @@ var getAdvisorSettings = () => ({
   gitContext: advisorGitContextRef,
   gitContextMaxChars: advisorGitContextMaxCharsRef,
   herdrIntegration: advisorHerdrIntegrationRef,
-  jevBaseUrl: advisorJevBaseUrlRef,
-  jevClassifier: advisorJevClassifierRef,
-  jevDigestMaxChars: advisorJevDigestMaxCharsRef,
-  jevFilterEnabled: advisorJevFilterEnabledRef,
-  jevFilterNoulMargin: advisorJevFilterNoulMarginRef,
-  jevFilterOverrideWindow: advisorJevFilterOverrideWindowRef,
-  jevFilterSkipConfidence: advisorJevFilterSkipConfidenceRef,
-  jevKeyProvider: advisorJevKeyProviderRef,
-  jevModel: advisorJevModelRef,
-  jevPricePerMtok: advisorJevPricePerMtokRef,
-  jevTimeoutMs: advisorJevTimeoutMsRef,
-  jevTransport: advisorJevTransportRef,
-  jevTurnGateEveryTurns: advisorJevTurnGateEveryTurnsRef,
-  jevTurnGateNoulThreshold: advisorJevTurnGateNoulThresholdRef,
   logFeedback: advisorLogFeedbackRef,
   loopThreshold: advisorLoopThresholdRef,
   maxCallsPerSession: advisorMaxCallsPerSessionRef,
@@ -503,56 +412,6 @@ ${patch}` : "Patch: (no tracked-file content changes)");
   }
 };
 
-// src/jev/base-url.ts
-var JEV_SYSTEM_ONE_PATH = "/v1/systemone";
-var VERSION_PATH = "/v1";
-var IPV4_LOOPBACK_HOST = /^127(?:\.\d{1,3}){3}$/u;
-var isLoopbackHost = (hostname) => {
-  const host = hostname.toLowerCase();
-  return host === "localhost" || host === "[::1]" || host === "::1" || IPV4_LOOPBACK_HOST.test(host);
-};
-var stripContractPath = (pathname) => {
-  let path = pathname.replace(/\/+$/u, "");
-  if (path.endsWith(JEV_SYSTEM_ONE_PATH)) {
-    path = path.slice(0, -JEV_SYSTEM_ONE_PATH.length);
-  }
-  path = path.replace(/\/+$/u, "");
-  if (path.endsWith(VERSION_PATH)) {
-    path = path.slice(0, -VERSION_PATH.length);
-  }
-  return path.replace(/\/+$/u, "");
-};
-var normalizeJevBaseUrl = (input) => {
-  const trimmed = input.trim();
-  if (!trimmed) {
-    return { error: "Enter the Base URL of a System One–compatible endpoint." };
-  }
-  let parsed;
-  try {
-    parsed = new URL(trimmed);
-  } catch {
-    return { error: "That is not a valid URL." };
-  }
-  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
-    return { error: "The Base URL must use https." };
-  }
-  if (parsed.protocol === "http:" && !isLoopbackHost(parsed.hostname)) {
-    return {
-      error: "Plain http is allowed only for localhost, ::1, and 127.x addresses."
-    };
-  }
-  if (parsed.username || parsed.password) {
-    return { error: "Remove the credentials embedded in the URL." };
-  }
-  if (parsed.search) {
-    return { error: "Remove the query string from the Base URL." };
-  }
-  if (parsed.hash) {
-    return { error: "Remove the fragment from the Base URL." };
-  }
-  return { baseUrl: `${parsed.origin}${stripContractPath(parsed.pathname)}` };
-};
-
 // src/config/schema-validators.ts
 var isNonEmptyModel = (model) => typeof model === "string" && model.trim().length > 0;
 var isValidAdvisorModelWhitelist = (value) => Array.isArray(value) && value.every(isNonEmptyModel);
@@ -573,16 +432,7 @@ var TRACKED_FILE_HANDOFF_MODE_NAMES = new Set(TRACKED_FILE_HANDOFF_MODES);
 var isValidTrackedFileHandoffMode = (value) => isString(value) && TRACKED_FILE_HANDOFF_MODE_NAMES.has(value);
 var isValidToolResultMaxLines = (value) => isValidNonNegativeSafeInteger(value);
 var isValidToolResultMaxBytes = (value) => isValidNonNegativeSafeInteger(value);
-var isValidJevTimeoutMs = (value) => typeof value === "number" && Number.isSafeInteger(value) && value >= 1 && value <= MAX_JEV_TIMEOUT_MS;
 var isValidScoutTimeoutMs = (value) => typeof value === "number" && Number.isSafeInteger(value) && value >= 1 && value <= MAX_SCOUT_TIMEOUT_MS;
-var isValidJevDigestMaxChars = (value) => isValidNonNegativeSafeInteger(value);
-var isValidJevPricePerMtok = (value) => typeof value === "number" && Number.isFinite(value) && value > 0;
-var isValidJevSkipConfidence = (value) => typeof value === "number" && Number.isFinite(value) && value >= 0.5 && value <= 1;
-var isValidJevNoulMargin = (value) => typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 0.5;
-var JEV_TRANSPORT_NAMES = new Set(JEV_TRANSPORTS);
-var isValidJevTransport = (value) => isString(value) && JEV_TRANSPORT_NAMES.has(value);
-var isValidJevBaseUrl = (value) => isString(value) && (value.trim() === "" || normalizeJevBaseUrl(value).baseUrl !== undefined);
-var isValidJevKeyProvider = (value) => isString(value) && (value.trim() === "" || !/\s/u.test(value.trim()));
 
 // src/config/schema.ts
 var configuredModelRef = (value) => value?.trim() || undefined;
@@ -679,102 +529,6 @@ var CONFIG_SCHEMA = {
     current: () => advisorHerdrIntegrationRef,
     persisted: true,
     type: "boolean"
-  },
-  advisorJevBaseUrl: {
-    accepted: "a System One–compatible Base URL over https, or over http on a loopback host",
-    current: () => advisorJevBaseUrlRef,
-    persisted: true,
-    type: "string",
-    validate: isValidJevBaseUrl
-  },
-  advisorJevClassifier: {
-    accepted: "a concrete provider/model classifier reference or jev-api-key",
-    current: () => advisorJevClassifierRef,
-    persisted: true,
-    type: "string",
-    validate: (value) => isString(value) && (value === "jev-api-key" || /^[^/]+\/.+$/u.test(value.trim()))
-  },
-  advisorJevDigestMaxChars: {
-    accepted: "a non-negative safe integer",
-    current: () => advisorJevDigestMaxCharsRef,
-    persisted: true,
-    type: "number",
-    validate: isValidJevDigestMaxChars
-  },
-  advisorJevFilterEnabled: {
-    accepted: "true or false",
-    current: () => advisorJevFilterEnabledRef,
-    persisted: true,
-    type: "boolean"
-  },
-  advisorJevFilterNoulMargin: {
-    accepted: "a number from 0 through 0.5",
-    current: () => advisorJevFilterNoulMarginRef,
-    persisted: true,
-    type: "number",
-    validate: isValidJevNoulMargin
-  },
-  advisorJevFilterOverrideWindow: {
-    accepted: "a non-negative safe integer",
-    current: () => advisorJevFilterOverrideWindowRef,
-    persisted: true,
-    type: "number",
-    validate: isValidNonNegativeSafeInteger
-  },
-  advisorJevFilterSkipConfidence: {
-    accepted: "a number between 0.5 and 1 inclusive",
-    current: () => advisorJevFilterSkipConfidenceRef,
-    persisted: true,
-    type: "number",
-    validate: isValidJevSkipConfidence
-  },
-  advisorJevKeyProvider: {
-    accepted: "a Pi provider id whose stored login supplies the endpoint key",
-    current: () => advisorJevKeyProviderRef,
-    persisted: true,
-    type: "string",
-    validate: isValidJevKeyProvider
-  },
-  advisorJevModel: {
-    accepted: "a non-empty string",
-    current: () => advisorJevModelRef,
-    persisted: true,
-    type: "string"
-  },
-  advisorJevPricePerMtok: {
-    accepted: "a positive number",
-    current: () => advisorJevPricePerMtokRef,
-    persisted: true,
-    type: "number",
-    validate: isValidJevPricePerMtok
-  },
-  advisorJevTimeoutMs: {
-    accepted: `a positive safe integer no greater than ${MAX_JEV_TIMEOUT_MS} milliseconds`,
-    current: () => advisorJevTimeoutMsRef,
-    persisted: true,
-    type: "number",
-    validate: isValidJevTimeoutMs
-  },
-  advisorJevTransport: {
-    accepted: JEV_TRANSPORTS.join(", "),
-    current: () => advisorJevTransportRef,
-    persisted: true,
-    type: "enum",
-    validate: isValidJevTransport
-  },
-  advisorJevTurnGateEveryTurns: {
-    accepted: "a non-negative safe integer (0 disables the turn gate)",
-    current: () => advisorJevTurnGateEveryTurnsRef,
-    persisted: true,
-    type: "number",
-    validate: isValidNonNegativeSafeInteger
-  },
-  advisorJevTurnGateNoulThreshold: {
-    accepted: "a number between 0.5 and 1 inclusive",
-    current: () => advisorJevTurnGateNoulThresholdRef,
-    persisted: true,
-    type: "number",
-    validate: isValidJevSkipConfidence
   },
   advisorLogFeedback: {
     accepted: "true or false",
@@ -1101,15 +855,15 @@ try {
 var t = scopeImpl;
 
 // src/config/defaults.ts
-var resetDefaults = () => {
+var resetModelDefaults = () => {
   setExecutorRef("");
   setAdvisorRef("");
   setAdvisorFallbackModelRef(undefined);
-  setAdvisorAgentsMdContextRef(true);
   setPersistedModelRefs(undefined, undefined);
   setExecutorEffortRef(undefined);
   setAdvisorEffortRef(undefined);
-  setContextMaxCharsRef(DEFAULT_CONTEXT_MAX_CHARS);
+};
+var resetGateDefaults = () => {
   setAdvisorPlanGateRef(true);
   setAdvisorFailureGateRef(true);
   setAdvisorCompletionGateRef(true);
@@ -1119,30 +873,9 @@ var resetDefaults = () => {
   setAdvisorBlockOnBlockedRef(true);
   setAdvisorAutoLoopGateRef(true);
   setAdvisorLoopThresholdRef(3);
-  setAdvisorMaxCallsPerSessionRef(undefined);
-  setAdvisorModelWhitelistRef([]);
-  setAdvisorSessionSummaryRef(false);
-  setAdvisorLogFeedbackRef(false);
-  setSimpleModeRef(false);
-  setAdvisorActivationRef("persistent");
-  setAdvisorToolsEnabledRef(true);
-  setAlwaysOnRef(false);
   setAdvisorFailureModeRef("block-session");
-  setAdvisorHerdrIntegrationRef(true);
-  setAdvisorJevModelRef(DEFAULT_JEV_MODEL);
-  setAdvisorJevClassifierRef(undefined);
-  setAdvisorJevBaseUrlRef(undefined);
-  setAdvisorJevKeyProviderRef(undefined);
-  setAdvisorJevFilterEnabledRef(false);
-  setAdvisorJevFilterSkipConfidenceRef(DEFAULT_JEV_FILTER_SKIP_CONFIDENCE);
-  setAdvisorJevFilterNoulMarginRef(DEFAULT_JEV_FILTER_NOUL_MARGIN);
-  setAdvisorJevFilterOverrideWindowRef(DEFAULT_JEV_FILTER_OVERRIDE_WINDOW);
-  setAdvisorJevTimeoutMsRef(DEFAULT_JEV_TIMEOUT_MS);
-  setAdvisorJevDigestMaxCharsRef(DEFAULT_JEV_DIGEST_MAX_CHARS);
-  setAdvisorJevPricePerMtokRef(DEFAULT_JEV_PRICE_PER_MTOK);
-  setAdvisorJevTransportRef(DEFAULT_JEV_TRANSPORT);
-  setAdvisorJevTurnGateEveryTurnsRef(DEFAULT_JEV_TURN_GATE_EVERY_TURNS);
-  setAdvisorJevTurnGateNoulThresholdRef(DEFAULT_JEV_TURN_GATE_NOUL_THRESHOLD);
+};
+var resetDisclosureDefaults = () => {
   setAdvisorToolResultMaxLinesRef(DEFAULT_ADVISOR_TOOL_RESULT_MAX_LINES);
   setAdvisorToolResultMaxBytesRef(DEFAULT_ADVISOR_TOOL_RESULT_MAX_BYTES);
   setAdvisorRedactSecretsRef(false);
@@ -1155,8 +888,27 @@ var resetDefaults = () => {
   setAdvisorTrackedFileHandoffRef("advisor-named");
   setAdvisorScoutEnabledRef(false);
   setAdvisorScoutTimeoutMsRef(DEFAULT_SCOUT_TIMEOUT_MS);
+};
+var resetSessionDefaults = () => {
+  setAdvisorMaxCallsPerSessionRef(undefined);
+  setAdvisorModelWhitelistRef([]);
+  setAdvisorSessionSummaryRef(false);
+  setAdvisorLogFeedbackRef(false);
+  setSimpleModeRef(false);
+  setAdvisorActivationRef("persistent");
+  setAdvisorToolsEnabledRef(true);
+  setAlwaysOnRef(false);
+  setAdvisorHerdrIntegrationRef(true);
   setShowUsageDetailsRef(true);
   setShowUsageFooterRef(false);
+};
+var resetDefaults = () => {
+  resetModelDefaults();
+  setAdvisorAgentsMdContextRef(true);
+  setContextMaxCharsRef(DEFAULT_CONTEXT_MAX_CHARS);
+  resetGateDefaults();
+  resetSessionDefaults();
+  resetDisclosureDefaults();
 };
 var applyOptionalConfig = (config, key, apply) => {
   const value = config[key];
@@ -1200,20 +952,6 @@ var applyConfig = (config) => {
   applyOptionalConfig(config, "alwaysOn", setAlwaysOnRef);
   applyOptionalConfig(config, "gateFailureMode", setAdvisorFailureModeRef);
   applyOptionalConfig(config, "advisorHerdrIntegration", setAdvisorHerdrIntegrationRef);
-  applyOptionalConfig(config, "advisorJevFilterEnabled", setAdvisorJevFilterEnabledRef);
-  applyOptionalConfig(config, "advisorJevFilterSkipConfidence", setAdvisorJevFilterSkipConfidenceRef);
-  applyOptionalConfig(config, "advisorJevFilterNoulMargin", setAdvisorJevFilterNoulMarginRef);
-  applyOptionalConfig(config, "advisorJevFilterOverrideWindow", setAdvisorJevFilterOverrideWindowRef);
-  applyNonEmptyStringConfig(config.advisorJevModel, setAdvisorJevModelRef);
-  applyOptionalConfig(config, "advisorJevClassifier", setAdvisorJevClassifierRef);
-  applyOptionalConfig(config, "advisorJevBaseUrl", setAdvisorJevBaseUrlRef);
-  applyOptionalConfig(config, "advisorJevKeyProvider", setAdvisorJevKeyProviderRef);
-  applyOptionalConfig(config, "advisorJevTimeoutMs", setAdvisorJevTimeoutMsRef);
-  applyOptionalConfig(config, "advisorJevDigestMaxChars", setAdvisorJevDigestMaxCharsRef);
-  applyOptionalConfig(config, "advisorJevPricePerMtok", setAdvisorJevPricePerMtokRef);
-  applyOptionalConfig(config, "advisorJevTransport", setAdvisorJevTransportRef);
-  applyOptionalConfig(config, "advisorJevTurnGateEveryTurns", setAdvisorJevTurnGateEveryTurnsRef);
-  applyOptionalConfig(config, "advisorJevTurnGateNoulThreshold", setAdvisorJevTurnGateNoulThresholdRef);
   applyOptionalConfig(config, "advisorToolResultMaxLines", setAdvisorToolResultMaxLinesRef);
   applyOptionalConfig(config, "advisorToolResultMaxBytes", setAdvisorToolResultMaxBytesRef);
   applyOptionalConfig(config, "advisorRedactSecrets", setAdvisorRedactSecretsRef);
@@ -1312,23 +1050,23 @@ var readConfigCached = (path) => {
   configCache.set(path, { config, identity });
   return config;
 };
+var warnUnknownConfigKeys = (ctx, global, globalConfig) => {
+  const warningIdentity = `${global}:${configIdentity(global)}`;
+  const unknownKeys = unknownConfigKeys(globalConfig).filter((key) => !RESERVED_ADVISOR_JSON_KEYS.has(key));
+  if (unknownKeys.length > 0 && ctx.hasUI && !warnedUnknownConfigIdentities.has(warningIdentity)) {
+    ctx.ui.notify(`${t("notify.unknownConfigKeys.at", "Advisor configuration at")} ${global} ${t("notify.unknownConfigKeys.contains", "contains unrecognized key(s)")} ${unknownKeys.map((key) => JSON.stringify(key)).join(", ")}. ${t("notify.unknownConfigKeys.preserved", "They were preserved but ignored; check for typos or upgrade pi-advisor.")}`, "warning");
+    warnedUnknownConfigIdentities.add(warningIdentity);
+  }
+};
+var readGlobalConfig = (global) => existsSync(global) ? readConfigCached(global) : undefined;
 var loadConfig = (_ctx) => {
   resetDefaults();
   const global = join(getAgentDir(), "advisor.json");
-  const globalConfig = existsSync(global) ? readConfigCached(global) : undefined;
+  const globalConfig = readGlobalConfig(global);
   setPersistedModelRefs(configuredModelRef(globalConfig?.advisor), configuredModelRef(globalConfig?.executor));
   if (globalConfig) {
     applyConfig(globalConfig);
-    const warningIdentity = `${global}:${configIdentity(global)}`;
-    if (advisorJevFilterEnabledRef && !advisorJevClassifierRef && _ctx.hasUI && !warnedFilterWithoutClassifierIdentities.has(warningIdentity)) {
-      warnedFilterWithoutClassifierIdentities.add(warningIdentity);
-      _ctx.ui.notify(t("notify.jevFilterNoClassifier.message", "The Jev consultation filter is enabled but no Jev classifier is selected; consultations are not screened until you pick one in /advisor-settings."), "warning");
-    }
-    const unknownKeys = unknownConfigKeys(globalConfig).filter((key) => !RESERVED_ADVISOR_JSON_KEYS.has(key));
-    if (unknownKeys.length > 0 && _ctx.hasUI && !warnedUnknownConfigIdentities.has(warningIdentity)) {
-      _ctx.ui.notify(`${t("notify.unknownConfigKeys.at", "Advisor configuration at")} ${global} ${t("notify.unknownConfigKeys.contains", "contains unrecognized key(s)")} ${unknownKeys.map((key) => JSON.stringify(key)).join(", ")}. ${t("notify.unknownConfigKeys.preserved", "They were preserved but ignored; check for typos or upgrade pi-advisor.")}`, "warning");
-      warnedUnknownConfigIdentities.add(warningIdentity);
-    }
+    warnUnknownConfigKeys(_ctx, global, globalConfig);
   }
   if (advisorActivationRef === "session") {
     applySessionActivationOverrides(_ctx);
@@ -1363,10 +1101,22 @@ var saveConfig = (_ctx, options = {}) => {
   resetConfigCache();
   const nextLoadedState = { ...current };
   if (!persistAdvisor) {
-    nextLoadedState.advisor = baseline ? baseline.advisor : configuredModelRef(isString(existing.advisor) ? existing.advisor : undefined);
+    if (baseline) {
+      nextLoadedState.advisor = baseline.advisor;
+    } else if (isString(existing.advisor)) {
+      nextLoadedState.advisor = configuredModelRef(existing.advisor);
+    } else {
+      nextLoadedState.advisor = undefined;
+    }
   }
   if (!persistExecutor) {
-    nextLoadedState.executor = baseline ? baseline.executor : configuredModelRef(isString(existing.executor) ? existing.executor : undefined);
+    if (baseline) {
+      nextLoadedState.executor = baseline.executor;
+    } else if (isString(existing.executor)) {
+      nextLoadedState.executor = configuredModelRef(existing.executor);
+    } else {
+      nextLoadedState.executor = undefined;
+    }
   }
   loadedConfigState = nextLoadedState;
   loadedConfigPath = path;
@@ -12131,48 +11881,6 @@ var conversationEntry = (entry, toolResultMaxLines, toolResultMaxBytes, policies
     return toolResultEntry(message, toolResultMaxLines, toolResultMaxBytes, policies, redact, describeImages, imageNonce);
   }
 };
-var omissionMarker = (omitted) => `[Older context omitted: ${omitted} complete entr${omitted === 1 ? "y" : "ies"}]`;
-var selectRecentEntries = (entries, maxChars) => {
-  const separator = `
-
-`;
-  const joined = entries.join(separator);
-  if (joined.length <= maxChars || maxChars === Number.MAX_SAFE_INTEGER) {
-    return joined;
-  }
-  const newestTruncated = "[Newest entry truncated]";
-  if (entries.length === 1) {
-    const prefix = `${newestTruncated}${separator}`;
-    return `${prefix}${entries[0].slice(0, Math.max(0, maxChars - prefix.length))}`.slice(0, maxChars);
-  }
-  const selected = [];
-  let selectedLength = 0;
-  for (let index = entries.length - 1;index >= 0; index -= 1) {
-    const entry = entries[index];
-    const candidateCount = selected.length + 1;
-    const omitted = entries.length - candidateCount;
-    const candidateLength = selectedLength + entry.length + (selected.length > 0 ? separator.length : 0);
-    if (omissionMarker(omitted).length + separator.length + candidateLength > maxChars) {
-      break;
-    }
-    selected.unshift(entry);
-    selectedLength = candidateLength;
-  }
-  const omitted = entries.length - Math.max(1, selected.length);
-  const marker = omissionMarker(omitted);
-  if (selected.length > 0) {
-    return `${marker}${separator}${selected.join(separator)}`;
-  }
-  const prefix = `${marker}${separator}${newestTruncated}${separator}`;
-  return `${prefix}${entries.at(-1)?.slice(0, Math.max(0, maxChars - prefix.length)) ?? ""}`.slice(0, maxChars);
-};
-var recentConversation = (ctx, maxChars = 15000, toolResultMaxLines = advisorToolResultMaxLinesRef, toolResultMaxBytes = advisorToolResultMaxBytesRef, policies = advisorToolPoliciesRef, redact = advisorRedactSecretsRef, describeImages = false, imageNonce = "") => {
-  if (maxChars === 0) {
-    return "";
-  }
-  const entries = sessionContextEntries(ctx).map((entry) => conversationEntry(entry, toolResultMaxLines, toolResultMaxBytes, policies, redact, describeImages, imageNonce)).filter((entry) => entry !== undefined);
-  return selectRecentEntries(entries, maxChars);
-};
 
 // src/fresh-conversation-index.ts
 var callId = (part) => isString(part.id) ? part.id : undefined;
@@ -13372,50 +13080,22 @@ var completeUsageSnapshot = (usage) => {
   }
   return { snapshot, usage };
 };
-var cleanUsage = (usage) => {
-  const { cost } = usage;
-  const totalTokens = usage.input + usage.output + usage.cacheRead + usage.cacheWrite;
-  return {
-    cacheRead: usage.cacheRead,
-    cacheWrite: usage.cacheWrite,
-    cost: {
-      cacheRead: cost.cacheRead,
-      cacheWrite: cost.cacheWrite,
-      input: cost.input,
-      output: cost.output,
-      total: cost.total
-    },
-    input: usage.input,
-    output: usage.output,
-    totalTokens
-  };
-};
-var combineAdvisorAndClassifierUsage = (advisor, classifier) => {
-  if (!(advisor || classifier)) {
-    return;
+var piUsageCost = (cost, total) => ({
+  cacheRead: finite(cost?.cacheRead) ?? 0,
+  cacheWrite: finite(cost?.cacheWrite) ?? 0,
+  input: finite(cost?.input) ?? 0,
+  output: finite(cost?.output) ?? 0,
+  total: total ?? 0
+});
+var applyOptionalUsageFields = (piUsage, usage) => {
+  const cacheWrite1h = finite(usage.cacheWrite1h);
+  const reasoning = finite(usage.reasoning);
+  if (cacheWrite1h !== undefined) {
+    piUsage.cacheWrite1h = cacheWrite1h;
   }
-  const left = advisor ? cleanUsage(advisor) : undefined;
-  const right = classifier ? cleanUsage(classifier) : undefined;
-  if (!left) {
-    return right;
+  if (reasoning !== undefined) {
+    piUsage.reasoning = reasoning;
   }
-  if (!right) {
-    return left;
-  }
-  return {
-    cacheRead: left.cacheRead + right.cacheRead,
-    cacheWrite: left.cacheWrite + right.cacheWrite,
-    cost: {
-      cacheRead: left.cost.cacheRead + right.cost.cacheRead,
-      cacheWrite: left.cost.cacheWrite + right.cost.cacheWrite,
-      input: left.cost.input + right.cost.input,
-      output: left.cost.output,
-      total: left.cost.total + right.cost.input + right.cost.cacheRead + right.cost.cacheWrite
-    },
-    input: left.input + right.input,
-    output: left.output + right.output,
-    totalTokens: left.totalTokens + right.totalTokens
-  };
 };
 var advisorUsageForPi = (usage) => {
   const complete = completeUsageSnapshot(usage);
@@ -13431,25 +13111,12 @@ var advisorUsageForPi = (usage) => {
   const piUsage = {
     cacheRead,
     cacheWrite,
-    cost: {
-      cacheRead: finite(cost?.cacheRead) ?? 0,
-      cacheWrite: finite(cost?.cacheWrite) ?? 0,
-      input: finite(cost?.input) ?? 0,
-      output: finite(cost?.output) ?? 0,
-      total: snapshot.cost ?? 0
-    },
+    cost: piUsageCost(cost, snapshot.cost),
     input,
     output,
     totalTokens: snapshot.totalTokens ?? input + output + cacheRead + cacheWrite
   };
-  const cacheWrite1h = finite(complete.usage.cacheWrite1h);
-  const reasoning = finite(complete.usage.reasoning);
-  if (cacheWrite1h !== undefined) {
-    piUsage.cacheWrite1h = cacheWrite1h;
-  }
-  if (reasoning !== undefined) {
-    piUsage.reasoning = reasoning;
-  }
+  applyOptionalUsageFields(piUsage, complete.usage);
   return piUsage;
 };
 var emptyAdvisorUsageTotals = () => ({
@@ -14753,149 +14420,6 @@ class AdvisorFollowUpCache {
   }
 }
 
-// src/jev/ledger.ts
-var freshJevUsage = () => ({
-  cost: 0,
-  inputTokens: 0,
-  knownCostCalls: 0,
-  outputTokens: 0,
-  unavailableCostCalls: 0
-});
-var freshJevLedger = () => ({
-  filter: {
-    allowed: 0,
-    failures: 0,
-    overrides: 0,
-    repeatSkipped: 0,
-    screened: 0,
-    skipped: 0
-  },
-  gate: { checks: 0, consultations: 0, failures: 0, usage: freshJevUsage() },
-  usage: freshJevUsage()
-});
-var addJevUsage = (totals, usage) => {
-  if (usage.cost === undefined) {
-    totals.unavailableCostCalls += 1;
-  } else {
-    totals.cost += usage.cost;
-    totals.knownCostCalls += 1;
-  }
-  totals.inputTokens += usage.inputTokens;
-  totals.outputTokens += usage.outputTokens;
-};
-var savingsLine = (costs, skipped) => {
-  if (costs.length === 0) {
-    return "Estimated saving from skips: unavailable — no observed consultation cost this session";
-  }
-  const mean = costs.reduce((sum, cost) => sum + cost, 0) / costs.length;
-  return `Estimated saving from skips: ≤ $${(mean * skipped).toFixed(4)} — upper bound; assumes each skipped consultation would have cost this session's mean allowed-consultation cost ($${mean.toFixed(4)}), which the skipped calls would likely have undercut`;
-};
-var formatJevTokens = (usage) => `↑${formatTokenCount(usage.inputTokens + usage.outputTokens)}`;
-var jevCostText = (usage) => {
-  if (usage.unavailableCostCalls > 0) {
-    return usage.knownCostCalls > 0 ? `cost unavailable (known catalog-priced usage $${usage.cost.toFixed(4)})` : "cost unavailable (classifier usage was not reported)";
-  }
-  return `$${usage.cost.toFixed(4)}`;
-};
-var markdownCosts = (invocations) => invocations.flatMap((item) => item.kind === "markdown" && item.cost !== undefined ? [item.cost] : []);
-var filterLine = (filter) => {
-  const head = `${filter.screened} screened (${filter.allowed} allowed, ${filter.skipped} skipped${filter.repeatSkipped > 0 ? ` [${filter.repeatSkipped} repeat]` : ""})`;
-  const parts = [head];
-  if (filter.overrides > 0) {
-    parts.push(`${filter.overrides} override${filter.overrides === 1 ? "" : "s"}`);
-  }
-  if (filter.failures > 0) {
-    parts.push(`${filter.failures} failure${filter.failures === 1 ? "" : "s"}`);
-  }
-  return `Jev/Decisions filter: ${parts.join(", ")}`;
-};
-var gateLine = (gate, invocations) => {
-  const consultationCosts = invocations.flatMap((item) => item.trigger === "turn-gate" && item.cost !== undefined ? [item.cost] : []);
-  const gateSpend = consultationCosts.reduce((sum, cost) => sum + cost, 0);
-  return `Turn gate: ${gate.checks} check${gate.checks === 1 ? "" : "s"} (Jev/Decisions ${formatJevTokens(gate.usage)} · ${jevCostText(gate.usage)}), ${gate.consultations} consultation${gate.consultations === 1 ? "" : "s"} ($${gateSpend.toFixed(4)})`;
-};
-
-class AdvisorJevLedgerState {
-  #ledger = freshJevLedger();
-  #lastSkip;
-  reset() {
-    this.#ledger = freshJevLedger();
-    this.#lastSkip = undefined;
-  }
-  get lastSkip() {
-    return this.#lastSkip;
-  }
-  recordFilterAllowed() {
-    this.#ledger.filter.allowed += 1;
-    this.#ledger.filter.screened += 1;
-  }
-  recordFilterSkipped(repeat, normalizedQuestion, turn) {
-    this.#ledger.filter.skipped += 1;
-    this.#ledger.filter.screened += 1;
-    if (repeat) {
-      this.#ledger.filter.repeatSkipped += 1;
-    }
-    const skip = { turn };
-    if (normalizedQuestion) {
-      skip.normalizedQuestion = normalizedQuestion;
-    }
-    this.#lastSkip = skip;
-  }
-  recordFilterOverride() {
-    this.#ledger.filter.overrides += 1;
-  }
-  recordFilterFailure() {
-    this.#ledger.filter.failures += 1;
-  }
-  recordFilterUsage(usage) {
-    addJevUsage(this.#ledger.usage, usage);
-  }
-  recordGateCheck(usage) {
-    this.#ledger.gate.checks += 1;
-    if (usage) {
-      addJevUsage(this.#ledger.gate.usage, usage);
-    }
-  }
-  recordGateConsultation() {
-    this.#ledger.gate.consultations += 1;
-  }
-  recordGateFailure() {
-    this.#ledger.gate.failures += 1;
-  }
-  summaryLines(invocations) {
-    const lines = [];
-    const { filter, gate, usage } = this.#ledger;
-    const nonRepeatJevActivity = filter.allowed + (filter.skipped - filter.repeatSkipped) + filter.failures;
-    if (nonRepeatJevActivity === 0 && filter.repeatSkipped > 0) {
-      const parts = [
-        `${filter.repeatSkipped} repeat question${filter.repeatSkipped === 1 ? "" : "s"} skipped, earlier advice reattached`
-      ];
-      if (filter.overrides > 0) {
-        parts.push(`${filter.overrides} override${filter.overrides === 1 ? "" : "s"}`);
-      }
-      lines.push(`Consultation dedup: ${parts.join(", ")}`, savingsLine(markdownCosts(invocations), filter.skipped));
-    } else if (this.#filterActive()) {
-      lines.push(filterLine(filter));
-      const jevTokens = usage.inputTokens + usage.outputTokens;
-      if (jevTokens > 0 || usage.unavailableCostCalls > 0) {
-        const cost = usage.unavailableCostCalls > 0 ? jevCostText(usage) : `$${usage.cost.toFixed(4)} (catalog-priced input/cache; output free)`;
-        lines.push(`Jev/Decisions cost: ${formatJevTokens(usage)} tokens · ${cost}`);
-      }
-      if (filter.skipped > 0) {
-        lines.push(savingsLine(markdownCosts(invocations), filter.skipped));
-      }
-    }
-    if (gate.checks > 0 || gate.consultations > 0) {
-      lines.push(gateLine(gate, invocations));
-    }
-    return lines;
-  }
-  #filterActive() {
-    const { filter } = this.#ledger;
-    return filter.screened > 0 || filter.overrides > 0 || filter.failures > 0;
-  }
-}
-
 // src/tool-input-normalization.ts
 var WHITESPACE = /\s/u;
 var TIMESTAMP_KEYS = new Set([
@@ -14985,6 +14509,42 @@ var freshPendingEdits = () => ({
   edited: false,
   nudged: false
 });
+var PATH_BOUNDARY_BEFORE = new Set([" ", "\t", `
+`, "\r", '"', "'", "`", "(", "[", "]"]);
+var PATH_BOUNDARY_AFTER = new Set([
+  " ",
+  "\t",
+  `
+`,
+  "\r",
+  '"',
+  "'",
+  "`",
+  ")",
+  ",",
+  ";",
+  ":",
+  "!",
+  "?",
+  "]"
+]);
+var mentionsPath = (advice, path) => {
+  if (!path)
+    return false;
+  let from = 0;
+  for (;; ) {
+    const index = advice.indexOf(path, from);
+    if (index === -1)
+      return false;
+    const beforeOk = index === 0 || PATH_BOUNDARY_BEFORE.has(advice[index - 1] ?? "");
+    const afterIndex = index + path.length;
+    const afterChar = advice[afterIndex];
+    const afterOk = afterChar === undefined || PATH_BOUNDARY_AFTER.has(afterChar) || afterChar === "." && afterIndex + 1 < advice.length && /\s/u.test(advice[afterIndex + 1] ?? "");
+    if (beforeOk && afterOk)
+      return true;
+    from = index + 1;
+  }
+};
 
 class AdvisorSessionState {
   #repetition = freshRepetition();
@@ -14994,13 +14554,13 @@ class AdvisorSessionState {
   #consumedCalls = 0;
   #callReservations = new Set;
   #pendingEdits = freshPendingEdits();
-  #jev = new AdvisorJevLedgerState;
-  #followUps;
+  #lastSkip;
+  followUps;
   #sessionTurnOrdinal = 0;
   #turnsSinceConsultation = 0;
   sessionToolsEnabled = false;
   constructor(now) {
-    this.#followUps = new AdvisorFollowUpCache(now);
+    this.followUps = new AdvisorFollowUpCache(now);
   }
   resetTask() {
     this.sessionToolsEnabled = false;
@@ -15011,8 +14571,8 @@ class AdvisorSessionState {
     this.#consumedCalls = 0;
     this.#callReservations.clear();
     this.#pendingEdits = freshPendingEdits();
-    this.#jev.reset();
-    this.#followUps.clear();
+    this.#lastSkip = undefined;
+    this.followUps.clear();
     this.#sessionTurnOrdinal = 0;
     this.#turnsSinceConsultation = 0;
   }
@@ -15078,16 +14638,13 @@ class AdvisorSessionState {
     return this.#consumedCalls;
   }
   advanceFollowUpToolCall() {
-    this.#followUps.advanceToolCall();
+    this.followUps.advanceToolCall();
   }
   clearFollowUps() {
-    this.#followUps.clear();
-  }
-  followUpFor(adviceId) {
-    return this.#followUps.get(adviceId);
+    this.followUps.clear();
   }
   captureFollowUp(adviceId, payload, replacesAdviceId) {
-    this.#followUps.capture(adviceId, payload, replacesAdviceId);
+    this.followUps.capture(adviceId, payload, replacesAdviceId);
   }
   recordCompletedTurn() {
     this.#sessionTurnOrdinal += 1;
@@ -15132,16 +14689,16 @@ class AdvisorSessionState {
     this.#usage.invocations.push(record);
     addAdvisorUsage(this.#usage.totals, record.usage);
   }
-  issueAdvice(id, advice, trigger, draft = false, normalizedQuestion) {
+  issueAdvice(id, advice, trigger, normalizedQuestion) {
     const issued = { advice, trigger };
     if (normalizedQuestion) {
       issued.normalizedQuestion = normalizedQuestion;
     }
     this.#ledger.issued.set(id, issued);
     this.#ledger.lastAdvice = advice;
-    if (draft) {
-      this.#ledger.draftConsultations += 1;
-    }
+  }
+  noteDraftConsultation() {
+    this.#ledger.draftConsultations += 1;
   }
   reattachedAdviceFor(normalizedQuestion) {
     if (!normalizedQuestion) {
@@ -15159,11 +14716,7 @@ class AdvisorSessionState {
     if (!advice || paths.length === 0) {
       return false;
     }
-    const mentioned = paths.every((path) => {
-      const escaped = path.replaceAll(/[.*+?^${}()|[\]\\]/gu, "\\$&");
-      const boundary = `(^|[\\s"'\`()\\[])${escaped}(?=$|[\\s"'\`),;:!?\\]]|\\.(?=\\s|$))`;
-      return new RegExp(boundary, "u").test(advice);
-    });
+    const mentioned = paths.every((path) => mentionsPath(advice, path));
     if (!mentioned) {
       return false;
     }
@@ -15218,43 +14771,26 @@ class AdvisorSessionState {
     return [
       "manual",
       "executor-requested",
-      "turn-gate",
       "repeated-tool-call",
       "completion-review",
       "custom-rule"
     ].filter((trigger) => this.#countTrigger(trigger) > 0).join(", ") || t("sessionSummary.none", "none");
   }
-  recordJevFilterAllowed() {
-    this.#jev.recordFilterAllowed();
+  recordRepeatSkipped(normalizedQuestion) {
+    const skip = {
+      turn: this.#sessionTurnOrdinal
+    };
+    if (normalizedQuestion) {
+      skip.normalizedQuestion = normalizedQuestion;
+    }
+    this.#lastSkip = skip;
   }
-  recordJevFilterSkipped(repeat, normalizedQuestion) {
-    this.#jev.recordFilterSkipped(repeat, normalizedQuestion, this.#sessionTurnOrdinal);
-  }
-  get lastJevSkip() {
-    return this.#jev.lastSkip;
-  }
-  recordJevFilterOverride() {
-    this.#jev.recordFilterOverride();
-  }
-  recordJevFilterFailure() {
-    this.#jev.recordFilterFailure();
-  }
-  recordJevFilterUsage(usage) {
-    this.#jev.recordFilterUsage(usage);
-  }
-  recordJevGateCheck(usage) {
-    this.#jev.recordGateCheck(usage);
-  }
-  recordJevGateConsultation() {
-    this.#jev.recordGateConsultation();
-  }
-  recordJevGateFailure() {
-    this.#jev.recordGateFailure();
+  get lastSkip() {
+    return this.#lastSkip;
   }
   summary(limit) {
     const { invocations, totals } = this.#usage;
-    const jevLines = this.#jev.summaryLines(invocations);
-    if (invocations.length === 0 && this.#repetition.interventions === 0 && jevLines.length === 0) {
+    if (invocations.length === 0 && this.#repetition.interventions === 0) {
       return;
     }
     const markdown = invocations.filter((item) => item.kind === "markdown");
@@ -15276,8 +14812,7 @@ class AdvisorSessionState {
       `${t("sessionSummary.gateDecisions.label", "Gate decisions:")} ${this.#decisionsLine()}`,
       `${t("sessionSummary.loopMatching.label", "Loop matching: normalized tool signatures;")} ${this.#repetition.interventions} ${t("sessionSummary.loopMatching.gateIntervention", "gate intervention")}${this.#repetition.interventions === 1 ? "" : "s"}`,
       `${t("sessionSummary.executionEffects.label", "Execution effects:")} ${effects("tool-blocked")} ${t("sessionSummary.executionEffects.toolBlocked", "tool blocked")}, ${effects("session-blocked")} ${t("sessionSummary.executionEffects.sessionsBlocked", "sessions blocked")}, ${effects("continued")} ${t("sessionSummary.executionEffects.continued", "continued")}`,
-      `${t("sessionSummary.failures.label", "Failures:")} ${failures.length ? failures.join(", ") : t("sessionSummary.none", "none")}`,
-      ...jevLines
+      `${t("sessionSummary.failures.label", "Failures:")} ${failures.length ? failures.join(", ") : t("sessionSummary.none", "none")}`
     ].join(`
 `);
   }
@@ -15615,14 +15150,7 @@ var activateAdvisor = async (runtime, args, ctx, announce = true) => {
 import { Type } from "typebox";
 
 // src/commands/configuration-tool-policy.ts
-var UI_ONLY_KEYS = new Set([
-  "advisorJevBaseUrl",
-  "advisorJevClassifier",
-  "advisorJevKeyProvider",
-  "advisorJevModel",
-  "advisorJevPricePerMtok",
-  "advisorJevTransport"
-]);
+var UI_ONLY_KEYS = new Set([]);
 var WRITABLE_KEYS = new Set(configKeys.filter((key) => !UI_ONLY_KEYS.has(key)));
 var ADVISOR_CONFIG_EFFORT_LEVELS = [
   "off",
@@ -15646,12 +15174,11 @@ var getAdvisorConfigForAgent = (persisted) => {
   return {
     effectiveSettings,
     globalOverrides,
-    jevClassifierConfigured: Boolean(persisted.advisorJevClassifier),
-    readOnlyKeys: [...UI_ONLY_KEYS].toSorted(),
-    writableKeys: [...ADVISOR_CONFIG_WRITABLE_KEYS].toSorted()
+    readOnlyKeys: [...UI_ONLY_KEYS].toSorted((a, b) => a.localeCompare(b)),
+    writableKeys: [...ADVISOR_CONFIG_WRITABLE_KEYS].toSorted((a, b) => a.localeCompare(b))
   };
 };
-var validateAdvisorConfigPatch = (value, jevClassifierConfigured) => {
+var validateAdvisorConfigPatch = (value) => {
   if (!isRecord(value)) {
     return false;
   }
@@ -15664,7 +15191,7 @@ var validateAdvisorConfigPatch = (value, jevClassifierConfigured) => {
   }
   const unsupported = keys.filter((key) => !WRITABLE_KEYS.has(key));
   if (unsupported.length > 0) {
-    throw new TypeError(`These Advisor settings require their dedicated UI flow: ${unsupported.map((key) => JSON.stringify(key)).join(", ")}. Use /advisor-settings for classifier and credential setup.`);
+    throw new TypeError(`These Advisor settings require their dedicated UI flow: ${unsupported.map((key) => JSON.stringify(key)).join(", ")}. Use /advisor-settings.`);
   }
   const setValues = {};
   for (const [key, setting] of Object.entries(value)) {
@@ -15684,10 +15211,6 @@ var validateAdvisorConfigPatch = (value, jevClassifierConfigured) => {
   }
   if (value.advisor === null) {
     throw new TypeError("The Advisor model cannot be cleared from chat. Choose another model with the picker or use /advisor-models.");
-  }
-  const turnGateEveryTurns = isNumber(setValues.advisorJevTurnGateEveryTurns) ? setValues.advisorJevTurnGateEveryTurns : 0;
-  if ((setValues.advisorJevFilterEnabled === true || turnGateEveryTurns > 0) && !jevClassifierConfigured) {
-    throw new TypeError("Select and verify a Jev classifier in /advisor-settings before enabling Jev screening or the turn gate. No settings were changed.");
   }
   return true;
 };
@@ -15736,9 +15259,6 @@ var staleCheckKeys = (changes) => {
   if (keys.has("advisorToolsEnabled") || keys.has("alwaysOn")) {
     keys.add("advisorToolsEnabled");
     keys.add("alwaysOn");
-  }
-  if (keys.has("advisorJevFilterEnabled") || keys.has("advisorJevTurnGateEveryTurns")) {
-    keys.add("advisorJevClassifier");
   }
   return [...keys];
 };
@@ -15794,11 +15314,8 @@ var automationRiskNotes = (changes, before) => {
   }
   return notes;
 };
-var disclosureRiskNotes = (changes, before) => {
+var trackedFileRiskNotes = (changes, before) => {
   const notes = [];
-  if (changes.advisorGitContext === "full") {
-    notes.push("Future Advisor requests may include repository patch contents.");
-  }
   if (changes.advisorTrackedFileContent === true) {
     notes.push("This enables explicitly requested tracked file contents to be sent to the Advisor.");
   }
@@ -15811,6 +15328,14 @@ var disclosureRiskNotes = (changes, before) => {
   if (touchesTrackedFiles && trackedFileHandoff === "executor" && trackedFileContent !== true) {
     notes.push("Executor tracked file handoff has no effect until Tracked file content is enabled.");
   }
+  return notes;
+};
+var disclosureRiskNotes = (changes, before) => {
+  const notes = [];
+  if (changes.advisorGitContext === "full") {
+    notes.push("Future Advisor requests may include repository patch contents.");
+  }
+  notes.push(...trackedFileRiskNotes(changes, before));
   if (changes.advisorUntrackedContent === true) {
     notes.push("This enables explicitly requested untracked file contents to be sent to the Advisor.");
   }
@@ -15832,9 +15357,6 @@ var costRiskNotes = (changes) => {
   }
   if (changes.advisorMaxCallsPerSession === null) {
     notes.push("This removes the per-session Advisor call limit; calls may be unlimited.");
-  }
-  if ((changes.advisorJevTurnGateEveryTurns ?? 0) > 0) {
-    notes.push("The Jev turn gate can initiate proactive Advisor calls and add cost.");
   }
   return notes;
 };
@@ -16017,7 +15539,7 @@ var prepareAdvisorConfigUpdate = async (ctx, input, selectModels) => {
   if (input === undefined) {
     throw new TypeError("Provide Advisor settings changes for action=update.");
   }
-  if (!validateAdvisorConfigPatch(input, Boolean(existing.advisorJevClassifier))) {
+  if (!validateAdvisorConfigPatch(input)) {
     throw new TypeError("Advisor settings changes must be a JSON object.");
   }
   const initialChanges = input;
@@ -16149,7 +15671,7 @@ var readCurrentConfig = (ctx) => {
 };
 var registerAdvisorConfigurationTool = (runtime, dependencies = {}) => {
   runtime.pi.registerTool({
-    description: "Read or update pi-advisor settings at the user's request. Start with action=read to inspect current effective settings, persisted global overrides, and writable keys. For action=update, pass a sparse changes object using exact keys from writableKeys; use null to remove a saved override and restore the extension default. Every changing update previews global old-to-new values and requires user confirmation. Model settings open the existing interactive model picker; supplied model strings are proposed selections, not approval. Jev classifier/credential setup must use /advisor-settings, and outcome logging must be changed by itself through its dedicated consent path.",
+    description: "Read or update pi-advisor settings at the user's request. Start with action=read to inspect current effective settings, persisted global overrides, and writable keys. For action=update, pass a sparse changes object using exact keys from writableKeys; use null to remove a saved override and restore the extension default. Every changing update previews global old-to-new values and requires user confirmation. Model settings open the existing interactive model picker; supplied model strings are proposed selections, not approval. Outcome logging must be changed by itself through its dedicated consent path.",
     async execute(_id, params, signal, _onUpdate, ctx) {
       if (params.action === "read") {
         if (params.changes) {
@@ -16170,7 +15692,7 @@ var registerAdvisorConfigurationTool = (runtime, dependencies = {}) => {
     promptGuidelines: [
       "Use advisor_config when the user asks to inspect or change pi-advisor settings. Read before updates when the current value affects the requested outcome.",
       "Send only settings the user asked to change. advisor_config asks for confirmation before writing and preserves unrelated settings; do not edit advisor.json directly.",
-      "Wait for advisor_config to report a successful update before saying a setting changed. Use /advisor-settings for Jev classifier/credential setup."
+      "Wait for advisor_config to report a successful update before saying a setting changed. Use /advisor-settings."
     ],
     promptSnippet: "Read or change the user's pi-advisor configuration",
     renderCall: () => rowsFromComponent(new Text("[advisor] Configure settings", 0, 0)),
@@ -16620,587 +16142,133 @@ var appendAdvisorLog = (entry, now = new Date) => {
   } catch {}
 };
 
-// src/jev/classifier-key-store.ts
-import { readFileSync as readFileSync3, rmSync } from "node:fs";
-import { join as join5 } from "node:path";
-import { getAgentDir as getAgentDir5 } from "@earendil-works/pi-coding-agent";
-
-// src/jev/key-file.ts
-import { randomUUID as randomUUID4 } from "node:crypto";
-import {
-  closeSync as closeSync2,
-  openSync as openSync2,
-  renameSync as renameSync3,
-  unlinkSync as unlinkSync2,
-  writeFileSync as writeFileSync2
-} from "node:fs";
-var KEY_FILE_MODE = 384;
-var writeKeyFile = (path, key) => {
-  const temporaryPath = `${path}.${process.pid}.${randomUUID4()}.tmp`;
-  let fileDescriptor;
-  try {
-    fileDescriptor = openSync2(temporaryPath, "wx", KEY_FILE_MODE);
-    writeFileSync2(fileDescriptor, `${key}
-`, "utf-8");
-    closeSync2(fileDescriptor);
-    fileDescriptor = undefined;
-    renameSync3(temporaryPath, path);
-  } catch (error) {
-    if (fileDescriptor !== undefined) {
-      closeSync2(fileDescriptor);
-    }
-    try {
-      unlinkSync2(temporaryPath);
-    } catch {}
-    throw error;
-  }
-};
-
-// src/jev/classifier-key-store.ts
-var JEV_CLASSIFIER_KEY_SERVICE = "pi-advisor-jev-classifier";
-var JEV_CLASSIFIER_KEY_NAME = "classifier-api-key";
-var keyFilePath = () => join5(getAgentDir5(), "jev_classifier_api_key");
-var classifierKeyFailClosed = false;
-var disableJevClassifierKeyForRuntime = () => {
-  classifierKeyFailClosed = true;
-};
-var enableJevClassifierKeyForRuntime = () => {
-  classifierKeyFailClosed = false;
-};
-var runtimeSecrets = () => {
-  const bun = globalThis;
-  return bun.Bun?.secrets;
-};
-var defaultReadFile = () => {
-  try {
-    return readFileSync3(keyFilePath(), "utf-8").trim() || undefined;
-  } catch {
-    return;
-  }
-};
-var defaultWriteFile = (key) => writeKeyFile(keyFilePath(), key);
-var readJevClassifierKey = async (deps = {}) => {
-  const secrets = deps.secrets === undefined ? runtimeSecrets() : deps.secrets;
-  if (secrets) {
-    try {
-      const storedValue = await secrets.get({
-        name: JEV_CLASSIFIER_KEY_NAME,
-        service: JEV_CLASSIFIER_KEY_SERVICE
-      });
-      const key = storedValue?.trim();
-      if (key) {
-        return { key, source: "bun-secrets" };
-      }
-    } catch {
-      return { failed: true };
-    }
-  }
-  const key = (deps.readFile ?? defaultReadFile)();
-  return key ? { key, source: "file" } : {};
-};
-var writeJevClassifierKey = async (key, deps = {}) => {
-  const normalized = key.trim();
-  if (!normalized) {
-    return { message: "The key is empty.", ok: false };
-  }
-  const secrets = deps.secrets === undefined ? runtimeSecrets() : deps.secrets;
-  if (secrets) {
-    try {
-      await secrets.set({
-        name: JEV_CLASSIFIER_KEY_NAME,
-        service: JEV_CLASSIFIER_KEY_SERVICE,
-        value: normalized
-      });
-      return { message: "Jev classifier key stored securely.", ok: true };
-    } catch {
-      return {
-        message: "Could not store the Jev classifier key securely.",
-        ok: false
-      };
-    }
-  }
-  try {
-    (deps.writeFile ?? defaultWriteFile)(normalized);
-    return {
-      message: "Jev classifier key stored in a 0600-mode file.",
-      ok: true
-    };
-  } catch {
-    return {
-      message: "Could not store the Jev classifier key securely.",
-      ok: false
-    };
-  }
-};
-var restoreJevClassifierKey = async (previous, deps = {}) => {
-  if (previous.failed) {
-    return false;
-  }
-  if (previous.key) {
-    const result = await writeJevClassifierKey(previous.key, deps);
-    return result.ok;
-  }
-  if (deps.secrets === null && deps.writeFile) {
-    return true;
-  }
-  const secrets = deps.secrets === undefined ? runtimeSecrets() : deps.secrets;
-  let secretCleared = true;
-  if (secrets) {
-    try {
-      await secrets.delete({
-        name: JEV_CLASSIFIER_KEY_NAME,
-        service: JEV_CLASSIFIER_KEY_SERVICE
-      });
-    } catch {
-      secretCleared = false;
-    }
-  }
-  try {
-    if (deps.secrets === undefined && !secrets) {
-      rmSync(keyFilePath(), { force: true });
-    }
-  } catch {
-    return false;
-  }
-  return secretCleared;
-};
-var consumeJevClassifierKey = async () => {
-  if (classifierKeyFailClosed) {
-    return;
-  }
-  const stored = await readJevClassifierKey();
-  return stored.key;
-};
-
-// src/jev/failure.ts
-class JevFailureError extends Error {
-  category;
-  constructor(category, message) {
-    super(message);
-    this.name = "JevFailureError";
-    this.category = category;
-  }
-}
-
-// src/jev/questions.ts
-var STAKES_RUBRIC = [
-  "Negligible: routine, low-risk, mechanical, or reversible; a wrong call costs little and is easy to undo.",
-  "Moderate: some risk or rework, but bounded and recoverable.",
-  "High: material consequences for correctness, security, cost, user trust, or irreversibility."
-];
-var EVIDENCE_RULE = "Judge from `executor_question` and `executor_draft` when present, otherwise from `recent_conversation`; when both are absent, `recent_conversation` is the evidence to judge from.";
-var screeningQuestions = {
-  self_answerable: {
-    criteria: {
-      false: "The executor needs the Advisor's second opinion.",
-      true: "The executor can resolve this alone with available tools and context."
-    },
-    instructions: `Can the executor confidently resolve this request alone, using available tools and context? ${EVIDENCE_RULE}`,
-    type: "noul"
-  },
-  stakes: {
-    criteria: [...STAKES_RUBRIC],
-    instructions: `How material are the stakes of the decision behind this consultation request? ${EVIDENCE_RULE}`,
-    type: "score"
-  }
-};
-var nativeScreeningQuestions = {
-  self_answerable: {
-    criteria: {
-      false: "The executor needs the Advisor's second opinion.",
-      true: "The executor can resolve this alone with available tools and context."
-    },
-    instructions: `Can the executor confidently resolve this request alone, using available tools and context? ${EVIDENCE_RULE}`,
-    type: "bool"
-  },
-  stakes: {
-    criteria: {
-      high: STAKES_RUBRIC[2],
-      moderate: STAKES_RUBRIC[1],
-      negligible: STAKES_RUBRIC[0]
-    },
-    instructions: `How material are the stakes of the decision behind this consultation request? ${EVIDENCE_RULE}`,
-    type: "choice"
-  }
-};
-var NUMERIC_KEY_PATTERN = /^\d+$/u;
-var finiteProbability = (value) => isNumber(value) && Number.isFinite(value) && value >= 0 && value <= 1 ? value : undefined;
-var lowestStakesProbability = (answer) => {
-  if (!isRecordOf(answer)) {
-    return;
-  }
-  const probabilities = isRecordOf(answer.probabilities) ? answer.probabilities : {};
-  const legend = isRecordOf(answer.legend) ? answer.legend : undefined;
-  if (legend) {
-    const exact = Object.keys(legend).find((key) => legend[key] === STAKES_RUBRIC[0]);
-    if (exact) {
-      return finiteProbability(probabilities[exact]);
-    }
-  }
-  if (Object.hasOwn(probabilities, "negligible")) {
-    return finiteProbability(probabilities.negligible);
-  }
-  const numericKeys = Object.keys(probabilities).filter((key) => NUMERIC_KEY_PATTERN.test(key));
-  if (numericKeys.length === 0) {
-    return;
-  }
-  let [lowest] = numericKeys;
-  for (const key of numericKeys) {
-    if (Number(key) < Number(lowest)) {
-      lowest = key;
-    }
-  }
-  return finiteProbability(probabilities[lowest]);
-};
-var selfAnswerableProbability = (answer) => {
-  if (!isRecordOf(answer)) {
-    return;
-  }
-  const value = answer.type === "bool" ? answer.probability : answer.noul;
-  return finiteProbability(value);
-};
-var composeScreeningVerdict = (answers, { noulMargin, skipConfidence }) => {
-  if (!isRecordOf(answers)) {
-    return { skip: false };
-  }
-  const negligibleMass = lowestStakesProbability(answers.stakes);
-  const selfAnswerable = selfAnswerableProbability(answers.self_answerable);
-  if (negligibleMass === undefined || selfAnswerable === undefined) {
-    return { skip: false };
-  }
-  return {
-    skip: negligibleMass >= skipConfidence && selfAnswerable >= 0.5 + noulMargin
-  };
-};
-var composeTurnGateVerdict = (answers, threshold) => {
-  if (!isRecordOf(answers)) {
-    return false;
-  }
-  const probability = selfAnswerableProbability(answers.should_consult);
-  return probability !== undefined && probability >= threshold;
-};
-
-// src/jev/classifier.ts
-var REF_PATTERN = /^(?<provider>[^/]+)\/(?<modelId>.+)$/u;
-var parseJevClassifierRef = (ref) => {
-  const match = REF_PATTERN.exec(ref.trim());
-  const provider = match?.groups?.provider;
-  const modelId = match?.groups?.modelId;
-  return provider && modelId ? { modelId, provider } : undefined;
-};
-var isClassifierModel = (model) => isRecordOf(model) && model.type === "classifier" && typeof model.provider === "string" && typeof model.id === "string" && typeof model.api === "string" && isRecordOf(model.cost);
-var isProbability = (value) => typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 1;
-var normalizedUsage = (usage) => {
-  if (!usage) {
-    return;
-  }
-  const inputTokens = usage.input;
-  const outputTokens = usage.output;
-  const inputCost = usage.cost?.input;
-  const cacheReadCost = usage.cost?.cacheRead;
-  const cacheWriteCost = usage.cost?.cacheWrite;
-  if (!Number.isFinite(inputTokens) || inputTokens < 0 || !Number.isFinite(outputTokens) || outputTokens < 0) {
-    return;
-  }
-  const completeCost = Number.isFinite(inputCost) && inputCost >= 0 && Number.isFinite(cacheReadCost) && cacheReadCost >= 0 && Number.isFinite(cacheWriteCost) && cacheWriteCost >= 0;
-  const cost = completeCost ? inputCost + cacheReadCost + cacheWriteCost : undefined;
-  const piUsage = completeCost && cost !== undefined ? {
-    ...usage,
-    cost: {
-      ...usage.cost,
-      input: inputCost,
-      output: 0,
-      total: cost
-    }
-  } : undefined;
-  return { cost, inputTokens, outputTokens, piUsage };
-};
-var abortError = () => new DOMException("Jev classifier call aborted by the caller.", "AbortError");
-var normalizeClassifierAnswers = (result, required) => {
-  if (!isRecordOf(result.answers)) {
-    throw new JevFailureError("malformed", "Classifier returned malformed answers.");
-  }
-  const answers = {};
-  for (const name of required) {
-    const answer = result.answers[name];
-    if (isRecordOf(answer) && answer.type === "bool" && isProbability(answer.probability)) {
-      if (name === "self_answerable" || name === "should_consult") {
-        answers[name] = { noul: answer.probability, type: "noul" };
-      } else {
-        throw new JevFailureError("malformed", `Classifier returned an unexpected bool answer for ${name}.`);
-      }
-      continue;
-    }
-    if (isRecordOf(answer) && answer.type === "choice") {
-      if (!isRecordOf(answer.probabilities) || !isString(answer.choice)) {
-        throw new JevFailureError("malformed", `Classifier returned malformed ${name} choice.`);
-      }
-      const probabilities = {};
-      for (const [label, probability] of Object.entries(answer.probabilities)) {
-        if (!isProbability(probability)) {
-          throw new JevFailureError("malformed", `Classifier returned an invalid ${name} probability.`);
-        }
-        probabilities[label] = probability;
-      }
-      if (name === "stakes") {
-        const expected = ["high", "moderate", "negligible"];
-        const distributionTotal = expected.reduce((sum, label) => sum + (probabilities[label] ?? 0), 0);
-        if (!expected.includes(answer.choice) || expected.some((label) => !Object.hasOwn(probabilities, label)) || distributionTotal <= 0 || Math.abs(distributionTotal - 1) > 0.05) {
-          throw new JevFailureError("malformed", "Classifier returned an incomplete stakes distribution.");
-        }
-        if (!isProbability(answer.confidence)) {
-          throw new JevFailureError("malformed", "Classifier returned invalid stakes confidence.");
-        }
-        answers.stakes = {
-          choice: answer.choice,
-          confidence: answer.confidence,
-          probabilities,
-          type: "choice"
-        };
-      } else {
-        throw new JevFailureError("malformed", `Classifier returned unsupported choice answer for ${name}.`);
-      }
-      continue;
-    }
-    throw new JevFailureError("malformed", `Classifier omitted or invalidated ${name}.`);
-  }
-  return answers;
-};
-var classifyWithinDeadline = async (ctx, model, state, questions, options, timeoutMs) => {
-  const controller = new AbortController;
-  const callerSignal = options.signal ?? ctx.signal;
-  const abortFromCaller = () => controller.abort(callerSignal?.reason);
-  if (callerSignal?.aborted) {
-    throw abortError();
-  }
-  callerSignal?.addEventListener("abort", abortFromCaller, { once: true });
-  const timeout = setTimeout(() => {
-    controller.abort(new DOMException("Timed out", "TimeoutError"));
-  }, timeoutMs);
-  const apiOptions = {
-    maxRetries: 0,
-    signal: controller.signal,
-    timeoutMs
-  };
-  if (options.apiKey !== undefined) {
-    apiOptions.apiKey = options.apiKey;
-  }
-  let abortListener;
-  try {
-    const classification = ctx.modelRegistry.classify(model, { questions, state }, apiOptions);
-    const aborted = Promise.withResolvers();
-    abortListener = () => {
-      aborted.reject(controller.signal.reason ?? abortError());
-    };
-    controller.signal.addEventListener("abort", abortListener, { once: true });
-    const request = Promise.race([classification, aborted.promise]);
-    return await request;
-  } catch (error) {
-    if (callerSignal?.aborted) {
-      throw error;
-    }
-    if (controller.signal.aborted) {
-      throw new JevFailureError("timeout", `Jev classifier timed out after ${timeoutMs}ms.`);
-    }
-    if (error instanceof JevFailureError) {
-      throw error;
-    }
-    throw new JevFailureError("error", "Jev classifier request failed.");
-  } finally {
-    clearTimeout(timeout);
-    callerSignal?.removeEventListener("abort", abortFromCaller);
-    if (abortListener) {
-      controller.signal.removeEventListener("abort", abortListener);
-    }
-  }
-};
-var classifyWithJev = async (ctx, ref, state, questions, options = {}) => {
-  const parsed = parseJevClassifierRef(ref);
-  if (!parsed) {
-    throw new JevFailureError("malformed", "No Jev classifier is selected.");
-  }
-  const model = ctx.modelRegistry.findOfType("classifier", parsed.provider, parsed.modelId);
-  if (!isClassifierModel(model)) {
-    throw new JevFailureError("error", `Selected classifier ${ref} is unavailable.`);
-  }
-  const timeoutMs = Math.max(1, advisorJevTimeoutMsRef);
-  const result = await classifyWithinDeadline(ctx, model, state, questions, options, timeoutMs);
-  const stopped = result.stopReason !== "stop";
-  if (stopped) {
-    throw new JevFailureError("error", `Jev classifier stopped: ${result.stopReason}.`);
-  }
-  return {
-    answers: normalizeClassifierAnswers(result, Object.keys(questions)),
-    model: `${result.provider}/${result.model}`,
-    usage: normalizedUsage(result.usage)
-  };
-};
-var classifyScreening = (ctx, ref, state, options) => classifyWithJev(ctx, ref, state, nativeScreeningQuestions, options);
-var classifyTurnGate = (ctx, ref, state, options) => classifyWithJev(ctx, ref, state, {
-  should_consult: {
-    criteria: {
-      false: "The executor is progressing soundly on work that matches the user's intent; interrupting would add nothing material.",
-      true: "The executor is approaching a material decision, repeating a failure, about to claim success without validation, or drifting from the user's intent; a second opinion now would change what happens next."
-    },
-    instructions: "Should a senior engineering advisor be consulted right now, before the executor continues? Judge from `recent_conversation`.",
-    type: "bool"
-  }
-}, options);
-
-// src/jev/state.ts
-var JEV_TEXT_CAP_BYTES = 8 * 1024;
-var buildJevState = (ctx, input = {}) => {
-  const fields = new Map([["role", "executor"]]);
-  if (input.question) {
-    fields.set("executor_question", redactAndCapText(input.question, JEV_TEXT_CAP_BYTES, advisorRedactSecretsRef));
-  }
-  if (input.draft) {
-    fields.set("executor_draft", redactAndCapText(input.draft, JEV_TEXT_CAP_BYTES, advisorRedactSecretsRef));
-  }
-  const digest = recentConversation(ctx, advisorJevDigestMaxCharsRef);
-  if (digest) {
-    fields.set("recent_conversation", digest);
-  }
-  return Object.fromEntries(fields);
-};
-
-// src/tools/outage-notifier.ts
-var createOutageNotifier = (format) => {
-  let lastKey;
-  return {
-    notify: (ctx, category, message) => {
-      const key = `${category}:${message}`;
-      if (key === lastKey) {
-        return;
-      }
-      lastKey = key;
-      if (ctx.hasUI) {
-        ctx.ui.notify(format(category, message), "warning");
-      }
-    },
-    reset: () => {
-      lastKey = undefined;
-    }
-  };
-};
-
-// src/tools/jev-filter.ts
-var normalizeScreeningQuestion = (question) => question?.trim().toLowerCase().replaceAll(/\s+/gu, " ") || undefined;
+// src/tools/consult-dedup.ts
 var REATTACHED_ADVICE_CAP_BYTES = 4 * 1024;
-var SCREENED_SKIP_TEXT = "Advisor consultation skipped (screened out): the stakes are low and you can resolve this yourself with available tools and context. Proceed on your own judgment with what you already have.";
-var repeatSkipText = (advice) => `Advisor consultation skipped (already answered): this question was answered earlier in this session; the earlier advice is reattached below. Consult again only if the situation has materially changed.
+var REPEAT_SKIP_TEXT = `Advisor consultation skipped (already answered): this question was answered earlier in this session; the earlier advice is reattached below. Consult again only if the situation has materially changed.
 
-${advice}`;
-var outageNotifier = createOutageNotifier((category, message) => `${t("notify.jevFilterOutage.prefix", "Advisor Jev classifier failed")} (${category}); ${t("notify.jevFilterOutage.allowing", "allowing consultations.")} ${message}`);
-var notifyOutageOnce = outageNotifier.notify;
-var resetJevOutageNotification = outageNotifier.reset;
-var allow = () => ({ decision: "allow" });
-var bypassOutcome = (session, options, normalizedQuestion) => {
-  const lastSkip = session.lastJevSkip;
+`;
+var normalizeScreeningQuestion = (question) => question?.trim().toLowerCase().replaceAll(/\s+/gu, " ") || undefined;
+var checkConsultDedup = (_ctx, session, options) => {
   if (options.force) {
-    if (lastSkip?.normalizedQuestion !== undefined && lastSkip.normalizedQuestion === normalizedQuestion) {
-      session.recordJevFilterOverride();
-    }
-    return allow();
-  }
-  if (normalizedQuestion !== undefined && lastSkip?.normalizedQuestion === normalizedQuestion && session.sessionTurnOrdinal - lastSkip.turn <= advisorJevFilterOverrideWindowRef) {
-    session.recordJevFilterOverride();
-    return allow();
-  }
-  return;
-};
-var classifierRef = (deps) => advisorJevClassifierModeRef === "api-key" ? "typesafe/jev-latest" : deps.selectedRef?.() ?? advisorJevClassifierRef;
-var apiKeyFor = (deps) => advisorJevClassifierModeRef === "api-key" ? (deps.resolveApiKey ?? consumeJevClassifierKey)() : Promise.resolve(undefined);
-var screenWithJev = async (ctx, session, options, deps, normalizedQuestion) => {
-  const selectedRef = classifierRef(deps);
-  const apiKey = await apiKeyFor(deps);
-  if (!selectedRef || advisorJevClassifierModeRef === "api-key" && !apiKey) {
-    session.recordJevFilterFailure();
-    notifyOutageOnce(ctx, "missing-key", "No credentials resolved for the selected Jev classifier.");
-    return allow();
-  }
-  try {
-    const state = buildJevState(ctx, options);
-    const result = deps.classifyResult ? await deps.classifyResult(state, options.signal) : await (deps.classify ?? classifyScreening)(ctx, selectedRef, state, {
-      apiKey: advisorJevClassifierModeRef === "api-key" ? apiKey : undefined,
-      signal: options.signal
-    });
-    if (result.usage) {
-      session.recordJevFilterUsage({
-        cost: result.usage.cost,
-        inputTokens: result.usage.inputTokens,
-        outputTokens: result.usage.outputTokens
-      });
-    }
-    const verdict = composeScreeningVerdict(result.answers, {
-      noulMargin: advisorJevFilterNoulMarginRef,
-      skipConfidence: advisorJevFilterSkipConfidenceRef
-    });
-    if (verdict.skip) {
-      session.recordJevFilterSkipped(false, normalizedQuestion);
-      return {
-        decision: "skip",
-        kind: "screened",
-        reason: "low stakes and resolvable without a consultation",
-        usage: result.usage?.piUsage
-      };
-    }
-    session.recordJevFilterAllowed();
-    return { decision: "allow", usage: result.usage?.piUsage };
-  } catch (error) {
-    if (options.signal?.aborted) {
-      throw error;
-    }
-    session.recordJevFilterFailure();
-    if (error instanceof JevFailureError) {
-      notifyOutageOnce(ctx, error.category, error.message);
-    } else {
-      notifyOutageOnce(ctx, "error", error instanceof Error ? error.message : String(error));
-    }
-    return allow();
-  }
-};
-var screenConsultation = (ctx, session, options, deps = {}) => {
-  if (isSimpleMode()) {
-    return Promise.resolve(allow());
+    return { decision: "allow" };
   }
   const normalizedQuestion = normalizeScreeningQuestion(options.question);
-  const bypass = bypassOutcome(session, options, normalizedQuestion);
-  if (bypass) {
-    return Promise.resolve(bypass);
-  }
   const reattached = session.reattachedAdviceFor(normalizedQuestion);
   if (reattached) {
-    session.recordJevFilterSkipped(true, normalizedQuestion);
-    return Promise.resolve({
+    session.recordRepeatSkipped(normalizedQuestion);
+    return {
       decision: "skip",
-      kind: "repeat",
-      reason: "already answered earlier in this session",
       reattachedAdvice: capUtf8Bytes(reattached, REATTACHED_ADVICE_CAP_BYTES)
-    });
+    };
   }
-  if (!advisorJevFilterEnabledRef) {
-    return Promise.resolve(allow());
-  }
-  return screenWithJev(ctx, session, options, deps, normalizedQuestion);
+  return { decision: "allow" };
 };
-var screeningSkipText = (outcome) => outcome.kind === "repeat" && outcome.reattachedAdvice ? repeatSkipText(outcome.reattachedAdvice) : SCREENED_SKIP_TEXT;
+var repeatSkipText = (reattachedAdvice) => `${REPEAT_SKIP_TEXT}${reattachedAdvice}`;
 
 // src/commands/manual-consultation.ts
+var startManualProgressTimer = (runtime, ctx, controller, scoutStatusToken) => {
+  if (!uiAvailable(ctx)) {
+    return;
+  }
+  const timer = setInterval(() => {
+    if (controller.signal.aborted || runtime.manualConsultations.get(controller) !== scoutStatusToken) {
+      clearInterval(timer);
+      return;
+    }
+    runtime.requestManualRender(ctx);
+  }, 80);
+  runtime.manualProgressTimers.set(controller, timer);
+};
+var cleanupManualConsultation = (runtime, ctx, controller, scoutStatusToken, finishHerdrActivity) => {
+  finishHerdrActivity();
+  if (controller.signal.aborted) {}
+  const timer = runtime.manualProgressTimers.get(controller);
+  if (timer) {
+    clearInterval(timer);
+    runtime.manualProgressTimers.delete(controller);
+  }
+  runtime.requestManualRender(ctx);
+  runtime.scoutStatus.release(ctx, scoutStatusToken);
+  runtime.manualConsultations.delete(controller);
+};
+var completeManualConsultation = (runtime, ctx, question, isOneShot, progress, outcome) => {
+  const { adviceId, agentRulesBytes, followUp, markdown, model, preferenceBytes, usage } = outcome;
+  progress.phase = "complete";
+  runtime.advisorSessionState.resetTurnsSinceConsultation();
+  runtime.advisorSessionState.recordInvocation({
+    cost: advisorUsageCost(usage),
+    executionEffect: "continued",
+    followUp,
+    kind: "markdown",
+    model: model ?? advisorRef,
+    trigger: "manual",
+    usage
+  });
+  runtime.advisorSessionState.clearPendingEdits();
+  appendAdvisorLog({
+    followUp,
+    markdown,
+    model: model ?? advisorRef,
+    trigger: "manual"
+  });
+  if (isString(adviceId)) {
+    runtime.advisorSessionState.issueAdvice(adviceId, markdown, "manual", normalizeScreeningQuestion(question));
+  }
+  runtime.updateAdvisorUsageStatus(ctx);
+  const details = {
+    adviceId,
+    advisor: model ?? advisorRef,
+    agentRulesBytes,
+    followUp,
+    preferenceBytes,
+    question,
+    text: markdown
+  };
+  const normalizedUsage = snapshotAdvisorUsage(usage);
+  if (normalizedUsage) {
+    details.usage = normalizedUsage;
+  }
+  runtime.pi.sendMessage({
+    content: `Manual Advisor consultation${question ? ` (${question})` : ""} — for your awareness; no action or follow-up consultation is needed unless the user asks:
+
+${markdown}`,
+    customType: "advisor-manual-result",
+    details,
+    display: true
+  }, { deliverAs: "steer", triggerTurn: !isOneShot });
+};
+var failManualConsultation = (runtime, ctx, isOneShot, progress, error) => {
+  if (ctx.signal?.aborted) {
+    return;
+  }
+  progress.phase = "error";
+  const message = error instanceof Error ? error.message : String(error);
+  runtime.advisorSessionState.resetTurnsSinceConsultation();
+  runtime.advisorSessionState.recordInvocation({
+    executionEffect: "continued",
+    failure: "provider-error",
+    kind: "markdown",
+    model: advisorRef,
+    trigger: "manual"
+  });
+  runtime.updateAdvisorUsageStatus(ctx);
+  runtime.pi.sendMessage({
+    content: `Manual Advisor consultation failed: ${message}`,
+    customType: "advisor-manual-result",
+    details: {
+      advisor: advisorRef,
+      text: `**Advisor consultation failed:** ${message}`
+    },
+    display: true
+  }, { deliverAs: "steer", triggerTurn: !isOneShot });
+  notify(ctx, `${t("manualCmd.consultFailed.prefix", "Advisor consultation failed:")} ${message}`, "error");
+  notifyHerdrAdvisorFailure("Advisor consultation failed", message);
+};
 var startManualConsultation = async (runtime, ctx, question, controller, scoutStatusToken, progress, gitContext) => {
   const isOneShot = ctx.mode === "print" || ctx.mode === "json";
   progress.phase = "preparing";
   runtime.requestManualRender(ctx);
-  if (uiAvailable(ctx)) {
-    const timer = setInterval(() => {
-      if (controller.signal.aborted || runtime.manualConsultations.get(controller) !== scoutStatusToken) {
-        clearInterval(timer);
-        return;
-      }
-      runtime.requestManualRender(ctx);
-    }, 80);
-    runtime.manualProgressTimers.set(controller, timer);
-  }
+  startManualProgressTimer(runtime, ctx, controller, scoutStatusToken);
   const finishHerdrActivity = runtime.herdrActivity.start();
   let scoutDetails;
   try {
@@ -17232,91 +16300,22 @@ var startManualConsultation = async (runtime, ctx, question, controller, scoutSt
     if (controller.signal.aborted) {
       return;
     }
-    progress.phase = "complete";
-    runtime.advisorSessionState.resetTurnsSinceConsultation();
-    runtime.advisorSessionState.recordInvocation({
-      cost: advisorUsageCost(usage),
-      executionEffect: "continued",
-      followUp,
-      kind: "markdown",
-      model: model ?? advisorRef,
-      trigger: "manual",
-      usage
-    });
-    runtime.advisorSessionState.clearPendingEdits();
-    appendAdvisorLog({
-      followUp,
-      markdown,
-      model: model ?? advisorRef,
-      trigger: "manual"
-    });
-    if (isString(adviceId)) {
-      runtime.advisorSessionState.issueAdvice(adviceId, markdown, "manual", false, normalizeScreeningQuestion(question));
-    }
-    runtime.updateAdvisorUsageStatus(ctx);
-    const details = {
+    completeManualConsultation(runtime, ctx, question, isOneShot, progress, {
       adviceId,
-      advisor: model ?? advisorRef,
       agentRulesBytes,
       followUp,
+      markdown,
+      model,
       preferenceBytes,
-      question,
-      text: markdown
-    };
-    const normalizedUsage = snapshotAdvisorUsage(usage);
-    if (normalizedUsage) {
-      details.usage = normalizedUsage;
-    }
-    runtime.pi.sendMessage({
-      content: `Manual Advisor consultation${question ? ` (${question})` : ""} — for your awareness; no action or follow-up consultation is needed unless the user asks:
-
-${markdown}`,
-      customType: "advisor-manual-result",
-      details,
-      display: true
-    }, {
-      deliverAs: "steer",
-      triggerTurn: !isOneShot
+      usage
     });
   } catch (error) {
-    if (controller.signal.aborted) {
-      return;
-    }
-    progress.phase = "error";
-    const message = error instanceof Error ? error.message : String(error);
-    runtime.advisorSessionState.resetTurnsSinceConsultation();
-    runtime.advisorSessionState.recordInvocation({
-      executionEffect: "continued",
-      failure: "provider-error",
-      kind: "markdown",
-      model: advisorRef,
-      trigger: "manual"
-    });
-    runtime.updateAdvisorUsageStatus(ctx);
-    runtime.pi.sendMessage({
-      content: `Manual Advisor consultation failed: ${message}`,
-      customType: "advisor-manual-result",
-      details: {
-        advisor: advisorRef,
-        text: `**Advisor consultation failed:** ${message}`
-      },
-      display: true
-    }, { deliverAs: "steer", triggerTurn: !isOneShot });
-    notify(ctx, `${t("manualCmd.consultFailed.prefix", "Advisor consultation failed:")} ${message}`, "error");
-    notifyHerdrAdvisorFailure("Advisor consultation failed", message);
+    failManualConsultation(runtime, ctx, isOneShot, progress, error);
   } finally {
-    finishHerdrActivity();
     if (controller.signal.aborted) {
       progress.phase = "cancelled";
     }
-    const timer = runtime.manualProgressTimers.get(controller);
-    if (timer) {
-      clearInterval(timer);
-      runtime.manualProgressTimers.delete(controller);
-    }
-    runtime.requestManualRender(ctx);
-    runtime.scoutStatus.release(ctx, scoutStatusToken);
-    runtime.manualConsultations.delete(controller);
+    cleanupManualConsultation(runtime, ctx, controller, scoutStatusToken, finishHerdrActivity);
   }
 };
 
@@ -17481,9 +16480,9 @@ import {
   unlink,
   writeFile
 } from "node:fs/promises";
-import { join as join6 } from "node:path";
+import { join as join5 } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { getAgentDir as getAgentDir6 } from "@earendil-works/pi-coding-agent";
+import { getAgentDir as getAgentDir5 } from "@earendil-works/pi-coding-agent";
 var ADOPTIONS = [
   "followed",
   "not-followed",
@@ -17503,12 +16502,12 @@ var OUTCOME_TRIGGERS = [
 ];
 var MAX_LOG_BYTES2 = 1024 * 1024;
 var OUTCOME_LOG_MAX_BYTES = MAX_LOG_BYTES2;
-var statePath = () => join6(getAgentDir6(), "advisor-outcomes-salt");
-var outcomeLogPath = () => join6(getAgentDir6(), "advisor-outcomes.jsonl");
+var statePath = () => join5(getAgentDir5(), "advisor-outcomes-salt");
+var outcomeLogPath = () => join5(getAgentDir5(), "advisor-outcomes.jsonl");
 var isErrnoException = (error) => error instanceof Error && ("code" in error);
 var salt = async () => {
   const path = statePath();
-  await mkdir(getAgentDir6(), { mode: 448, recursive: true });
+  await mkdir(getAgentDir5(), { mode: 448, recursive: true });
   for (let attempt = 0;attempt < 20; attempt += 1) {
     try {
       const existing = await readFile(path);
@@ -17585,7 +16584,7 @@ var withOutcomeLock = async (run) => {
 var adviceDigest = (advice, key) => createHmac("sha256", key).update(advice).digest("hex").slice(0, 16);
 var appendOutcome = async (record) => {
   const path = outcomeLogPath();
-  await mkdir(getAgentDir6(), { mode: 448, recursive: true });
+  await mkdir(getAgentDir5(), { mode: 448, recursive: true });
   return withOutcomeLock(async () => {
     const next = {
       adoption: record.adoption,
@@ -17966,569 +16965,6 @@ class SearchableModelMultiSelector extends ModelSelectorAdapter {
   }
 }
 
-// src/ui/masked-input.ts
-class MaskedInput {
-  input;
-  options;
-  _focused = true;
-  constructor(options = {}) {
-    this.options = options;
-    this.input = new Input({ placeholder: options.placeholder });
-    this.input.focused = true;
-    this.input.onSubmit = (value) => options.onSubmit?.(value);
-    this.input.onEscape = () => options.onEscape?.();
-  }
-  get focused() {
-    return this._focused;
-  }
-  set focused(value) {
-    this._focused = value;
-    this.input.focused = value;
-  }
-  getValue() {
-    return this.input.getValue();
-  }
-  setValue(value) {
-    this.input.setValue(value);
-  }
-  handleInput(keyData) {
-    this.input.handleInput(keyData);
-  }
-  invalidate() {
-    this.input.invalidate();
-  }
-  render(width) {
-    const value = this.input.getValue();
-    const { cursor } = this.input;
-    const masked = `${"•".repeat(Math.min(cursor, value.length))}█${"•".repeat(Math.max(0, value.length - cursor))}`;
-    const placeholder = value.length === 0 && this.options.placeholder ? this.options.placeholder : masked;
-    return [truncateToWidth(placeholder, Math.max(1, width))];
-  }
-}
-
-// src/ui/jev-classifier-submenu.ts
-class JevClassifierSubmenu {
-  options;
-  search = new Input;
-  loaded = Promise.withResolvers();
-  keyInput;
-  choices = [];
-  filtered = [];
-  selectedIndex = 0;
-  mode = "loading";
-  notice;
-  failClosedKeyMode = false;
-  _focused = true;
-  constructor(options) {
-    this.options = options;
-    this.search.focused = true;
-    this.loadChoices();
-  }
-  get focused() {
-    return this._focused;
-  }
-  set focused(value) {
-    this._focused = value;
-    this.search.focused = value;
-  }
-  invalidate() {
-    this.search.invalidate();
-  }
-  render(width) {
-    const { theme } = this.options;
-    const border = theme.fg("border", "─".repeat(Math.max(1, width)));
-    if (this.mode === "key") {
-      return [
-        border,
-        theme.fg("accent", theme.bold(t("jevSubmenu.apiKeyTitle", "Jev API Key"))),
-        "",
-        this.notice ?? t("jevSubmenu.enterNewKey", "Enter a new TypeSafe Jev API key:"),
-        `  ${this.keyInput?.render(Math.max(1, width - 4))[0] ?? ""}`,
-        "",
-        this.failClosedKeyMode ? t("jevSubmenu.keyRestoreFailed", "Key restore failed. Re-enter and verify a valid Jev key.") : interpolateKeyHints(t("jevSubmenu.keyEntryHint", "{submit} to verify · {cancel} to cancel"), {
-          cancel: keybindingLabel(this.options.keybindings, "tui.select.cancel"),
-          submit: keybindingLabel(this.options.keybindings, "tui.input.submit")
-        }),
-        border
-      ];
-    }
-    const query = this.search.getValue().trim().toLowerCase();
-    const filteredChoices = this.choices.filter((choice) => choice.label.toLowerCase().includes(query));
-    this.filtered = filteredChoices;
-    const rows = this.filtered.map((choice, index) => `${index === this.selectedIndex ? "›" : " "} ${choice.label}`);
-    return [
-      border,
-      theme.fg("accent", theme.bold(t("jevSubmenu.classifierTitle", "Jev classifier"))),
-      "",
-      this.mode === "loading" ? t("jevSubmenu.loading", "Loading Pi classifier catalog…") : `${t("jevSubmenu.searchLabel", "Search:")} ${this.search.render(Math.max(1, width - 10))[0]}`,
-      ...this.notice ? [this.notice] : [],
-      ...rows.slice(0, 10),
-      "",
-      interpolateKeyHints(t("jevSubmenu.listHint", "{up}/{down} move · {select} select · {cancel} cancel"), {
-        cancel: keybindingLabel(this.options.keybindings, "tui.select.cancel"),
-        down: keybindingLabel(this.options.keybindings, "tui.select.down"),
-        select: keybindingLabel(this.options.keybindings, "tui.select.confirm"),
-        up: keybindingLabel(this.options.keybindings, "tui.select.up")
-      }),
-      border
-    ];
-  }
-  handleInput(data) {
-    if (this.mode === "key") {
-      this.keyInput?.handleInput(data);
-      this.options.tui.requestRender();
-      return;
-    }
-    if (this.mode !== "list") {
-      return;
-    }
-    if (this.options.keybindings.matches(data, "tui.select.down")) {
-      if (this.selectedIndex + 1 < this.filtered.length) {
-        this.selectedIndex += 1;
-      }
-    } else if (this.options.keybindings.matches(data, "tui.select.up")) {
-      this.selectedIndex = Math.max(0, this.selectedIndex - 1);
-    } else if (this.options.keybindings.matches(data, "tui.select.cancel")) {
-      this.options.done();
-      return;
-    } else if (this.options.keybindings.matches(data, "tui.select.confirm")) {
-      const selected = this.filtered[this.selectedIndex];
-      if (selected) {
-        this.choose(selected);
-      }
-    } else {
-      this.search.handleInput(data);
-      this.selectedIndex = 0;
-    }
-    this.options.tui.requestRender();
-  }
-  async loadChoices() {
-    try {
-      if (!this.options.modelRegistry) {
-        throw new Error(t("jevSubmenu.registryUnavailable", "Pi classifier registry is unavailable."));
-      }
-      const models = await this.options.modelRegistry.getAvailableOfType("classifier");
-      this.choices = (models ?? []).map((model) => ({
-        action: "classifier",
-        label: `${this.options.modelRegistry?.getProviderDisplayName(model.provider) ?? model.provider} / ${model.id} (${JevClassifierSubmenu.rates(model)})`,
-        model,
-        ref: `${model.provider}/${model.id}`
-      }));
-      const stored = await (this.options.resolveStoredKey ?? readJevClassifierKey)();
-      if (stored.key) {
-        this.choices.push({
-          action: "use-key",
-          label: t("jevSubmenu.useStoredKey", "Jev API Key (use stored key)"),
-          ref: JEV_API_KEY_CLASSIFIER
-        }, {
-          action: "replace-key",
-          label: t("jevSubmenu.replaceKey", "Replace Jev API Key…"),
-          ref: JEV_API_KEY_CLASSIFIER
-        });
-      } else {
-        this.choices.push({
-          action: "replace-key",
-          label: t("jevSubmenu.enterKeyChoice", "Jev API Key… (enter TypeSafe key)"),
-          ref: JEV_API_KEY_CLASSIFIER
-        });
-      }
-      this.mode = "list";
-      this.loaded.resolve(true);
-      this.notice = this.options.currentValue && this.options.currentValue !== "Choose classifier" ? `${t("jevSubmenu.currentPrefix", "Current:")} ${this.options.currentValue}` : undefined;
-    } catch (error) {
-      this.mode = "list";
-      this.loaded.resolve(false);
-      this.notice = `${t("jevSubmenu.loadFailedPrefix", "Could not load classifiers:")} ${error instanceof Error ? error.message : t("jevSetup.unknownError", "unknown error")}${t("jevSubmenu.loadFailedSuffix", ". Retry /advisor-settings.")}`;
-    }
-    this.options.tui.requestRender();
-  }
-  whenLoaded() {
-    return this.loaded.promise;
-  }
-  static rates(model) {
-    const rates = model.cost;
-    return rates.input === 0 && rates.output === 0 ? t("jevSubmenu.ratesFree", "$0/M tokens") : `$${rates.input}/$${rates.output} ${t("jevSubmenu.perMtok", "per Mtok")}`;
-  }
-  async choose(choice) {
-    if (choice.action === "use-key") {
-      const stored = await (this.options.resolveStoredKey ?? readJevClassifierKey)();
-      if (stored.key) {
-        await this.verifyStoredKey(stored.key);
-      } else {
-        this.openKeyEntry();
-      }
-      return;
-    }
-    if (choice.action === "replace-key") {
-      this.openKeyEntry();
-      return;
-    }
-    if (!choice.model) {
-      return;
-    }
-    this.mode = "verifying";
-    this.notice = `${t("jevSubmenu.verifying", "Verifying")} ${choice.ref}…`;
-    this.options.tui.requestRender();
-    try {
-      await this.verify(choice.model);
-      const saved = this.save({ classifier: choice.ref, transport: "auto" });
-      if (!saved) {
-        this.mode = "list";
-        this.notice = t("jevSubmenu.verifiedNotSaved", "Verified, but settings could not be saved.");
-      }
-    } catch (error) {
-      this.notice = `${t("jevSubmenu.verifyFailedFor", "Verification failed for")} ${choice.ref}: ${error instanceof Error ? error.message : t("jevSubmenu.providerError", "provider error")}`;
-      this.mode = "list";
-    }
-    this.options.tui.requestRender();
-  }
-  async verify(model, apiKey) {
-    if (!this.options.modelRegistry) {
-      throw new Error(t("jevSubmenu.registryUnavailable", "Pi classifier registry is unavailable."));
-    }
-    const state = {
-      recent_conversation: "Classifier verification check.",
-      role: "executor"
-    };
-    const result = await classifyWithJev({ modelRegistry: this.options.modelRegistry, signal: undefined }, `${model.provider}/${model.id}`, state, nativeScreeningQuestions, { apiKey });
-    if (!result.answers.self_answerable || !result.answers.stakes) {
-      throw new Error(t("jevSubmenu.incompleteResult", "Classifier returned an incomplete verification result."));
-    }
-  }
-  async verifyKey() {
-    const candidate = this.keyInput?.getValue().trim() ?? "";
-    this.keyInput?.setValue("");
-    if (!candidate) {
-      this.notice = t("jevSubmenu.emptyKey", "Enter a non-empty Jev API key.");
-      this.options.tui.requestRender();
-      return;
-    }
-    const model = this.options.modelRegistry?.findOfType("classifier", "typesafe", "jev-latest");
-    if (!model) {
-      this.notice = t("jevSubmenu.classifierMissing", "TypeSafe Jev classifier is not present in Pi's catalog.");
-      this.options.tui.requestRender();
-      return;
-    }
-    const previous = await (this.options.resolveStoredKey ?? readJevClassifierKey)();
-    if (previous.failed) {
-      this.mode = "list";
-      this.notice = t("jevSubmenu.keyStateUnreadable", "Could not read the stored Jev API Key state; nothing was changed. Try again later.");
-      this.options.tui.requestRender();
-      return;
-    }
-    this.mode = "verifying";
-    this.notice = t("jevSubmenu.verifyingKey", "Verifying Jev API Key…");
-    this.options.tui.requestRender();
-    try {
-      await this.verify(model, candidate);
-      const stored = await (this.options.persistKey ?? writeJevClassifierKey)(candidate);
-      if (!stored.ok) {
-        throw new Error(stored.message);
-      }
-      enableJevClassifierKeyForRuntime();
-      if (!this.save({ classifier: JEV_API_KEY_CLASSIFIER, transport: "auto" })) {
-        if (!await this.restorePreviousKey(previous)) {
-          this.failClosedKeyMode = true;
-          disableJevClassifierKeyForRuntime();
-          throw new Error(t("jevSubmenu.saveFailedNoRestore", "Settings save failed and the previous key could not be restored. Re-enter and verify a valid Jev key before continuing."));
-        }
-        throw new Error(t("jevSubmenu.saveFailedRestored", "Could not save Jev classifier settings; existing key was restored."));
-      }
-      this.mode = "list";
-      this.notice = t("jevSubmenu.keyVerifiedSaved", "Jev API Key verified and saved securely.");
-    } catch (error) {
-      this.mode = "key";
-      this.notice = `${t("jevSubmenu.verificationFailedPrefix", "Verification failed:")} ${error instanceof Error ? error.message : t("jevSubmenu.providerError", "provider error")}`;
-    }
-    this.options.tui.requestRender();
-  }
-  openKeyEntry() {
-    this.mode = "key";
-    this.keyInput = new MaskedInput({
-      onEscape: () => {
-        this.mode = "list";
-        this.keyInput?.setValue("");
-        this.options.tui.requestRender();
-      },
-      onSubmit: () => this.handleKeySubmit(),
-      placeholder: t("jevSubmenu.keyPlaceholder", "TypeSafe Jev API key")
-    });
-  }
-  restorePreviousKey(previous) {
-    if (this.options.restoreKey) {
-      return this.options.restoreKey(previous);
-    }
-    return restoreJevClassifierKey(previous);
-  }
-  async verifyStoredKey(key) {
-    const model = this.options.modelRegistry?.findOfType("classifier", "typesafe", "jev-latest");
-    if (!model) {
-      this.notice = t("jevSubmenu.classifierMissing", "TypeSafe Jev classifier is not present in Pi's catalog.");
-      this.options.tui.requestRender();
-      return;
-    }
-    this.mode = "verifying";
-    this.notice = t("jevSubmenu.verifyingStoredKey", "Verifying stored Jev API Key…");
-    this.options.tui.requestRender();
-    try {
-      await this.verify(model, key);
-      if (!this.save({ classifier: JEV_API_KEY_CLASSIFIER, transport: "auto" })) {
-        throw new Error(t("jevSubmenu.selectionNotSaved", "Could not save the Jev classifier selection."));
-      }
-      this.notice = t("jevSubmenu.storedKeyVerified", "Stored Jev API Key verified.");
-    } catch (error) {
-      this.mode = "list";
-      this.notice = `${t("jevSubmenu.verificationFailedPrefix", "Verification failed:")} ${error instanceof Error ? error.message : t("jevSubmenu.providerError", "provider error")}`;
-    }
-    this.options.tui.requestRender();
-  }
-  async handleKeySubmit() {
-    try {
-      await this.verifyKey();
-    } catch (error) {
-      this.notice = `${t("jevSubmenu.verificationFailedPrefix", "Verification failed:")} ${error instanceof Error ? error.message : t("jevSubmenu.providerError", "provider error")}`;
-      this.mode = "key";
-      this.options.tui.requestRender();
-    }
-  }
-  save(selection) {
-    const saved = this.options.onSelection?.(selection) ?? false;
-    if (saved) {
-      this.options.done(selection.classifier);
-    } else {
-      this.mode = "list";
-      this.notice = t("jevSubmenu.verifiedNotSaved", "Verified, but settings could not be saved.");
-    }
-    return saved;
-  }
-}
-
-// src/ui/jev-filter-submenu.ts
-var actionsFor = (enabled) => enabled ? ["disable", "done"] : ["enable", "done"];
-var labelFor2 = (action) => {
-  if (action === "enable") {
-    return t("jevSubmenu.filter.enable", "Enable the filter");
-  }
-  return action === "disable" ? t("jevSubmenu.filter.disable", "Disable the filter") : t("jevSubmenu.filter.done", "Done");
-};
-
-class JevFilterSubmenu {
-  options;
-  mode = "resolving";
-  notice;
-  selectedIndex = 0;
-  enabled;
-  classifierAvailable = false;
-  modelRegistry;
-  resolveClassifierKey;
-  _focused = true;
-  constructor(options) {
-    this.options = options;
-    this.modelRegistry = options.modelRegistry;
-    this.resolveClassifierKey = options.resolveClassifierKey;
-    this.enabled = options.currentValue.startsWith("On");
-    this.refresh();
-  }
-  get focused() {
-    return this._focused;
-  }
-  set focused(value) {
-    this._focused = value;
-  }
-  invalidate() {}
-  render(width) {
-    const { theme } = this.options;
-    const lines = [
-      theme.fg("accent", theme.bold(`  ${t("jevSubmenu.filter.title", "Jev classifier consultation filter")}`)),
-      "",
-      `  ${t("jevSubmenu.filter.filterLabel", "Filter:")} ${this.enabled ? "On" : "Off"}`,
-      `  ${t("jevSubmenu.filter.classifierLabel", "Classifier:")} ${this.options.currentClassifier ?? t("jevSubmenu.filter.notSelected", "not selected")}`
-    ];
-    if (this.mode === "resolving") {
-      lines.push("", `  ${t("jevSubmenu.filter.checking", "Checking selected classifier availability…")}`);
-    } else if (this.notice) {
-      lines.push("", theme.fg("warning", `  ${this.notice}`));
-    }
-    if (this.mode === "menu") {
-      lines.push("");
-      for (const [index, action] of actionsFor(this.enabled).entries()) {
-        lines.push(`${index === this.selectedIndex ? "→ " : "  "}${labelFor2(action)}`);
-      }
-    }
-    return lines.map((line) => truncateToWidth(line, width));
-  }
-  handleInput(keyData) {
-    if (this.mode !== "menu") {
-      return;
-    }
-    const actions = actionsFor(this.enabled);
-    const keybindings = this.options.keybindings ?? getKeybindings();
-    if (keybindings.matches(keyData, "tui.select.down")) {
-      this.selectedIndex = (this.selectedIndex + 1) % actions.length;
-    } else if (keybindings.matches(keyData, "tui.select.up")) {
-      this.selectedIndex = (this.selectedIndex - 1 + actions.length) % actions.length;
-    } else if (keybindings.matches(keyData, "tui.select.confirm")) {
-      this.activate(actions[this.selectedIndex]);
-    } else {
-      return;
-    }
-    this.options.tui.requestRender();
-  }
-  async refresh() {
-    const selected = this.options.currentClassifier;
-    try {
-      if (selected === JEV_API_KEY_CLASSIFIER) {
-        const stored = await (this.resolveClassifierKey ?? readJevClassifierKey)();
-        this.classifierAvailable = Boolean(stored.key);
-        if (stored.failed) {
-          this.notice = t("jevSubmenu.filter.keyStateUnreadable", "Could not read the stored Jev API Key state; try again later.");
-        } else if (!this.classifierAvailable) {
-          this.notice = t("jevSubmenu.filter.noStoredKey", "No Jev API Key is stored. Choose Jev API Key in Jev classifier settings.");
-        }
-      } else {
-        const parsed = selected ? parseJevClassifierRef(selected) : undefined;
-        const registry = this.modelRegistry;
-        if (parsed && registry) {
-          const available = await registry.getAvailableOfType("classifier", parsed.provider);
-          this.classifierAvailable = available.some((model) => model.id === parsed.modelId);
-        }
-        if (!this.classifierAvailable) {
-          this.notice = t("jevSubmenu.filter.selectClassifierFirst", "Select an available authenticated classifier in Jev classifier settings first.");
-        }
-      }
-    } catch (error) {
-      this.notice = `${t("jevSubmenu.filter.lookupFailedPrefix", "Classifier lookup failed:")} ${error instanceof Error ? error.message : t("jevSubmenu.filter.piError", "Pi error")}`;
-    }
-    this.mode = "menu";
-    this.options.tui.requestRender();
-  }
-  activate(action) {
-    if (action === "done") {
-      this.options.done();
-      return;
-    }
-    const enabled = action === "enable";
-    if (enabled && !this.classifierAvailable) {
-      this.options.tui.requestRender();
-      return;
-    }
-    if (this.options.onSelection?.({ enabled }) === false) {
-      this.notice = t("jevSubmenu.filter.stateNotSaved", "The filter state could not be saved.");
-      this.options.tui.requestRender();
-      return;
-    }
-    this.enabled = enabled;
-    this.notice = undefined;
-    this.options.done(enabled ? "On" : "Off");
-  }
-}
-
-// src/ui/settings-items-jev.ts
-var jevFilterRowValue = (settings) => {
-  if (!settings.jevFilterEnabled) {
-    return "Off";
-  }
-  return settings.jevClassifier ? "On" : t("settings.jevFilter.onUnavailable", "On (unavailable: no classifier)");
-};
-var jevItems = (settings, theme, tui, {
-  jevClassifierRegistry,
-  keybindings,
-  jevKeyDeps,
-  onJevFilter,
-  onJevProvider
-}) => [
-  {
-    currentValue: settings.jevClassifier ?? t("settings.jevProvider.choose", "Choose classifier"),
-    description: t("settings.jevProvider.desc", "Select a Pi-authenticated classifier or explicitly configure the separate Jev API Key option."),
-    id: "jevProvider",
-    label: t("settings.jevProvider.label", "Jev classifier"),
-    submenu: (currentValue, done) => new JevClassifierSubmenu({
-      currentValue,
-      done,
-      keybindings: keybindings ?? getKeybindings(),
-      modelRegistry: jevClassifierRegistry,
-      onSelection: onJevProvider,
-      persistKey: jevKeyDeps?.persistClassifierKey,
-      resolveStoredKey: jevKeyDeps?.resolveClassifierKey,
-      restoreKey: jevKeyDeps?.restoreClassifierKey,
-      theme,
-      tui
-    })
-  },
-  {
-    currentValue: jevFilterRowValue(settings),
-    description: t("settings.jevFilter.desc", "Screen low-stakes ask_advisor consultations with the selected Jev provider."),
-    id: "jevFilter",
-    label: t("settings.jevFilter.label", "Jev/Decisions consultation filter"),
-    submenu: (currentValue, done) => new JevFilterSubmenu({
-      currentClassifier: settings.jevClassifier,
-      currentValue,
-      done,
-      modelRegistry: jevClassifierRegistry,
-      onSelection: onJevFilter,
-      keybindings,
-      resolveClassifierKey: jevKeyDeps?.resolveClassifierKey,
-      theme,
-      tui
-    })
-  },
-  {
-    currentValue: String(settings.jevFilterSkipConfidence ?? DEFAULT_JEV_FILTER_SKIP_CONFIDENCE),
-    description: t("settings.jevFilterSkipConfidence.desc", "Required probability on negligible stakes before a consultation is skipped."),
-    id: "jevFilterSkipConfidence",
-    label: t("settings.jevFilterSkipConfidence.label", "Jev skip confidence"),
-    values: numericValues(settings.jevFilterSkipConfidence ?? DEFAULT_JEV_FILTER_SKIP_CONFIDENCE, [0.6, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95])
-  },
-  {
-    currentValue: String(settings.jevFilterNoulMargin ?? DEFAULT_JEV_FILTER_NOUL_MARGIN),
-    description: t("settings.jevFilterNoulMargin.desc", "Extra margin over a coin flip required on self-answerability before skipping."),
-    id: "jevFilterNoulMargin",
-    label: t("settings.jevFilterNoulMargin.label", "Jev Noul margin"),
-    values: numericValues(settings.jevFilterNoulMargin ?? DEFAULT_JEV_FILTER_NOUL_MARGIN, [0.1, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45])
-  },
-  {
-    currentValue: `${settings.jevFilterOverrideWindow ?? DEFAULT_JEV_FILTER_OVERRIDE_WINDOW} ${t("settings.jev.turnsUnit", "turns")}`,
-    description: t("settings.jevFilterOverrideWindow.desc", "Turns after a skip during which the same question passes automatically."),
-    id: "jevFilterOverrideWindow",
-    label: t("settings.jevFilterOverrideWindow.label", "Jev override window"),
-    values: numericValues(settings.jevFilterOverrideWindow ?? DEFAULT_JEV_FILTER_OVERRIDE_WINDOW, [0, 3, 5, 10, 20, 50]).map((value) => `${value} ${t("settings.jev.turnsUnit", "turns")}`)
-  },
-  {
-    currentValue: String(settings.jevTimeoutMs ?? DEFAULT_JEV_TIMEOUT_MS),
-    description: t("settings.jevTimeoutMs.desc", "Total wall-time budget for one Jev call, including retries."),
-    id: "jevTimeoutMs",
-    label: t("settings.jevTimeoutMs.label", "Jev timeout ms"),
-    values: numericValues(settings.jevTimeoutMs ?? DEFAULT_JEV_TIMEOUT_MS, [1000, 2000, 5000, 8000, 15000, 30000])
-  },
-  {
-    currentValue: String(settings.jevDigestMaxChars ?? DEFAULT_JEV_DIGEST_MAX_CHARS),
-    description: t("settings.jevDigestMaxChars.desc", "Conversation characters sent to Jev as screening evidence."),
-    id: "jevDigestMaxChars",
-    label: t("settings.jevDigestMaxChars.label", "Jev digest chars"),
-    values: numericValues(settings.jevDigestMaxChars ?? DEFAULT_JEV_DIGEST_MAX_CHARS, [0, 1000, 2000, 4000, 8000, 15000])
-  },
-  {
-    currentValue: settings.jevTurnGateEveryTurns === 0 || settings.jevTurnGateEveryTurns === undefined ? "Off" : `every ${settings.jevTurnGateEveryTurns} turns`,
-    description: t("settings.jevTurnGateEveryTurns.desc", "Proactively consult the Advisor every N turns without a consultation (0 = off)."),
-    id: "jevTurnGateEveryTurns",
-    label: t("settings.jevTurnGateEveryTurns.label", "Jev/Decisions turn gate"),
-    values: [
-      "Off",
-      "every 3 turns",
-      "every 5 turns",
-      "every 10 turns",
-      "every 20 turns"
-    ]
-  },
-  {
-    currentValue: String(settings.jevTurnGateNoulThreshold ?? DEFAULT_JEV_TURN_GATE_NOUL_THRESHOLD),
-    description: t("settings.jevTurnGateNoulThreshold.desc", "Jev confidence required before the turn gate interrupts with advice."),
-    id: "jevTurnGateNoulThreshold",
-    label: t("settings.jevTurnGateNoulThreshold.label", "Jev/Decisions turn-gate threshold"),
-    values: numericValues(settings.jevTurnGateNoulThreshold ?? DEFAULT_JEV_TURN_GATE_NOUL_THRESHOLD, [0.6, 0.7, 0.8, 0.85, 0.9, 0.95])
-  }
-];
-
 // src/ui/text-setting-submenu.ts
 class TextSettingSubmenu {
   input = new Input;
@@ -18662,17 +17098,150 @@ var trackedFileHandoffItem = (settings) => {
     values: withCurrentValue(mode, ["advisor-named", "executor"])
   };
 };
+var advancedSettingsItems = (settings, effortLevels, modelWhitelist, theme, tui) => [
+  {
+    currentValue: currentEffort(settings.effort),
+    description: t("settings.effort.desc", "Reasoning level used for Advisor calls."),
+    id: "effort",
+    label: t("settings.effort.label", "Advisor reasoning"),
+    values: withCurrentValue(currentEffort(settings.effort), effortLevels)
+  },
+  modelWhitelist,
+  toggle("disableSameModel", t("settings.disableSameModel.label", "Disable same-model Advisor"), t("settings.disableSameModel.desc", "Skip advice when the active Executor and Advisor use the same provider/model; turn off to allow higher-effort same-model reviews."), settings.disableSameModel, true),
+  toggle("scoutEnabled", t("settings.scoutEnabled.label", "Experimental Advisor Scout"), t("settings.scoutEnabled.desc", "Enable the experimental Scout before Advisor calls."), settings.scoutEnabled, false),
+  scoutTimeoutItem(settings),
+  toggle("showUsageDetails", t("settings.showUsageDetails.label", "Show usage and cost details"), t("settings.showUsageDetails.desc", "Show token usage and cost details in Advisor responses."), settings.showUsageDetails, true),
+  toggle("showUsageFooter", t("settings.showUsageFooter.label", "Show usage in footer"), t("settings.showUsageFooter.desc", "Show the current Advisor usage summary in the footer."), settings.showUsageFooter, false),
+  toggle("planGate", t("settings.planGate.label", "Plan gate"), t("settings.planGate.desc", "Ask the Advisor to review implementation plans."), settings.planGate, true),
+  toggle("failureGate", t("settings.failureGate.label", "Failure gate"), t("settings.failureGate.desc", "Ask the Advisor to review repeated failures."), settings.failureGate, true),
+  toggle("completionGate", t("settings.completionGate.label", "Completion gate"), t("settings.completionGate.desc", "Ask the Advisor to review work before declaring success."), settings.completionGate, true),
+  toggle("collapseResponses", t("settings.collapseResponses.label", "Collapse long responses"), t("settings.collapseResponses.desc", "Collapse long Advisor responses in the transcript."), settings.collapseResponses, false),
+  {
+    currentValue: settings.customRule || t("settings.none", "None"),
+    description: t("settings.customRule.desc", "Add a rule that triggers Advisor involvement."),
+    id: "customRule",
+    label: t("settings.customRule.label", "Custom invocation"),
+    submenu: (_currentValue, done) => new TextSettingSubmenu({
+      description: t("settings.customRule.submenuDesc", "Enter a custom invocation rule."),
+      initial: settings.customRule || "",
+      onCancel: done,
+      onSubmit: (value) => ({ value: value.trim() }),
+      theme,
+      title: t("settings.customRule.label", "Custom invocation"),
+      tui
+    })
+  },
+  toggle("blockOnBlocked", t("settings.blockOnBlocked.label", "Block on critical advice"), t("settings.blockOnBlocked.desc", "Block the agent when the Advisor returns a critical decision."), settings.blockOnBlocked, true),
+  toggle("autoLoopGate", t("settings.autoLoopGate.label", "Automatic loop gate"), t("settings.autoLoopGate.desc", "Ask the Advisor to review repeated equivalent attempts."), settings.autoLoopGate, true),
+  {
+    currentValue: `${t("settings.loopThreshold.after", "After")} ${settings.loopThreshold ?? 3} ${t("settings.loopThreshold.repeats", "repeats")}`,
+    description: t("settings.loopThreshold.desc", "Number of equivalent attempts before automatic review."),
+    id: "loopThreshold",
+    label: t("settings.loopThreshold.label", "Loop threshold"),
+    values: numericValues(settings.loopThreshold ?? 3, Array.from({ length: 99 }, (_, index) => index + 2)).map((value) => `${t("settings.loopThreshold.after", "After")} ${value} ${t("settings.loopThreshold.repeats", "repeats")}`)
+  },
+  {
+    currentValue: settings.maxCallsPerSession === undefined ? "∞" : String(settings.maxCallsPerSession),
+    description: t("settings.maxCallsPerSession.desc", "Limit automatic Advisor calls in one session."),
+    id: "maxCallsPerSession",
+    label: t("settings.maxCallsPerSession.label", "Max Advisor calls/session"),
+    values: maxCallValues(settings.maxCallsPerSession === undefined ? "∞" : String(settings.maxCallsPerSession))
+  },
+  toggle("sessionSummary", t("settings.sessionSummary.label", "Session Advisor Summary"), t("settings.sessionSummary.desc", "Show a local summary when the session ends."), settings.sessionSummary, false),
+  toggle("logFeedback", t("settings.logFeedback.label", "Advisor log feedback"), t("settings.logFeedback.desc", "Include budget and Scout status messages in session logs. Actual Advisor calls and results remain visible either way."), settings.logFeedback, false),
+  {
+    currentValue: settings.failureMode ?? "block-session",
+    description: t("settings.failureMode.desc", "Choose what happens when an Advisor gate fails."),
+    id: "failureMode",
+    label: t("settings.failureMode.label", "Gate failure mode"),
+    values: withCurrentValue(settings.failureMode ?? "block-session", [
+      "block-session",
+      "block-tool",
+      "warn-and-continue"
+    ])
+  },
+  toggle("herdrIntegration", t("settings.herdrIntegration.label", "Herdr integration"), t("settings.herdrIntegration.desc", "Send Advisor activity to the optional Herdr integration."), settings.herdrIntegration, true),
+  {
+    currentValue: String(settings.toolResultMaxLines ?? 2000),
+    description: t("settings.toolResultMaxLines.desc", "Maximum lines included from a tool result."),
+    id: "toolResultMaxLines",
+    label: t("settings.toolResultMaxLines.label", "Tool result lines"),
+    values: numericValues(settings.toolResultMaxLines ?? 2000, [0, 500, 1000, 2000, 5000, 1e4])
+  },
+  {
+    currentValue: String(settings.toolResultMaxBytes ?? 50 * 1024),
+    description: t("settings.toolResultMaxBytes.desc", "Maximum bytes included from a tool result."),
+    id: "toolResultMaxBytes",
+    label: t("settings.toolResultMaxBytes.label", "Tool result bytes"),
+    values: numericValues(settings.toolResultMaxBytes ?? 50 * 1024, [
+      0,
+      10 * 1024,
+      50 * 1024,
+      100 * 1024,
+      500 * 1024
+    ])
+  },
+  toggle("redactSecrets", t("settings.redactSecrets.label", "Redact common secrets"), t("settings.redactSecrets.desc", "Redact common credential patterns before Advisor calls."), settings.redactSecrets, false),
+  toggle("agentsMdContext", t("settings.agentsMdContext.label", "AGENTS.md context"), t("settings.agentsMdContext.desc", "Include trusted project and global AGENTS.md rules in Advisor calls."), settings.agentsMdContext, true),
+  {
+    currentValue: settings.gitContext ?? "summary",
+    description: t("settings.gitContext.desc", "How much repository context is shared with the Advisor."),
+    id: "gitContext",
+    label: t("settings.gitContext.label", "Repository context"),
+    values: withCurrentValue(settings.gitContext ?? "summary", [
+      "off",
+      "summary",
+      "full"
+    ])
+  },
+  {
+    currentValue: String(settings.gitContextMaxChars ?? 20000),
+    description: t("settings.gitContextMaxChars.desc", "Maximum repository context characters included."),
+    id: "gitContextMaxChars",
+    label: t("settings.gitContextMaxChars.label", "Repository context chars"),
+    values: numericValues(settings.gitContextMaxChars ?? 20000, [0, 5000, 1e4, 20000, 50000, 1e5])
+  },
+  {
+    currentValue: Object.keys(settings.toolPolicies ?? {}).length ? t("settings.toolPolicies.configured", "Configured") : t("settings.toolPolicies.allToolsFull", "All tools: full"),
+    description: t("settings.toolPolicies.desc", "Choose which tools are shared in full, summarized, or excluded."),
+    id: "toolPolicies",
+    label: t("settings.toolPolicies.label", "Tool disclosure policies"),
+    submenu: (_currentValue, done) => new TextSettingSubmenu({
+      description: t("settings.toolPolicies.submenuDesc", 'Enter a JSON object with "full", "summary", or "exclude" values.'),
+      initial: JSON.stringify(settings.toolPolicies ?? {}),
+      onCancel: done,
+      onSubmit: (value) => {
+        let parsed;
+        try {
+          parsed = JSON.parse(value || "{}");
+        } catch {
+          return {
+            error: t("settings.toolPolicies.invalidJson", "Enter a valid JSON object.")
+          };
+        }
+        if (!isValidAdvisorToolPolicies(parsed)) {
+          return {
+            error: t("settings.toolPolicies.invalidPolicies", "Use non-empty tool names with full, summary, or exclude values.")
+          };
+        }
+        return { value: JSON.stringify(parsed) };
+      },
+      theme,
+      title: t("settings.toolPolicies.label", "Tool disclosure policies"),
+      tui
+    })
+  },
+  toggle("trackedFileContent", t("settings.trackedFileContent.label", "Tracked file content"), t("settings.trackedFileContent.desc", "Allow tracked file contents to be sent with Advisor context."), settings.trackedFileContent, false),
+  trackedFileHandoffItem(settings),
+  toggle("untrackedContent", t("settings.untrackedContent.label", "Untracked file content"), t("settings.untrackedContent.desc", "Allow untracked file contents to be sent with Advisor context."), settings.untrackedContent, false),
+  toggle("outcomeLogging", t("settings.outcomeLogging.label", "Outcome logging (global)"), t("settings.outcomeLogging.desc", "Allow anonymized Advisor outcomes to be logged globally."), settings.outcomeLogging, false)
+];
 var createSettingsItems = ({
   effortLevels,
   fallbackModel,
-  keybindings,
   modelWhitelist,
   presets,
   settings,
-  jevClassifierRegistry,
-  jevKeyDeps,
-  onJevFilter,
-  onJevProvider,
   theme,
   tui
 }) => {
@@ -18712,118 +17281,7 @@ var createSettingsItems = ({
     items.push(modelWhitelist, toggle("disableSameModel", t("settings.disableSameModel.label", "Disable same-model Advisor"), t("settings.disableSameModel.desc", "Skip advice when the active Executor and Advisor use the same provider/model; turn off to allow higher-effort same-model reviews."), settings.disableSameModel, true));
     return items;
   }
-  items.push({
-    currentValue: currentEffort(settings.effort),
-    description: t("settings.effort.desc", "Reasoning level used for Advisor calls."),
-    id: "effort",
-    label: t("settings.effort.label", "Advisor reasoning"),
-    values: withCurrentValue(currentEffort(settings.effort), effortLevels)
-  }, modelWhitelist, toggle("disableSameModel", t("settings.disableSameModel.label", "Disable same-model Advisor"), t("settings.disableSameModel.desc", "Skip advice when the active Executor and Advisor use the same provider/model; turn off to allow higher-effort same-model reviews."), settings.disableSameModel, true), toggle("scoutEnabled", t("settings.scoutEnabled.label", "Experimental Advisor Scout"), t("settings.scoutEnabled.desc", "Enable the experimental Scout before Advisor calls."), settings.scoutEnabled, false), scoutTimeoutItem(settings), toggle("showUsageDetails", t("settings.showUsageDetails.label", "Show usage and cost details"), t("settings.showUsageDetails.desc", "Show token usage and cost details in Advisor responses."), settings.showUsageDetails, true), toggle("showUsageFooter", t("settings.showUsageFooter.label", "Show usage in footer"), t("settings.showUsageFooter.desc", "Show the current Advisor usage summary in the footer."), settings.showUsageFooter, false), toggle("planGate", t("settings.planGate.label", "Plan gate"), t("settings.planGate.desc", "Ask the Advisor to review implementation plans."), settings.planGate, true), toggle("failureGate", t("settings.failureGate.label", "Failure gate"), t("settings.failureGate.desc", "Ask the Advisor to review repeated failures."), settings.failureGate, true), toggle("completionGate", t("settings.completionGate.label", "Completion gate"), t("settings.completionGate.desc", "Ask the Advisor to review work before declaring success."), settings.completionGate, true), toggle("collapseResponses", t("settings.collapseResponses.label", "Collapse long responses"), t("settings.collapseResponses.desc", "Collapse long Advisor responses in the transcript."), settings.collapseResponses, false), {
-    currentValue: settings.customRule || t("settings.none", "None"),
-    description: t("settings.customRule.desc", "Add a rule that triggers Advisor involvement."),
-    id: "customRule",
-    label: t("settings.customRule.label", "Custom invocation"),
-    submenu: (_currentValue, done) => new TextSettingSubmenu({
-      description: t("settings.customRule.submenuDesc", "Enter a custom invocation rule."),
-      initial: settings.customRule || "",
-      onCancel: done,
-      onSubmit: (value) => ({ value: value.trim() }),
-      theme,
-      title: t("settings.customRule.label", "Custom invocation"),
-      tui
-    })
-  }, toggle("blockOnBlocked", t("settings.blockOnBlocked.label", "Block on critical advice"), t("settings.blockOnBlocked.desc", "Block the agent when the Advisor returns a critical decision."), settings.blockOnBlocked, true), toggle("autoLoopGate", t("settings.autoLoopGate.label", "Automatic loop gate"), t("settings.autoLoopGate.desc", "Ask the Advisor to review repeated equivalent attempts."), settings.autoLoopGate, true), {
-    currentValue: `${t("settings.loopThreshold.after", "After")} ${settings.loopThreshold ?? 3} ${t("settings.loopThreshold.repeats", "repeats")}`,
-    description: t("settings.loopThreshold.desc", "Number of equivalent attempts before automatic review."),
-    id: "loopThreshold",
-    label: t("settings.loopThreshold.label", "Loop threshold"),
-    values: numericValues(settings.loopThreshold ?? 3, Array.from({ length: 99 }, (_, index) => index + 2)).map((value) => `${t("settings.loopThreshold.after", "After")} ${value} ${t("settings.loopThreshold.repeats", "repeats")}`)
-  }, {
-    currentValue: settings.maxCallsPerSession === undefined ? "∞" : String(settings.maxCallsPerSession),
-    description: t("settings.maxCallsPerSession.desc", "Limit automatic Advisor calls in one session."),
-    id: "maxCallsPerSession",
-    label: t("settings.maxCallsPerSession.label", "Max Advisor calls/session"),
-    values: maxCallValues(settings.maxCallsPerSession === undefined ? "∞" : String(settings.maxCallsPerSession))
-  }, toggle("sessionSummary", t("settings.sessionSummary.label", "Session Advisor Summary"), t("settings.sessionSummary.desc", "Show a local summary when the session ends."), settings.sessionSummary, false), toggle("logFeedback", t("settings.logFeedback.label", "Advisor log feedback"), t("settings.logFeedback.desc", "Include budget and Scout status messages in session logs. Actual Advisor calls and results remain visible either way."), settings.logFeedback, false), {
-    currentValue: settings.failureMode ?? "block-session",
-    description: t("settings.failureMode.desc", "Choose what happens when an Advisor gate fails."),
-    id: "failureMode",
-    label: t("settings.failureMode.label", "Gate failure mode"),
-    values: withCurrentValue(settings.failureMode ?? "block-session", [
-      "block-session",
-      "block-tool",
-      "warn-and-continue"
-    ])
-  }, toggle("herdrIntegration", t("settings.herdrIntegration.label", "Herdr integration"), t("settings.herdrIntegration.desc", "Send Advisor activity to the optional Herdr integration."), settings.herdrIntegration, true), {
-    currentValue: String(settings.toolResultMaxLines ?? 2000),
-    description: t("settings.toolResultMaxLines.desc", "Maximum lines included from a tool result."),
-    id: "toolResultMaxLines",
-    label: t("settings.toolResultMaxLines.label", "Tool result lines"),
-    values: numericValues(settings.toolResultMaxLines ?? 2000, [0, 500, 1000, 2000, 5000, 1e4])
-  }, {
-    currentValue: String(settings.toolResultMaxBytes ?? 50 * 1024),
-    description: t("settings.toolResultMaxBytes.desc", "Maximum bytes included from a tool result."),
-    id: "toolResultMaxBytes",
-    label: t("settings.toolResultMaxBytes.label", "Tool result bytes"),
-    values: numericValues(settings.toolResultMaxBytes ?? 50 * 1024, [
-      0,
-      10 * 1024,
-      50 * 1024,
-      100 * 1024,
-      500 * 1024
-    ])
-  }, toggle("redactSecrets", t("settings.redactSecrets.label", "Redact common secrets"), t("settings.redactSecrets.desc", "Redact common credential patterns before Advisor calls."), settings.redactSecrets, false), toggle("agentsMdContext", t("settings.agentsMdContext.label", "AGENTS.md context"), t("settings.agentsMdContext.desc", "Include trusted project and global AGENTS.md rules in Advisor calls."), settings.agentsMdContext, true), {
-    currentValue: settings.gitContext ?? "summary",
-    description: t("settings.gitContext.desc", "How much repository context is shared with the Advisor."),
-    id: "gitContext",
-    label: t("settings.gitContext.label", "Repository context"),
-    values: withCurrentValue(settings.gitContext ?? "summary", [
-      "off",
-      "summary",
-      "full"
-    ])
-  }, {
-    currentValue: String(settings.gitContextMaxChars ?? 20000),
-    description: t("settings.gitContextMaxChars.desc", "Maximum repository context characters included."),
-    id: "gitContextMaxChars",
-    label: t("settings.gitContextMaxChars.label", "Repository context chars"),
-    values: numericValues(settings.gitContextMaxChars ?? 20000, [0, 5000, 1e4, 20000, 50000, 1e5])
-  }, {
-    currentValue: Object.keys(settings.toolPolicies ?? {}).length ? t("settings.toolPolicies.configured", "Configured") : t("settings.toolPolicies.allToolsFull", "All tools: full"),
-    description: t("settings.toolPolicies.desc", "Choose which tools are shared in full, summarized, or excluded."),
-    id: "toolPolicies",
-    label: t("settings.toolPolicies.label", "Tool disclosure policies"),
-    submenu: (_currentValue, done) => new TextSettingSubmenu({
-      description: t("settings.toolPolicies.submenuDesc", 'Enter a JSON object with "full", "summary", or "exclude" values.'),
-      initial: JSON.stringify(settings.toolPolicies ?? {}),
-      onCancel: done,
-      onSubmit: (value) => {
-        let parsed;
-        try {
-          parsed = JSON.parse(value || "{}");
-        } catch {
-          return {
-            error: t("settings.toolPolicies.invalidJson", "Enter a valid JSON object.")
-          };
-        }
-        if (!isValidAdvisorToolPolicies(parsed)) {
-          return {
-            error: t("settings.toolPolicies.invalidPolicies", "Use non-empty tool names with full, summary, or exclude values.")
-          };
-        }
-        return { value: JSON.stringify(parsed) };
-      },
-      theme,
-      title: t("settings.toolPolicies.label", "Tool disclosure policies"),
-      tui
-    })
-  }, toggle("trackedFileContent", t("settings.trackedFileContent.label", "Tracked file content"), t("settings.trackedFileContent.desc", "Allow tracked file contents to be sent with Advisor context."), settings.trackedFileContent, false), trackedFileHandoffItem(settings), toggle("untrackedContent", t("settings.untrackedContent.label", "Untracked file content"), t("settings.untrackedContent.desc", "Allow untracked file contents to be sent with Advisor context."), settings.untrackedContent, false), toggle("outcomeLogging", t("settings.outcomeLogging.label", "Outcome logging (global)"), t("settings.outcomeLogging.desc", "Allow anonymized Advisor outcomes to be logged globally."), settings.outcomeLogging, false), ...jevItems(settings, theme, tui, {
-    jevClassifierRegistry,
-    keybindings,
-    jevKeyDeps,
-    onJevFilter,
-    onJevProvider
-  }));
+  items.push(...advancedSettingsItems(settings, effortLevels, modelWhitelist, theme, tui));
   return items;
 };
 
@@ -18971,7 +17429,11 @@ var applyCoreMutation = (settings, id, value, presets) => {
       return true;
     }
     case "toolPolicies": {
-      settings.toolPolicies = JSON.parse(value);
+      try {
+        settings.toolPolicies = JSON.parse(value);
+      } catch {
+        return false;
+      }
       return true;
     }
     case "loopThreshold": {
@@ -19022,49 +17484,6 @@ var applyNumericMutation = (settings, id, value) => {
     }
   }
 };
-var applyJevMutation = (settings, id, value) => {
-  switch (id) {
-    case "jevFilter": {
-      settings.jevFilterEnabled = value === "On";
-      return true;
-    }
-    case "jevFilterSkipConfidence": {
-      settings.jevFilterSkipConfidence = Number(value);
-      return true;
-    }
-    case "jevFilterNoulMargin": {
-      settings.jevFilterNoulMargin = Number(value);
-      return true;
-    }
-    case "jevFilterOverrideWindow": {
-      settings.jevFilterOverrideWindow = Number(value.replace(" turns", ""));
-      return true;
-    }
-    case "jevTurnGateEveryTurns": {
-      settings.jevTurnGateEveryTurns = value === "Off" ? 0 : Number(value.replaceAll(/[^0-9]/gu, ""));
-      return true;
-    }
-    case "jevTurnGateNoulThreshold": {
-      settings.jevTurnGateNoulThreshold = Number(value);
-      return true;
-    }
-    case "jevTimeoutMs": {
-      settings.jevTimeoutMs = Number(value);
-      return true;
-    }
-    case "scoutTimeoutMs": {
-      settings.scoutTimeoutMs = Number(value);
-      return true;
-    }
-    case "jevDigestMaxChars": {
-      settings.jevDigestMaxChars = Number(value);
-      return true;
-    }
-    default: {
-      return false;
-    }
-  }
-};
 var mutateAdvisorSettings = (settings, id, value, presets) => {
   if (applyModeMutation(settings, id, value)) {
     return;
@@ -19073,9 +17492,6 @@ var mutateAdvisorSettings = (settings, id, value, presets) => {
     return;
   }
   if (applyNumericMutation(settings, id, value)) {
-    return;
-  }
-  if (applyJevMutation(settings, id, value)) {
     return;
   }
   if (BOOLEAN_SETTING_IDS.has(id)) {
@@ -19146,16 +17562,7 @@ class AdvisorSettingsSelector {
     const items = createSettingsItems({
       effortLevels: this.options.effortLevels,
       fallbackModel,
-      keybindings: this.options.keybindings,
-      jevClassifierRegistry: this.options.jevSetupDeps?.modelRegistry,
-      jevKeyDeps: {
-        persistClassifierKey: this.options.jevSetupDeps?.persistClassifierKey,
-        resolveClassifierKey: this.options.jevSetupDeps?.resolveClassifierKey,
-        restoreClassifierKey: this.options.jevSetupDeps?.restoreClassifierKey
-      },
       modelWhitelist,
-      onJevFilter: (selection) => this.applyJevFilter(selection),
-      onJevProvider: (selection) => this.applyJevProvider(selection),
       presets: this.presets,
       settings: this.settings,
       theme: this.options.theme,
@@ -19167,65 +17574,6 @@ class AdvisorSettingsSelector {
       adapter.setSelectedId(items, selectedId);
     }
     return adapter;
-  }
-  applyJevSelection(patch, handler) {
-    const updated = {
-      ...this.settings,
-      ...patch,
-      showUsageDetails: this.settings.showUsageDetails ?? true,
-      toolPolicies: { ...this.settings.toolPolicies }
-    };
-    try {
-      const result = handler ? handler(updated) : (this.options.onChange ?? this.options.onSave)?.(updated);
-      if (result === false) {
-        return false;
-      }
-    } catch {
-      return false;
-    }
-    Object.assign(this.settings, updated);
-    return true;
-  }
-  applyJevFilter(selection) {
-    const patch = { jevFilterEnabled: selection.enabled };
-    const handler = this.options.onJevFilter;
-    if (handler) {
-      return this.applyJevSelection(patch, (settings) => handler(selection, settings));
-    }
-    const legacy = this.options.onJevSetup;
-    if (legacy) {
-      return this.applyJevSelection(patch, (settings) => legacy({
-        enabled: selection.enabled,
-        transport: settings.jevTransport ?? "auto"
-      }, settings));
-    }
-    return this.applyJevSelection(patch);
-  }
-  applyJevProvider(selection) {
-    let patch;
-    if (selection.classifier) {
-      patch = { jevClassifier: selection.classifier };
-    } else if (selection.transport) {
-      patch = {
-        jevBaseUrl: selection.baseUrl,
-        jevKeyProvider: selection.keyProvider,
-        jevTransport: selection.transport
-      };
-    } else {
-      patch = {};
-    }
-    const handler = this.options.onJevProvider;
-    if (handler) {
-      return this.applyJevSelection(patch, (settings) => handler(selection, settings));
-    }
-    const legacy = this.options.onJevSetup;
-    if (legacy && selection.transport) {
-      return this.applyJevSelection(patch, (settings) => legacy({
-        enabled: settings.jevFilterEnabled ?? false,
-        transport: selection.transport
-      }, settings));
-    }
-    return this.applyJevSelection(patch);
   }
   startSimpleModeGradient() {
     this.stopSimpleModeGradient();
@@ -19263,11 +17611,8 @@ class AdvisorSettingsSelector {
 }
 
 // src/commands/settings-persistence.ts
-var applySessionSettings = (settings) => {
-  setAdvisorEffortRef(settings.effort === "Default (Model Default)" ? undefined : settings.effort);
-  setContextMaxCharsRef(settings.contextMaxChars);
+var applyGateSessionSettings = (settings) => {
   setAdvisorPlanGateRef(settings.planGate);
-  setAdvisorFallbackModelRef(settings.fallbackModel);
   setAdvisorFailureGateRef(settings.failureGate);
   setAdvisorCompletionGateRef(settings.completionGate);
   setAdvisorDisableSameModelRef(settings.disableSameModel ?? true);
@@ -19276,6 +17621,9 @@ var applySessionSettings = (settings) => {
   setAdvisorBlockOnBlockedRef(settings.blockOnBlocked ?? true);
   setAdvisorAutoLoopGateRef(settings.autoLoopGate ?? true);
   setAdvisorLoopThresholdRef(settings.loopThreshold ?? 3);
+  setAdvisorFailureModeRef(settings.failureMode ?? "block-session");
+};
+var applyBudgetSessionSettings = (settings) => {
   setAdvisorMaxCallsPerSessionRef(settings.maxCallsPerSession);
   setAdvisorModelWhitelistRef(settings.modelWhitelist ?? []);
   setAdvisorSessionSummaryRef(settings.sessionSummary ?? false);
@@ -19284,23 +17632,18 @@ var applySessionSettings = (settings) => {
   setAdvisorScoutTimeoutMsRef(settings.scoutTimeoutMs ?? DEFAULT_SCOUT_TIMEOUT_MS);
   setShowUsageDetailsRef(settings.showUsageDetails ?? true);
   setShowUsageFooterRef(settings.showUsageFooter ?? false);
+};
+var applySessionSettings = (settings) => {
+  setAdvisorEffortRef(settings.effort === "Default (Model Default)" ? undefined : settings.effort);
+  setContextMaxCharsRef(settings.contextMaxChars);
+  setAdvisorFallbackModelRef(settings.fallbackModel);
+  applyGateSessionSettings(settings);
+  applyBudgetSessionSettings(settings);
   setSimpleModeRef(settings.simpleMode ?? false);
   setAdvisorActivationRef(settings.advisorActivation ?? "persistent");
   setAdvisorToolsEnabledRef(settings.advisorToolsEnabled ?? true);
   setAlwaysOnRef(settings.alwaysOn ?? false);
-  setAdvisorFailureModeRef(settings.failureMode ?? "block-session");
   setAdvisorHerdrIntegrationRef(settings.herdrIntegration ?? true);
-};
-var applyJevSettings = (settings) => {
-  setAdvisorJevFilterEnabledRef(settings.jevFilterEnabled ?? false);
-  setAdvisorJevClassifierRef(settings.jevClassifier);
-  setAdvisorJevFilterSkipConfidenceRef(settings.jevFilterSkipConfidence ?? DEFAULT_JEV_FILTER_SKIP_CONFIDENCE);
-  setAdvisorJevFilterNoulMarginRef(settings.jevFilterNoulMargin ?? DEFAULT_JEV_FILTER_NOUL_MARGIN);
-  setAdvisorJevFilterOverrideWindowRef(settings.jevFilterOverrideWindow ?? DEFAULT_JEV_FILTER_OVERRIDE_WINDOW);
-  setAdvisorJevTimeoutMsRef(settings.jevTimeoutMs ?? DEFAULT_JEV_TIMEOUT_MS);
-  setAdvisorJevDigestMaxCharsRef(settings.jevDigestMaxChars ?? DEFAULT_JEV_DIGEST_MAX_CHARS);
-  setAdvisorJevTurnGateEveryTurnsRef(settings.jevTurnGateEveryTurns ?? DEFAULT_JEV_TURN_GATE_EVERY_TURNS);
-  setAdvisorJevTurnGateNoulThresholdRef(settings.jevTurnGateNoulThreshold ?? DEFAULT_JEV_TURN_GATE_NOUL_THRESHOLD);
 };
 var applyDisclosureSettings = (settings) => {
   setAdvisorToolResultMaxLinesRef(settings.toolResultMaxLines ?? 2000);
@@ -19317,7 +17660,6 @@ var applyDisclosureSettings = (settings) => {
 };
 var applyAdvisorSettings = (settings) => {
   applySessionSettings(settings);
-  applyJevSettings(settings);
   applyDisclosureSettings(settings);
 };
 var saveAdvisorSettings = (ctx, settings, options = {}) => {
@@ -19358,22 +17700,43 @@ var saveAdvisorSettings = (ctx, settings, options = {}) => {
 };
 
 // src/commands/settings-commands.ts
-var persistJevSettings = (ctx, settings, runtime) => {
-  const previous = getAdvisorSettings();
+var handleAdvisorOff = (runtime, ctx) => {
+  runtime.noteAdvisorToolsStateChange();
+  runtime.advisorSessionState.sessionToolsEnabled = false;
+  setAdvisorToolsActive(runtime.pi, false, advisorActivationRef === "session");
+  runtime.resetSameModelNotice();
   try {
-    saveAdvisorSettings(ctx, settings, { skipOutcomeLogging: true });
+    loadConfig(ctx);
   } catch (error) {
+    setAdvisorToolsEnabledRef(false);
+    setAlwaysOnRef(false);
     const message = error instanceof Error ? error.message : String(error);
-    ctx.ui.notify(`${t("settingsCmd.saveFailed.prefix", "Could not save Advisor settings:")} ${message}`, "error");
-    return false;
+    notify(ctx, `${t("settingsCmd.offReloadFailed.prefix", "Advisor tools disabled for this session, but configuration could not be reloaded:")} ${message}`, "error");
+    return Promise.resolve();
+  }
+  if (advisorActivationRef === "session") {
+    setAdvisorToolsActive(runtime.pi, false, true);
+    notify(ctx, t("settingsCmd.off.session", "Advisor tools disabled for this session. Current model unchanged."), "info");
+    return Promise.resolve();
+  }
+  const wasAlwaysOn = alwaysOnRef;
+  const persisted = getPersistedModelRefs();
+  setAdvisorToolsEnabledRef(false);
+  if (wasAlwaysOn) {
+    setAlwaysOnRef(false);
   }
   try {
-    reconcileAdvisorToolsAfterSettings(runtime, ctx, previous);
+    saveConfig(ctx, {
+      persistAdvisor: Boolean(persisted.advisor),
+      persistExecutor: Boolean(persisted.executor)
+    });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    ctx.ui.notify(`${t("settingsCmd.refreshFailed.prefix", "Advisor settings were saved, but the status refresh failed:")} ${message}`, "warning");
+    notify(ctx, `${t("settingsCmd.offSaveFailed.prefix", "Advisor tools disabled for this session, but the setting could not be saved:")} ${message}`, "error");
+    return Promise.resolve();
   }
-  return true;
+  notify(ctx, `${t("settingsCmd.off.message", "Advisor tools disabled. Current model unchanged.")}${wasAlwaysOn ? ` ${t("settingsCmd.off.alwaysOnTurnedOff", "Always on turned off.")}` : ""}`, "info");
+  return Promise.resolve();
 };
 var registerSettingsCommands = (runtime) => {
   runtime.pi.registerCommand("advisor-settings", {
@@ -19388,12 +17751,6 @@ var registerSettingsCommands = (runtime) => {
         return rowsFromComponent(new AdvisorSettingsSelector({
           effortLevels: EFFORT_LEVELS,
           initial,
-          jevSetupDeps: {
-            modelRegistry: ctx.modelRegistry,
-            persistClassifierKey: writeJevClassifierKey,
-            resolveClassifierKey: readJevClassifierKey,
-            restoreClassifierKey: restoreJevClassifierKey
-          },
           keybindings,
           modelRefs: getConfiguredModelRefs(ctx),
           onCancel: () => done(undefined),
@@ -19403,21 +17760,9 @@ var registerSettingsCommands = (runtime) => {
               saveAdvisorSettings(ctx, settings);
               reconcileAdvisorToolsAfterSettings(runtime, ctx, previous);
             } catch (error) {
-              const toolsDisabled = previous.advisorToolsEnabled && settings.advisorToolsEnabled === false;
-              if (toolsDisabled) {
-                runtime.noteAdvisorToolsStateChange();
-                setAdvisorToolsEnabledRef(false);
-                setAlwaysOnRef(false);
-                runtime.advisorSessionState.sessionToolsEnabled = false;
-                setAdvisorToolsActive(runtime.pi, false, previous.advisorActivation === "session");
-                runtime.resetSameModelNotice();
-              }
-              const message = error instanceof Error ? error.message : String(error);
-              ctx.ui.notify(toolsDisabled ? `${t("settingsCmd.saveFailedToolsDisabled.prefix", "Could not save Advisor settings; tools remain disabled for this session.")} ${message}` : `${t("settingsCmd.saveFailed.prefix", "Could not save Advisor settings:")} ${message}`, "error");
+              handleSettingsSaveError(runtime, ctx, previous, settings, error);
             }
           },
-          onJevFilter: (_selection, settings) => persistJevSettings(ctx, settings, runtime),
-          onJevProvider: (_selection, settings) => persistJevSettings(ctx, settings, runtime),
           presets: CONTEXT_PRESETS,
           theme,
           tui
@@ -19427,45 +17772,21 @@ var registerSettingsCommands = (runtime) => {
   });
   runtime.pi.registerCommand("advisor-off", {
     description: "Disable Advisor tools; keep the current model",
-    handler: (_args, ctx) => {
-      runtime.noteAdvisorToolsStateChange();
-      runtime.advisorSessionState.sessionToolsEnabled = false;
-      setAdvisorToolsActive(runtime.pi, false, advisorActivationRef === "session");
-      runtime.resetSameModelNotice();
-      try {
-        loadConfig(ctx);
-      } catch (error) {
-        setAdvisorToolsEnabledRef(false);
-        setAlwaysOnRef(false);
-        const message = error instanceof Error ? error.message : String(error);
-        notify(ctx, `${t("settingsCmd.offReloadFailed.prefix", "Advisor tools disabled for this session, but configuration could not be reloaded:")} ${message}`, "error");
-        return Promise.resolve();
-      }
-      if (advisorActivationRef === "session") {
-        setAdvisorToolsActive(runtime.pi, false, true);
-        notify(ctx, t("settingsCmd.off.session", "Advisor tools disabled for this session. Current model unchanged."), "info");
-        return Promise.resolve();
-      }
-      const wasAlwaysOn = alwaysOnRef;
-      const persisted = getPersistedModelRefs();
-      setAdvisorToolsEnabledRef(false);
-      if (wasAlwaysOn) {
-        setAlwaysOnRef(false);
-      }
-      try {
-        saveConfig(ctx, {
-          persistAdvisor: Boolean(persisted.advisor),
-          persistExecutor: Boolean(persisted.executor)
-        });
-      } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        notify(ctx, `${t("settingsCmd.offSaveFailed.prefix", "Advisor tools disabled for this session, but the setting could not be saved:")} ${message}`, "error");
-        return Promise.resolve();
-      }
-      notify(ctx, `${t("settingsCmd.off.message", "Advisor tools disabled. Current model unchanged.")}${wasAlwaysOn ? ` ${t("settingsCmd.off.alwaysOnTurnedOff", "Always on turned off.")}` : ""}`, "info");
-      return Promise.resolve();
-    }
+    handler: (_args, ctx) => handleAdvisorOff(runtime, ctx)
   });
+};
+var handleSettingsSaveError = (runtime, ctx, previous, settings, error) => {
+  const toolsDisabled = previous.advisorToolsEnabled && settings.advisorToolsEnabled === false;
+  if (toolsDisabled) {
+    runtime.noteAdvisorToolsStateChange();
+    setAdvisorToolsEnabledRef(false);
+    setAlwaysOnRef(false);
+    runtime.advisorSessionState.sessionToolsEnabled = false;
+    setAdvisorToolsActive(runtime.pi, false, previous.advisorActivation === "session");
+    runtime.resetSameModelNotice();
+  }
+  const message = error instanceof Error ? error.message : String(error);
+  ctx.ui.notify(toolsDisabled ? `${t("settingsCmd.saveFailedToolsDisabled.prefix", "Could not save Advisor settings; tools remain disabled for this session.")} ${message}` : `${t("settingsCmd.saveFailed.prefix", "Could not save Advisor settings:")} ${message}`, "error");
 };
 
 // src/commands/registration.ts
@@ -19580,6 +17901,29 @@ var registerCompletionNudge = (pi, session) => {
   });
 };
 
+// src/tools/register-ask-advisor.ts
+import { Type as Type3 } from "typebox";
+
+// src/tools/advisor-output.ts
+import { Type as Type2 } from "typebox";
+var advisorOutputSchema = Type2.Object({
+  adviceId: Type2.Optional(Type2.String()),
+  advisor: Type2.Optional(Type2.String()),
+  followUp: Type2.Optional(Type2.Boolean()),
+  skipReason: Type2.Optional(Type2.String()),
+  text: Type2.String({
+    description: "Advisor Markdown or consultation skip notice."
+  }),
+  usage: Type2.Optional(Type2.Object({
+    cacheRead: Type2.Optional(Type2.Number()),
+    cacheWrite: Type2.Optional(Type2.Number()),
+    cost: Type2.Optional(Type2.Number()),
+    input: Type2.Optional(Type2.Number()),
+    output: Type2.Optional(Type2.Number()),
+    totalTokens: Type2.Optional(Type2.Number())
+  }))
+});
+
 // src/tools/gate-policy.ts
 var updateAdvisorUsageStatus = (ctx, session) => {
   if (ctx.hasUI) {
@@ -19665,142 +18009,6 @@ var reserveAdvisorCall = (event, ctx, session, reservedCalls) => {
   return {};
 };
 
-// src/tools/jev-turn-gate.ts
-var outageNotifier2 = createOutageNotifier((category, message) => `${t("notify.jevTurnGateOutage.prefix", "Advisor Jev classifier turn gate failed")} (${category}); ${t("notify.jevTurnGateOutage.continuing", "continuing without a proactive consultation.")} ${message}`);
-var notifyFailureOnce = outageNotifier2.notify;
-var shouldRunTurnGate = (registration, ctx, session) => {
-  const interval = advisorJevTurnGateEveryTurnsRef;
-  return interval > 0 && session.turnsSinceConsultation > 0 && session.turnsSinceConsultation % interval === 0 && !isSimpleMode() && !session.blocked && registration.activeTools().includes("ask_advisor") && advisorModelIsAllowed(ctx) && session.canConsult(getAdvisorMaxCallsPerSession());
-};
-var consumeTurnGateBudget = (session, shouldConsult) => {
-  if (!shouldConsult || !session.canConsult(getAdvisorMaxCallsPerSession())) {
-    return false;
-  }
-  session.consumeCall();
-  return true;
-};
-var resetJevTurnGateNotification = outageNotifier2.reset;
-var classifyGate = async (ctx, deps) => {
-  if (deps.classifyResult) {
-    return deps.classifyResult();
-  }
-  const selectedRef = advisorJevClassifierModeRef === "api-key" ? "typesafe/jev-latest" : deps.selectedRef?.() ?? advisorJevClassifierRef;
-  const apiKey = advisorJevClassifierModeRef === "api-key" ? await (deps.resolveApiKey ?? consumeJevClassifierKey)() : undefined;
-  if (!selectedRef || advisorJevClassifierModeRef === "api-key" && !apiKey) {
-    throw new JevFailureError("auth", "No credentials resolved for the selected Jev classifier.");
-  }
-  return classifyTurnGate(ctx, selectedRef, buildJevState(ctx, {}), {
-    apiKey,
-    signal: ctx.signal
-  });
-};
-var sendProactiveConsultation = async (registration, ctx, consult) => {
-  const { session } = registration;
-  const activity = registration.herdrActivity ?? herdrAdvisorActivity;
-  const finishHerdrActivity = activity.start();
-  try {
-    registration.send({
-      content: "Proactive Advisor turn review",
-      customType: "advisor-turn-gate-call",
-      details: {
-        question: `Turn gate: ${session.turnsSinceConsultation} turns without a consultation`,
-        turn: session.sessionTurnOrdinal
-      },
-      display: true
-    });
-    const consulted = await consult(ctx, undefined, ctx.signal, undefined, "turn-gate");
-    session.recordJevGateConsultation();
-    session.resetTurnsSinceConsultation();
-    session.recordInvocation({
-      cost: advisorUsageCost(consulted.usage),
-      executionEffect: "continued",
-      kind: "markdown",
-      model: consulted.model,
-      trigger: "turn-gate",
-      usage: consulted.usage
-    });
-    session.clearPendingEdits();
-    appendAdvisorLog({
-      followUp: consulted.followUp,
-      markdown: consulted.markdown,
-      model: consulted.model,
-      trigger: "turn-gate"
-    });
-    updateAdvisorUsageStatus(ctx, session);
-    registration.send({
-      content: consulted.markdown,
-      customType: "advisor-turn-gate-result",
-      details: {
-        advisor: consulted.model,
-        agentRulesBytes: consulted.agentRulesBytes,
-        text: consulted.markdown,
-        usage: consulted.usage
-      },
-      display: true
-    });
-  } finally {
-    finishHerdrActivity();
-  }
-};
-var handleJevTurnEnd = async (registration, ctx) => {
-  const { session } = registration;
-  session.recordCompletedTurn();
-  if (!shouldRunTurnGate(registration, ctx, session)) {
-    return;
-  }
-  const consult = registration.deps?.consult ?? registration.consult;
-  try {
-    const result = await classifyGate(ctx, registration.deps ?? {});
-    session.recordJevGateCheck(result.usage ? {
-      cost: result.usage.cost,
-      inputTokens: result.usage.inputTokens,
-      outputTokens: result.usage.outputTokens
-    } : undefined);
-    const shouldConsult = composeTurnGateVerdict(result.answers, advisorJevTurnGateNoulThresholdRef);
-    if (advisorModelIsAllowed(ctx) && consumeTurnGateBudget(session, shouldConsult)) {
-      await sendProactiveConsultation(registration, ctx, consult);
-    }
-  } catch (error) {
-    session.recordJevGateFailure();
-    if (error instanceof JevFailureError) {
-      notifyFailureOnce(ctx, error.category, error.message);
-    } else if (!ctx.signal?.aborted) {
-      notifyFailureOnce(ctx, "error", error instanceof Error ? error.message : String(error));
-    }
-  }
-};
-var registerJevTurnGate = (on, registration) => {
-  on("turn_end", (_event, ctx) => handleJevTurnEnd(registration, ctx));
-};
-
-// src/tools/register-ask-advisor.ts
-import { Type as Type3 } from "typebox";
-
-// src/tools/advisor-output.ts
-import { Type as Type2 } from "typebox";
-var advisorOutputSchema = Type2.Object({
-  adviceId: Type2.Optional(Type2.String()),
-  advisor: Type2.Optional(Type2.String()),
-  followUp: Type2.Optional(Type2.Boolean()),
-  jev: Type2.Optional(Type2.Object({
-    kind: Type2.Union([Type2.Literal("screened"), Type2.Literal("repeat")]),
-    reason: Type2.String(),
-    skipped: Type2.Boolean()
-  })),
-  skipReason: Type2.Optional(Type2.String()),
-  text: Type2.String({
-    description: "Advisor Markdown or consultation skip notice."
-  }),
-  usage: Type2.Optional(Type2.Object({
-    cacheRead: Type2.Optional(Type2.Number()),
-    cacheWrite: Type2.Optional(Type2.Number()),
-    cost: Type2.Optional(Type2.Number()),
-    input: Type2.Optional(Type2.Number()),
-    output: Type2.Optional(Type2.Number()),
-    totalTokens: Type2.Optional(Type2.Number())
-  }))
-});
-
 // src/tools/render-advisor-result.ts
 var advisorResultDetails = (result) => result.details;
 var syncRenderPhase = (context, phase) => {
@@ -19845,13 +18053,20 @@ var attachmentLabels = (details) => [
   details?.preferenceBytes ? `Project preferences attached · ${formatByteSize2(details.preferenceBytes)}` : undefined,
   details?.trackedBytes ? `${t("render.trackedAttached", "Tracked files attached")} · ${formatByteSize2(details.trackedBytes)}` : undefined,
   details?.untrackedBytes ? `${t("render.untrackedAttached", "Untracked files attached")} · ${formatByteSize2(details.untrackedBytes)}` : undefined,
-  details?.imageCount ? `${details.imageCount} ${details.imageCount === 1 ? t("render.image", "image") : t("render.images", "images")} ${t("render.attached", "attached")}${details.imageBytes ? ` · ${formatByteSize2(details.imageBytes)}` : ""}${details.imageOmissions ? ` · ${details.imageOmissions} ${t("render.withheld", "withheld")}` : ""}` : undefined
+  (() => {
+    if (!details?.imageCount)
+      return;
+    const countLabel = details.imageCount === 1 ? t("render.image", "image") : t("render.images", "images");
+    const bytesLabel = details.imageBytes ? ` · ${formatByteSize2(details.imageBytes)}` : "";
+    const withheldLabel = details.imageOmissions ? ` · ${details.imageOmissions} ${t("render.withheld", "withheld")}` : "";
+    return `${details.imageCount} ${countLabel} ${t("render.attached", "attached")}${bytesLabel}${withheldLabel}`;
+  })()
 ].filter((label) => label !== undefined);
 var renderSkipBox = (box, result, expanded, theme) => {
   const details = advisorResultDetails(result);
   const lines = [
     theme.fg("dim", theme.bold(`◆ ADVISOR · ${t("render.skipped", "SKIPPED")}`)),
-    theme.fg("dim", `  ${details?.skipReason ?? details?.jev?.reason ?? ""}`)
+    theme.fg("dim", `  ${details?.skipReason ?? ""}`)
   ];
   box.addChild(new Text(lines.join(`
 `), 0, 0));
@@ -19886,7 +18101,12 @@ var renderPartialAdvisorResult = (box, result, expanded, theme, context) => {
     box.addChild(new Markdown(adviceForDisplay(details.text, expanded), 0, 0, markdownThemeFor(theme)));
   }
 };
-var thinkingPreview = (details) => details?.thinking?.trim() ? `${details.thinking.slice(0, 300)}${details.thinking.length > 300 ? "…" : ""}` : "";
+var thinkingPreview = (details) => {
+  const thinking = details?.thinking?.trim();
+  if (!thinking)
+    return "";
+  return `${thinking.slice(0, 300)}${thinking.length > 300 ? "…" : ""}`;
+};
 var finalResultLines = (details, advice, theme) => {
   const lines = [renderAdvisorResponseHeader(hasSoundVerdict(advice), theme)];
   if (details?.followUp) {
@@ -19914,7 +18134,7 @@ var renderFinalAdvisorResult = (box, result, expanded, theme, context) => {
     context.state.timerId = undefined;
   }
   const details = advisorResultDetails(result);
-  if (details?.jev?.skipped || details?.skipReason) {
+  if (details?.skipReason) {
     renderSkipBox(box, result, expanded, theme);
     return;
   }
@@ -19968,7 +18188,7 @@ var resolveFollowUp = (params, session) => {
   if (!params.question?.trim() || params.draft !== undefined || params.gitContext !== undefined || params.includeTrackedFiles?.length || params.includeUntracked?.length) {
     throw new Error("Follow-up consultations accept only followUpTo and a non-empty question. Issue a fresh consultation for new context or attachments.");
   }
-  const cached = session.followUpFor(params.followUpTo);
+  const cached = session.followUps.get(params.followUpTo);
   if (!cached.payload) {
     throw new Error(`Follow-up unavailable for adviceId ${params.followUpTo}: ${cached.reason ?? "the cached payload is unavailable"}. Issue a fresh consultation.`);
   }
@@ -20007,7 +18227,6 @@ var registerAskAdvisorTool = ({
   herdrActivity,
   pi,
   reservedCalls,
-  screen,
   session
 }) => {
   pi.registerTool({
@@ -20030,7 +18249,6 @@ var registerAskAdvisorTool = ({
         reservedCalls.delete(_id);
         throw error;
       }
-      let classifierUsage;
       const simpleMode = isSimpleMode();
       if (!simpleMode && !session.reserveCall(_id, getAdvisorMaxCallsPerSession())) {
         throw new Error("Advisor call budget exhausted for this session.");
@@ -20047,34 +18265,23 @@ var registerAskAdvisorTool = ({
           throw new Error("Advisor call budget exhausted for this session.");
         }
         normalizedQuestion = normalizeScreeningQuestion(resolveAdvisorRequest(params.question));
-        const screening = await screen(ctx, session, {
-          draft: params.draft,
+        const dedup = checkConsultDedup(ctx, session, {
           force: params.force,
-          question: resolveAdvisorRequest(params.question),
-          signal
+          question: resolveAdvisorRequest(params.question)
         });
-        classifierUsage = screening.usage;
-        if (screening.decision === "skip") {
-          const skipText = screeningSkipText(screening);
+        if (dedup.decision === "skip" && dedup.reattachedAdvice) {
+          const skipText = repeatSkipText(dedup.reattachedAdvice);
           session.releaseCall(_id);
           reservedCalls.delete(_id);
           const skipped = {
-            jev: {
-              kind: screening.kind,
-              reason: screening.reason,
-              skipped: true
-            },
+            skipReason: "already answered earlier in this session",
             text: skipText
           };
-          const skipResult = {
+          return {
             content: [{ text: skipText, type: "text" }],
             details: skipped,
             structuredContent: skipped
           };
-          if (classifierUsage) {
-            skipResult.usage = classifierUsage;
-          }
-          return skipResult;
         }
         if (sameModelAdvisorDisabled(ctx, ctx.model, followUp?.payload.model)) {
           return skippedSameModelResult(_id, sameModelNoticeFor(followUp?.payload.model), reservedCalls, session);
@@ -20127,7 +18334,10 @@ var registerAskAdvisorTool = ({
             });
           }, _id, followUp, (adviceId, payload, replacesAdviceId) => session.captureFollowUp(adviceId, payload, replacesAdviceId));
           flushUpdate();
-          session.issueAdvice(result.adviceId, result.markdown, result.trigger, Boolean(result.draftBytes), normalizedQuestion);
+          session.issueAdvice(result.adviceId, result.markdown, result.trigger, normalizedQuestion);
+          if (result.draftBytes) {
+            session.noteDraftConsultation();
+          }
           session.recordInvocation({
             cost: advisorUsageCost(result.usage),
             executionEffect: "continued",
@@ -20146,7 +18356,7 @@ var registerAskAdvisorTool = ({
           });
           const usage = snapshotAdvisorUsage(result.usage);
           const advisorPiUsage = advisorUsageForPi(result.usage);
-          const piUsage = combineAdvisorAndClassifierUsage(advisorPiUsage, classifierUsage);
+          const piUsage = advisorPiUsage;
           updateAdvisorUsageStatus(ctx, session);
           const details = {
             adviceId: result.adviceId,
@@ -20226,7 +18436,7 @@ ${result.markdown}`,
         description: "Opaque adviceId from a prior successful consultation. Requires a new non-empty question and reuses that consultation's redacted payload; do not combine with draft, Git context, or file attachments."
       })),
       force: Type3.Optional(Type3.Boolean({
-        description: "Set true only when you judge a decision genuinely material after a consultation was screened out; bypasses screening."
+        description: "Set true only when you judge a decision genuinely material after an identical question was already answered this session; bypasses the local repeat dedup."
       })),
       gitContext: Type3.Optional(Type3.Union([Type3.Literal("none"), Type3.Literal("summary"), Type3.Literal("full")], {
         description: "How much of the working tree to include. Use full when the review depends on the exact code changes, such as a completion review. Use summary for changed file names only, or none when the question is not about the current changes. The user's configured allowance is the ceiling and a larger request is narrowed to it."
@@ -20638,21 +18848,6 @@ var scoutResultRenderer = (entry, { expanded }, theme) => {
   renderScoutDetails(box, entry.data, Boolean(expanded), theme);
   return rowsFromComponent(box);
 };
-var turnGateResultRenderer = (message, { expanded }, theme) => {
-  const { details } = message;
-  const box = new Box(1, 1, (text) => theme.bg("customMessageBg", text));
-  box.addChild(new Text(theme.fg("warning", theme.bold("◆ ADVISOR · TURN REVIEW")), 0, 0));
-  if (details?.advisor) {
-    box.addChild(new Text(theme.fg("dim", `  ${details.advisor}`), 0, 0));
-  }
-  addUsageLine(box, details, theme);
-  if (details?.text) {
-    box.addChild(new Markdown(adviceForDisplay(details.text, Boolean(expanded)), 0, 0, markdownThemeFor(theme)));
-  } else {
-    box.addChild(new Text(theme.fg("error", isString(message.content) ? message.content : t("render.turnReviewFailed", "Advisor turn review failed.")), 0, 0));
-  }
-  return rowsFromComponent(box);
-};
 var gateResultLine = (details) => {
   const result = details?.failure ?? details?.decision;
   if (!result) {
@@ -20694,7 +18889,6 @@ var loopResultRenderer = (message, { expanded }, theme) => {
 var registerToolRenderers = (pi) => {
   pi.registerEntryRenderer?.("advisor-scout-result", scoutResultRenderer);
   pi.registerMessageRenderer?.("advisor-turn-gate-call", callQuestionRenderer);
-  pi.registerMessageRenderer?.("advisor-turn-gate-result", turnGateResultRenderer);
   pi.registerMessageRenderer?.("advisor-loop-call", callQuestionRenderer);
   pi.registerMessageRenderer?.("advisor-loop-result", loopResultRenderer);
 };
@@ -20710,7 +18904,6 @@ var registerAdvisorTool = (pi, session = sessionStateFor(pi), dependencies = {})
     reservedCalls: new Set,
     runGate: dependencies.runGate ?? runAdvisorGate,
     scoutStatus: dependencies.statusManager ?? new ScoutStatusManager,
-    screen: dependencies.screen ?? screenConsultation,
     session
   };
   registerToolRenderers(pi);
@@ -20718,23 +18911,7 @@ var registerAdvisorTool = (pi, session = sessionStateFor(pi), dependencies = {})
   registerAskAdvisorTool(registration);
   registerOutcomeTool(registration);
   registerCompletionNudge(pi, session);
-  const turnGate = {
-    activeTools: () => {
-      const active = pi.getActiveTools();
-      return advisorActivationRef === "session" && !session.sessionToolsEnabled ? active.filter((name) => name !== "ask_advisor") : active;
-    },
-    consult: registration.consult,
-    herdrActivity: registration.herdrActivity,
-    send: (message) => pi.sendMessage(message, { deliverAs: "steer" }),
-    session
-  };
-  if (dependencies.turnGateDeps) {
-    turnGate.deps = dependencies.turnGateDeps;
-  }
-  registerJevTurnGate((event, handler) => pi.on(event, async (turn, ctx) => {
-    await handler(turn, ctx);
-    return advisorBudgetUpdate(turn, ctx, pi, session);
-  }), turnGate);
+  pi.on("turn_end", async (turn, ctx) => advisorBudgetUpdate(turn, ctx, pi, session));
 };
 
 // extensions/index.ts

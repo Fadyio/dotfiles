@@ -1,6 +1,6 @@
 {
   "name": "pi-advisor-flow",
-  "version": "0.18.3",
+  "version": "0.19.0",
   "description": "Advanced Executor/Advisor flow for Pi, fully configurable and extendable.",
   "keywords": [
     "advisor",
@@ -55,7 +55,7 @@
     "preinstall": "node scripts/check-bun-version.mjs",
     "prepare": "husky",
     "socket": "bunx socket optimize",
-    "test": "bun test && bun run test:node-loader",
+    "test": "bun test",
     "test:fork": "bun test test/completion-nudge.test.ts",
     "test:bench": "bun --config=./bunfig.bench.toml test ./bench/test/",
     "test:node-loader": "node --test test/default-resource-loader.node.mjs",

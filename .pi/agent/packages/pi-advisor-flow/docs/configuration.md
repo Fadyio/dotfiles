@@ -8,7 +8,7 @@ Repository-controlled project `advisor.json` files are not applied. Models, prom
 
 When the user asks the Executor to configure pi-advisor, it can call `advisor_config` with `action: "read"` to inspect current effective settings and persisted global overrides, or `action: "update"` with a sparse `changes` object. Updates use the exact keys returned as `writableKeys`; `null` removes a saved override and restores the extension default. The tool validates the merged config, preserves unknown fields, displays the old-to-new changes, and requires interactive confirmation before writing. It remains available when model-facing Advisor tools are disabled in persistent mode; session mode also disables `advisor_config` until `/advisor` is run.
 
-Model changes open the existing interactive picker rather than accepting a model-generated ref as approval. Saving an Executor model only pins it; run `/advisor` to activate that model in the current session. Jev classifier and credential provisioning stays in `/advisor-settings`. `advisorOutcomeLogging` is supported only as a separate update through its existing consent path. Always on changes apply to future sessions and do not start an Advisor call immediately.
+Model changes open the existing interactive picker rather than accepting a model-generated ref as approval. Saving an Executor model only pins it; run `/advisor` to activate that model in the current session. `advisorOutcomeLogging` is supported only as a separate update through its existing consent path. Always on changes apply to future sessions and do not start an Advisor call immediately.
 
 `/advisor` also accepts `executor=`, `advisor=`, and `contextMaxChars=` overrides for the current activation. For example, `/advisor contextMaxChars=30000` sets the reconstructed-history limit; use `0` for no history. The `ALL` option in settings represents the complete current branch and remains subject to the Advisor model's context limit. When `executor` is unset, the Executor is the current Pi session model and thinking level (unless `executorEffort` is set); `/advisor` does not switch models. On first use, or when the saved Advisor ref is missing from the configuration or Pi's available model list, `/advisor` opens the available-model picker instead of silently choosing an unconfigured model. An explicit `executor` that is no longer available is picked again; choose **Current session model** to clear it. In the default persistent mode, selected refs are saved only after the models pass activation checks. In session mode, `/advisor` keeps model selections and arguments in memory without writing `advisor.json`; use `/advisor-models` to save them explicitly.
 
@@ -61,9 +61,6 @@ All fields are optional. The model refs below are explicit examples of models av
   "advisorUntrackedContent": false,
   "advisorDisableSameModel": true,
   "advisorOutcomeLogging": false,
-  "advisorJevTransport": "typesafe-compatible",
-  "advisorJevBaseUrl": "https://api.codiv.ai",
-  "advisorJevKeyProvider": "openrouter",
   "advisorToolPolicies": {
     "bash": "summary",
     "deploy": "exclude"
@@ -77,7 +74,7 @@ All fields are optional. The model refs below are explicit examples of models av
 
 ## Same-model consultations
 
-`advisorDisableSameModel` defaults to `true`. When the active Executor model is the same provider/model as the configured Advisor, `ask_advisor` returns a skipped result without calling the provider, screening with Jev, consuming a consultation, or using a tracked-file handoff. Manual calls and automatic gates are skipped too; they never create a tool or session block. The active model (including models selected by `/model`) is compared, not just the saved Executor setting. `/advisor`, `/advisor-models`, and model selection re-check the match and show a notice on transitions. Turn this setting off in `/advisor-settings` if you want a same-model consultation with a different reasoning level.
+`advisorDisableSameModel` defaults to `true`. When the active Executor model is the same provider/model as the configured Advisor, `ask_advisor` returns a skipped result without calling the provider, consuming a consultation, or using a tracked-file handoff. Manual calls and automatic gates are skipped too; they never create a tool or session block. The active model (including models selected by `/model`) is compared, not just the saved Executor setting. `/advisor`, `/advisor-models`, and model selection re-check the match and show a notice on transitions. Turn this setting off in `/advisor-settings` if you want a same-model consultation with a different reasoning level.
 
 ## Tracked file handoff
 
@@ -90,7 +87,7 @@ Set it with **Tracked file handoff** in `/advisor-settings`, or with `"advisorTr
 
 ## Follow-up consultations
 
-Pass `followUpTo` with a new non-empty `question` to `ask_advisor` to continue an existing response. The tool reuses the exact post-redaction payload prefix captured for that `adviceId` and appends only the follow-up question, so Scout does not rebuild the conversation. Jev screening, same-model suppression, the whitelist, current privacy policy, and the shared call budget still apply. Follow-ups count once against `advisorMaxCallsPerSession` and render a distinct follow-up usage line.
+Pass `followUpTo` with a new non-empty `question` to `ask_advisor` to continue an existing response. The tool reuses the exact post-redaction payload prefix captured for that `adviceId` and appends only the follow-up question, so Scout does not rebuild the conversation. Same-model suppression, the whitelist, current privacy policy, and the shared call budget still apply. Follow-ups count once against `advisorMaxCallsPerSession` and render a distinct follow-up usage line.
 
 Payloads are session-local and never persisted. They expire after five minutes, are cleared on a new user turn or after three subsequent non-Advisor tool results, and stop after three chained follow-ups. Reuse is bound to the original project directory, trust state, and disclosure settings. A successful follow-up advances the chain to a new `adviceId`; expired or unknown IDs return guidance to issue a fresh consultation. Follow-ups cannot add a draft, Git context override, or file attachments; use a fresh consultation for those.
 
@@ -98,7 +95,7 @@ Payloads are session-local and never persisted. They expire after five minutes, 
 
 `advisorModelWhitelist` is an optional global array of exact `provider/model` references. When it contains one or more entries, the Advisor tool and every automatic Advisor path are available only while the current Executor model matches one of those entries. A missing current model is denied when the list is non-empty. An empty list (the default) allows every model for backward compatibility. The same restriction applies even when `ask_advisor` is present in the active tool list.
 
-The `/advisor-settings` row opens a searchable multi-select menu containing the models configured in Pi. Type to fuzzy-filter the list, use Space to toggle models, and press Enter to apply. The setting is checked before budgets, repeated-call tracking, Jev screening, or any Advisor provider request, so a denied model neither spends Advisor budget nor triggers a gate. Matching is exact and case-sensitive.
+The `/advisor-settings` row opens a searchable multi-select menu containing the models configured in Pi. Type to fuzzy-filter the list, use Space to toggle models, and press Enter to apply. The setting is checked before budgets, repeated-call tracking, or any Advisor provider request, so a denied model neither spends Advisor budget nor triggers a gate. Matching is exact and case-sensitive.
 
 ## Simple mode and activation scope
 
@@ -152,27 +149,6 @@ Normal consultations preserve the provider's final Markdown and never block exec
 This fork follows the Cursor Advisor verdict contract: the first line is `Verdict: proceed`, `Verdict: proceed with changes`, or `Verdict: stop`, followed by Why / Recommendations / Risks / Answers / Confidence. When the Advisor has no material concern or recommendation, it may instead begin with the exact first line `Verdict: sound`; Pi renders that response with the static `◆ ADVISOR · SOUND` header for both `ask_advisor` results and `/advisor-manual`. The automatic loop gate keeps its separate `Decision:` header (below).
 
 Every completed consultation (executor-requested, manual, and turn-gate) is also appended, secret-redacted, to `~/.pi/agent/advisor-log.md` in the Pi agent directory (rotated once past 1 MiB). It is local-only and never written into the working repository.
-
-## Jev/Decisions consultation filter
-
-`advisorJevFilterEnabled` defaults to `false`. When enabled, one typed screening request checks each `ask_advisor` invocation. Only requests classified as both negligible-stakes and self-answerable are skipped; all others reach the Advisor unchanged.
-
-The classifier selection and filter are separate settings rows. **Jev classifier** opens a searchable list of Pi classifier models whose providers have usable Pi authentication, plus the explicit **Jev API Key** option. Each selection is live-verified before it is saved. The **Jev/Decisions consultation filter** row only switches screening on and off; it stays off until an available classifier is selected. A classifier that later becomes unavailable fails open at runtime.
-
-- **Classifier selection**: `/advisor-settings` → **Jev classifier** offers available Pi classifier models identified by concrete `provider/model` refs. Provider authentication remains Pi-managed. Prices shown in the picker are the live Pi catalog input/output rates per million tokens; pricing metadata is not copied into `advisor.json`.
-- **Legacy settings**: existing `advisorJevTransport`, `advisorJevModel`, endpoint, provider, and `advisorJevPricePerMtok` fields are preserved for rollback compatibility but no longer route classifier calls or price native calls. Legacy settings/credentials are not automatically migrated into Pi authentication.
-- **Custom classifier endpoints**: Pi's `models.json` chat-compatible endpoint configuration does not register a classifier implementation. Install/configure a Pi provider extension that registers a classifier model and implementation, then select it from the picker.
-- **Jev API Key isolation**: selecting **Jev API Key** prompts for a masked TypeSafe key and sends it only as a request-scoped Pi classifier `apiKey`. It is stored in a separate `pi-advisor-jev-classifier` secure-store namespace (or a dedicated mode-0600 file fallback). No legacy Jev secret, environment variable, Pi provider login, or plaintext `advisor.json` key is read or migrated by this path.
-- **API-key choice verification**: the explicit API-key flow locates Pi's built-in `typesafe/jev-latest` classifier even when Pi has no TypeSafe login. The submitted key is passed directly to that request and stored only after a successful live check. A missing stored key fails open; it never falls back to Pi authentication or legacy credentials.
-- **Evidence and thresholds**: classifiers receive only the existing redacted and bounded Jev state, with no Git context, attachments, images, Scout output, or session summaries. Native bool probabilities and three-label stakes distributions feed the existing thresholds. Malformed results, missing models, provider errors, and timeouts fail open; caller cancellation propagates.
-- **Pricing and totals**: Pi's model catalog input/cache rates price classifier input and cache tokens. JEV output tokens are always free and output cost is forced to zero even when catalog metadata contains an output rate. Missing usage is shown as unavailable; explicit zero input rates stay zero. Screening usage is combined once with Advisor usage in the `ask_advisor` tool result and Pi's generic tools cost bucket. Manual and turn-gate classifier usage remains local-only because Pi has no supported lifecycle cost aggregation API.
-
-- **Fail-open and repeats**: a missing key, authentication failure, timeout, network error, or malformed response lets the consultation run; the outage is surfaced once per distinct failure. Exact repeats are still handled locally and free, even when filtering is off. `advisorJevFilterOverrideWindow` defaults to 10 turns; force-after-skip and automatic passthroughs are counted in the Session Advisor Summary. Skipped calls do not consume `advisorMaxCallsPerSession`.
-- **Timeout**: `advisorJevTimeoutMs` (8000 ms by default) is a hard wall-clock deadline. Native classifier calls disable provider retries so cancellation and deadlines remain bounded. A skip consumes no Advisor-call budget.
-
-## Proactive Jev classifier turn gate
-
-`advisorJevTurnGateEveryTurns` defaults to `0` (off). When set to N, every Nth completed turn **without a consultation** asks the selected Jev classifier whether a senior advisor should weigh in now. A confident yes (`advisorJevTurnGateNoulThreshold`, default `0.8`) runs a real Advisor consultation delivered as a steer message between turns; a no, uncertainty, or provider failure keeps the status quo. Turn-gate consultations consume the shared `advisorMaxCallsPerSession` budget, appear in the Session Advisor Summary under trigger `turn-gate`, and reset the without-consultation counter.
 
 ## Automatic loop gate
 

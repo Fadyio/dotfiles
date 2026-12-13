@@ -14,20 +14,6 @@ import {
   setAdvisorGitContextMaxCharsRef,
   setAdvisorGitContextRef,
   setAdvisorHerdrIntegrationRef,
-  setAdvisorJevBaseUrlRef,
-  setAdvisorJevClassifierRef,
-  setAdvisorJevDigestMaxCharsRef,
-  setAdvisorJevFilterEnabledRef,
-  setAdvisorJevFilterNoulMarginRef,
-  setAdvisorJevFilterOverrideWindowRef,
-  setAdvisorJevFilterSkipConfidenceRef,
-  setAdvisorJevKeyProviderRef,
-  setAdvisorJevModelRef,
-  setAdvisorJevPricePerMtokRef,
-  setAdvisorJevTimeoutMsRef,
-  setAdvisorJevTransportRef,
-  setAdvisorJevTurnGateEveryTurnsRef,
-  setAdvisorJevTurnGateNoulThresholdRef,
   setAdvisorLogFeedbackRef,
   setAdvisorLoopThresholdRef,
   setAdvisorMaxCallsPerSessionRef,
@@ -61,28 +47,19 @@ import {
   DEFAULT_ADVISOR_TOOL_RESULT_MAX_BYTES,
   DEFAULT_ADVISOR_TOOL_RESULT_MAX_LINES,
   DEFAULT_CONTEXT_MAX_CHARS,
-  DEFAULT_JEV_DIGEST_MAX_CHARS,
-  DEFAULT_JEV_FILTER_NOUL_MARGIN,
-  DEFAULT_JEV_FILTER_OVERRIDE_WINDOW,
-  DEFAULT_JEV_FILTER_SKIP_CONFIDENCE,
-  DEFAULT_JEV_MODEL,
-  DEFAULT_JEV_PRICE_PER_MTOK,
-  DEFAULT_JEV_TIMEOUT_MS,
-  DEFAULT_JEV_TRANSPORT,
-  DEFAULT_JEV_TURN_GATE_EVERY_TURNS,
-  DEFAULT_JEV_TURN_GATE_NOUL_THRESHOLD,
   DEFAULT_SCOUT_TIMEOUT_MS,
 } from "./types.ts";
 
-export const resetDefaults = () => {
+const resetModelDefaults = () => {
   setExecutorRef("");
   setAdvisorRef("");
   setAdvisorFallbackModelRef(undefined);
-  setAdvisorAgentsMdContextRef(true);
   setPersistedModelRefs(undefined, undefined);
   setExecutorEffortRef(undefined);
   setAdvisorEffortRef(undefined);
-  setContextMaxCharsRef(DEFAULT_CONTEXT_MAX_CHARS);
+};
+
+const resetGateDefaults = () => {
   setAdvisorPlanGateRef(true);
   setAdvisorFailureGateRef(true);
   setAdvisorCompletionGateRef(true);
@@ -92,30 +69,10 @@ export const resetDefaults = () => {
   setAdvisorBlockOnBlockedRef(true);
   setAdvisorAutoLoopGateRef(true);
   setAdvisorLoopThresholdRef(3);
-  setAdvisorMaxCallsPerSessionRef(undefined);
-  setAdvisorModelWhitelistRef([]);
-  setAdvisorSessionSummaryRef(false);
-  setAdvisorLogFeedbackRef(false);
-  setSimpleModeRef(false);
-  setAdvisorActivationRef("persistent");
-  setAdvisorToolsEnabledRef(true);
-  setAlwaysOnRef(false);
   setAdvisorFailureModeRef("block-session");
-  setAdvisorHerdrIntegrationRef(true);
-  setAdvisorJevModelRef(DEFAULT_JEV_MODEL);
-  setAdvisorJevClassifierRef(undefined);
-  setAdvisorJevBaseUrlRef(undefined);
-  setAdvisorJevKeyProviderRef(undefined);
-  setAdvisorJevFilterEnabledRef(false);
-  setAdvisorJevFilterSkipConfidenceRef(DEFAULT_JEV_FILTER_SKIP_CONFIDENCE);
-  setAdvisorJevFilterNoulMarginRef(DEFAULT_JEV_FILTER_NOUL_MARGIN);
-  setAdvisorJevFilterOverrideWindowRef(DEFAULT_JEV_FILTER_OVERRIDE_WINDOW);
-  setAdvisorJevTimeoutMsRef(DEFAULT_JEV_TIMEOUT_MS);
-  setAdvisorJevDigestMaxCharsRef(DEFAULT_JEV_DIGEST_MAX_CHARS);
-  setAdvisorJevPricePerMtokRef(DEFAULT_JEV_PRICE_PER_MTOK);
-  setAdvisorJevTransportRef(DEFAULT_JEV_TRANSPORT);
-  setAdvisorJevTurnGateEveryTurnsRef(DEFAULT_JEV_TURN_GATE_EVERY_TURNS);
-  setAdvisorJevTurnGateNoulThresholdRef(DEFAULT_JEV_TURN_GATE_NOUL_THRESHOLD);
+};
+
+const resetDisclosureDefaults = () => {
   setAdvisorToolResultMaxLinesRef(DEFAULT_ADVISOR_TOOL_RESULT_MAX_LINES);
   setAdvisorToolResultMaxBytesRef(DEFAULT_ADVISOR_TOOL_RESULT_MAX_BYTES);
   setAdvisorRedactSecretsRef(false);
@@ -128,8 +85,29 @@ export const resetDefaults = () => {
   setAdvisorTrackedFileHandoffRef("advisor-named");
   setAdvisorScoutEnabledRef(false);
   setAdvisorScoutTimeoutMsRef(DEFAULT_SCOUT_TIMEOUT_MS);
+};
+
+const resetSessionDefaults = () => {
+  setAdvisorMaxCallsPerSessionRef(undefined);
+  setAdvisorModelWhitelistRef([]);
+  setAdvisorSessionSummaryRef(false);
+  setAdvisorLogFeedbackRef(false);
+  setSimpleModeRef(false);
+  setAdvisorActivationRef("persistent");
+  setAdvisorToolsEnabledRef(true);
+  setAlwaysOnRef(false);
+  setAdvisorHerdrIntegrationRef(true);
   setShowUsageDetailsRef(true);
   setShowUsageFooterRef(false);
+};
+
+export const resetDefaults = () => {
+  resetModelDefaults();
+  setAdvisorAgentsMdContextRef(true);
+  setContextMaxCharsRef(DEFAULT_CONTEXT_MAX_CHARS);
+  resetGateDefaults();
+  resetSessionDefaults();
+  resetDisclosureDefaults();
 };
 
 const applyOptionalConfig = <Key extends keyof AdvisorConfig>(
@@ -234,60 +212,6 @@ export const applyConfig = (config: AdvisorConfig) => {
     config,
     "advisorHerdrIntegration",
     setAdvisorHerdrIntegrationRef
-  );
-  applyOptionalConfig(
-    config,
-    "advisorJevFilterEnabled",
-    setAdvisorJevFilterEnabledRef
-  );
-  applyOptionalConfig(
-    config,
-    "advisorJevFilterSkipConfidence",
-    setAdvisorJevFilterSkipConfidenceRef
-  );
-  applyOptionalConfig(
-    config,
-    "advisorJevFilterNoulMargin",
-    setAdvisorJevFilterNoulMarginRef
-  );
-  applyOptionalConfig(
-    config,
-    "advisorJevFilterOverrideWindow",
-    setAdvisorJevFilterOverrideWindowRef
-  );
-  applyNonEmptyStringConfig(config.advisorJevModel, setAdvisorJevModelRef);
-  applyOptionalConfig(
-    config,
-    "advisorJevClassifier",
-    setAdvisorJevClassifierRef
-  );
-  applyOptionalConfig(config, "advisorJevBaseUrl", setAdvisorJevBaseUrlRef);
-  applyOptionalConfig(
-    config,
-    "advisorJevKeyProvider",
-    setAdvisorJevKeyProviderRef
-  );
-  applyOptionalConfig(config, "advisorJevTimeoutMs", setAdvisorJevTimeoutMsRef);
-  applyOptionalConfig(
-    config,
-    "advisorJevDigestMaxChars",
-    setAdvisorJevDigestMaxCharsRef
-  );
-  applyOptionalConfig(
-    config,
-    "advisorJevPricePerMtok",
-    setAdvisorJevPricePerMtokRef
-  );
-  applyOptionalConfig(config, "advisorJevTransport", setAdvisorJevTransportRef);
-  applyOptionalConfig(
-    config,
-    "advisorJevTurnGateEveryTurns",
-    setAdvisorJevTurnGateEveryTurnsRef
-  );
-  applyOptionalConfig(
-    config,
-    "advisorJevTurnGateNoulThreshold",
-    setAdvisorJevTurnGateNoulThresholdRef
   );
   applyOptionalConfig(
     config,

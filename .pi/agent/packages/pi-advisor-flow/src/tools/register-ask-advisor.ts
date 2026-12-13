@@ -1,4 +1,3 @@
-import type { Usage } from "@earendil-works/pi-ai";
 import type {
   AgentToolResult,
   ExtensionContext,
@@ -24,14 +23,17 @@ import { rowsFromComponent } from "../ui/rows.ts";
 import {
   advisorUsageCost,
   advisorUsageForPi,
-  combineAdvisorAndClassifierUsage,
   snapshotAdvisorUsage,
 } from "../usage.ts";
 import { appendAdvisorLog } from "./advisor-log.ts";
 import { advisorOutputSchema } from "./advisor-output.ts";
 import { assertAdvisorFollowUpPrivacy } from "./consultation.ts";
 import { notifyLocalFailure, updateAdvisorUsageStatus } from "./gate-policy.ts";
-import { normalizeScreeningQuestion, screeningSkipText } from "./jev-filter.ts";
+import {
+  checkConsultDedup,
+  normalizeScreeningQuestion,
+  repeatSkipText,
+} from "./consult-dedup.ts";
 import {
   advisorModelAccessReason,
   fallbackSameModelAdvisorNotice,
@@ -103,7 +105,7 @@ const resolveFollowUp = (
     );
   }
 
-  const cached = session.followUpFor(params.followUpTo);
+  const cached = session.followUps.get(params.followUpTo);
 
   if (!cached.payload) {
     throw new Error(
@@ -170,7 +172,6 @@ export const registerAskAdvisorTool = ({
   herdrActivity,
   pi,
   reservedCalls,
-  screen,
   session,
 }: ToolRegistrationContext): void => {
   pi.registerTool({
@@ -206,7 +207,6 @@ export const registerAskAdvisorTool = ({
         throw error;
       }
 
-      let classifierUsage: Usage | undefined;
       const simpleMode = isSimpleMode();
 
       if (
@@ -233,46 +233,32 @@ export const registerAskAdvisorTool = ({
           throw new Error("Advisor call budget exhausted for this session.");
         }
 
-        // The Jev screening seam sits before the handoff claim: a skipped call
+        // Local repeat dedup sits before the handoff claim: a skipped call
         // consumes neither the one-shot handoff nor the budget.
         normalizedQuestion = normalizeScreeningQuestion(
           resolveAdvisorRequest(params.question)
         );
 
-        const screening = await screen(ctx, session, {
-          draft: params.draft,
+        const dedup = checkConsultDedup(ctx, session, {
           force: params.force,
           question: resolveAdvisorRequest(params.question),
-          signal,
         });
 
-        classifierUsage = screening.usage;
-
-        if (screening.decision === "skip") {
-          const skipText = screeningSkipText(screening);
+        if (dedup.decision === "skip" && dedup.reattachedAdvice) {
+          const skipText = repeatSkipText(dedup.reattachedAdvice);
           session.releaseCall(_id);
           reservedCalls.delete(_id);
 
           const skipped = {
-            jev: {
-              kind: screening.kind,
-              reason: screening.reason,
-              skipped: true,
-            },
+            skipReason: "already answered earlier in this session",
             text: skipText,
           };
 
-          const skipResult: AgentToolResult<AdvisorToolDetails> = {
+          return {
             content: [{ text: skipText, type: "text" }],
             details: skipped,
             structuredContent: skipped,
-          };
-
-          if (classifierUsage) {
-            skipResult.usage = classifierUsage;
-          }
-
-          return skipResult;
+          } as AgentToolResult<AdvisorToolDetails>;
         }
 
         if (sameModelAdvisorDisabled(ctx, ctx.model, followUp?.payload.model)) {
@@ -369,9 +355,11 @@ export const registerAskAdvisorTool = ({
             result.adviceId,
             result.markdown,
             result.trigger,
-            Boolean(result.draftBytes),
             normalizedQuestion
           );
+          if (result.draftBytes) {
+            session.noteDraftConsultation();
+          }
           session.recordInvocation({
             cost: advisorUsageCost(result.usage),
             executionEffect: "continued",
@@ -391,10 +379,7 @@ export const registerAskAdvisorTool = ({
           const usage = snapshotAdvisorUsage(result.usage);
           const advisorPiUsage = advisorUsageForPi(result.usage);
 
-          const piUsage = combineAdvisorAndClassifierUsage(
-            advisorPiUsage,
-            classifierUsage
-          );
+          const piUsage = advisorPiUsage;
 
           updateAdvisorUsageStatus(ctx, session);
 
@@ -495,7 +480,7 @@ export const registerAskAdvisorTool = ({
       force: Type.Optional(
         Type.Boolean({
           description:
-            "Set true only when you judge a decision genuinely material after a consultation was screened out; bypasses screening.",
+            "Set true only when you judge a decision genuinely material after an identical question was already answered this session; bypasses the local repeat dedup.",
         })
       ),
       gitContext: Type.Optional(

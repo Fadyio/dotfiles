@@ -2,17 +2,10 @@ import { CONFIG_SCHEMA, configKeys } from "../config/schema.ts";
 import type { ConfigKey } from "../config/schema.ts";
 import type { AdvisorConfig } from "../config/types.ts";
 import { validateConfig } from "../config/validation.ts";
-import { isNumber, isRecord, isString } from "../content-utils.ts";
+import { isRecord, isString } from "../content-utils.ts";
 import type { JsonValue, RecordValue } from "../content-utils.ts";
 
-const UI_ONLY_KEYS = new Set<ConfigKey>([
-  "advisorJevBaseUrl",
-  "advisorJevClassifier",
-  "advisorJevKeyProvider",
-  "advisorJevModel",
-  "advisorJevPricePerMtok",
-  "advisorJevTransport",
-]);
+const UI_ONLY_KEYS = new Set<ConfigKey>([]);
 
 const WRITABLE_KEYS = new Set<string>(
   configKeys.filter((key) => !UI_ONLY_KEYS.has(key))
@@ -72,15 +65,13 @@ export const getAdvisorConfigForAgent = (persisted: RecordValue) => {
   return {
     effectiveSettings,
     globalOverrides,
-    jevClassifierConfigured: Boolean(persisted.advisorJevClassifier),
-    readOnlyKeys: [...UI_ONLY_KEYS].toSorted(),
-    writableKeys: [...ADVISOR_CONFIG_WRITABLE_KEYS].toSorted(),
+    readOnlyKeys: [...UI_ONLY_KEYS].toSorted((a, b) => a.localeCompare(b)),
+    writableKeys: [...ADVISOR_CONFIG_WRITABLE_KEYS].toSorted((a, b) => a.localeCompare(b)),
   };
 };
 
 export const validateAdvisorConfigPatch = (
   value: JsonValue,
-  jevClassifierConfigured: boolean
 ): value is RecordValue & AdvisorConfigPatch => {
   if (!isRecord(value)) {
     return false;
@@ -100,7 +91,7 @@ export const validateAdvisorConfigPatch = (
 
   if (unsupported.length > 0) {
     throw new TypeError(
-      `These Advisor settings require their dedicated UI flow: ${unsupported.map((key) => JSON.stringify(key)).join(", ")}. Use /advisor-settings for classifier and credential setup.`
+      `These Advisor settings require their dedicated UI flow: ${unsupported.map((key) => JSON.stringify(key)).join(", ")}. Use /advisor-settings.`
     );
   }
 
@@ -131,19 +122,6 @@ export const validateAdvisorConfigPatch = (
   if (value.advisor === null) {
     throw new TypeError(
       "The Advisor model cannot be cleared from chat. Choose another model with the picker or use /advisor-models."
-    );
-  }
-
-  const turnGateEveryTurns = isNumber(setValues.advisorJevTurnGateEveryTurns)
-    ? setValues.advisorJevTurnGateEveryTurns
-    : 0;
-
-  if (
-    (setValues.advisorJevFilterEnabled === true || turnGateEveryTurns > 0) &&
-    !jevClassifierConfigured
-  ) {
-    throw new TypeError(
-      "Select and verify a Jev classifier in /advisor-settings before enabling Jev screening or the turn gate. No settings were changed."
     );
   }
 
