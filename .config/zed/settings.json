@@ -1,6 +1,9 @@
 {
   "cli_default_open_behavior": "new_window",
   "context_servers": {
+    "magpie": {
+      "url": "http://127.0.0.1:3425/mcp/magpie/hub/zed"
+    },
     "mcp-server-context7": {
       "enabled": true,
       "remote": false,
