@@ -3,7 +3,7 @@
     "defaultThinking": "max"
   },
   "defaultProvider": "magpie",
-  "defaultModel": "meta/muse-ember-1.1",
+  "defaultModel": "group/workers",
   "$schema": "https://pi.dev/schemas/settings.schema.json",
   "defaultTools": [
     "+codemode",
@@ -21,6 +21,7 @@
     "npm:@adeildo/pi-look",
     "npm:pi-web-access",
     "npm:pi-context-decisions",
-    "./packages/pi-advisor-flow"
+    "./packages/pi-advisor-flow",
+    "git:github.com/DietrichGebert/ponytail"
   ]
 }

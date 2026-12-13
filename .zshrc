@@ -99,7 +99,7 @@ _zplug_sync() {
   if [[ -r $marker ]]; then
     cur=$(<$marker)
   else
-    cur=$(git -C "$dir" rev-parse HEAD 2>/dev/null)  # one-time, seeds the marker
+    cur=$(git -C "$dir" rev-parse HEAD 2>/dev/null) # one-time, seeds the marker
   fi
   if [[ $cur != $pin ]]; then
     print -P "%F{33}▓▒░ Pinning ${dir:t} to ${pin[1,12]}...%f"
@@ -195,14 +195,8 @@ if (($+functions[zvm_define_widget])) && zmodload zsh/zleparameter 2>/dev/null; 
   }
 fi
 
-# Launch Pig through a pi-named symlink (see ~/.local/share/pig-as-pi/pi ->
-# ~/.local/bin/pig) so Rex keys the pane icon as "pi" and shows the Pi glyph.
-# Pig resolves the symlink back to the pig binary, so this runs as Pig.
-pig() { "$HOME/.local/share/pig-as-pi/pi" "$@"; }
-alias pi='pig'
-
-# PIG_CODING_AGENT_DIR / PI_CODING_AGENT_DIR are exported in ~/.zshenv
-# (sourced by every zsh invocation), so they are not repeated here.
+# PI_CODING_AGENT_DIR is exported in ~/.zshenv (sourced by every zsh
+# invocation), so it is not repeated here.
 # ── Aliases ───────────────────────────────────────────────────────────
 alias c='clear'
 alias v='nvim'
