@@ -8,7 +8,9 @@ CONTRIBUTING.md
 \.DS_Store
 \.stowrc
 \.stow-local-ignore
-# Linked by hand as whole directories (see README): Pig needs a real
-# path, and Karabiner replaces a symlinked karabiner.json on save.
-^/\.pig
+# Linked by hand (see README): Pi needs a real path, Karabiner replaces a
+# symlinked karabiner.json on save, and pi-lens writes runtime cache into
+# ~/.pi-lens (and into this repo when run here), so only its config is linked.
+^/\.pi
 ^/\.config/karabiner
+^/\.pi-lens

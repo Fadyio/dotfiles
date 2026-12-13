@@ -71,7 +71,7 @@ I use [GNU Stow](https://www.gnu.org/software/stow/) to manage my dotfiles. It i
 
 - **Neovim** is a LazyVim config tracked in `.config/nvim` (based on the LazyVim starter).
 - **Git signing key** is machine-local: create `~/.config/git/config.local` (gitignored) containing a `[user]` section with `signingkey = <your key id>`; the tracked config includes it if present.
-- **Pig** keeps its agent dir at `~/.pig` (a symlink into this repo). Only a few hand-made files under `.pig/agent/` are force-tracked (settings, keybindings, theme, agent prompt) — sessions, transcripts, models, and credentials are gitignored. Recreate the `pi` launcher symlink with `mkdir -p ~/.local/share/pig-as-pi && ln -s ~/.local/bin/pig ~/.local/share/pig-as-pi/pi`.
+- **Pi** keeps its agent dir at `~/.pi` (a symlink into this repo). Only a few hand-made files under `.pi/agent/` are force-tracked (settings, keybindings, theme, AGENTS.md, the reviewer agent and its read-only guard, the Magpie classifier extension, the context-decisions settings, and `.pi/.pi-lens.json`) — sessions, models, packages, the managed install and credentials are gitignored. Install Pi with `curl -fsSL https://pi.dev/install.sh | sh`, then copy `auth.json`, `models.json`, `web-search.json`, `advisor.json` and `magpie-search-key.py` into `~/.pi/agent/` (mode 600). Pi installs the packages listed in `settings.json` on first start. `~/.zshenv` exports `PI_CODING_AGENT_DIR` as the real path, because pi-context-decisions refuses a symlinked settings path.
 - **Zsh plugins** are cloned into `~/.zplugins` on first shell start, pinned to commits in `.zshrc` (`ZPLUG_PINS`). Bumping a pin checks the new commit out on the next shell start.
 - **Yazi** flavors are pinned in `.config/yazi/package.toml`; run `ya pkg install` after stowing.
 
@@ -96,12 +96,14 @@ These instructions assume you have Git and GNU Stow installed.
    ```
    This symlinks everything not listed in `.stow-local-ignore` (README, LICENSE, Assets, …) into your home directory. `.stowrc` sets `--no-folding` and `--target=~`, so directories in `~` stay real and only files are linked; apps' runtime files then land in `~`, not in the repo. Remove with `stow -D .`. The repo stows as a single package.
 
-4. **Link the two whole directories Stow skips:**
+4. **Link what Stow skips:**
    ```bash
-   ln -s .dotfiles/.pig ~/.pig
+   ln -s .dotfiles/.pi ~/.pi
    ln -s ../.dotfiles/.config/karabiner ~/.config/karabiner
+   mkdir -p ~/.pi-lens
+   ln -s "$HOME/.dotfiles/.pi-lens/config.json" ~/.pi-lens/config.json
    ```
-   Pig needs its agent dir reachable as one real path, and Karabiner replaces a symlinked `karabiner.json` on save, so both are linked as directories.
+   Pi needs its agent dir reachable as one real path, and Karabiner replaces a symlinked `karabiner.json` on save, so both are linked as directories. Pi-lens writes runtime cache into `~/.pi-lens` (and into this repo when run here), so Stow skips `.pi-lens` too and only its `config.json` is linked.
 
 
 ## License

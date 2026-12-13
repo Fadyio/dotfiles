@@ -2,10 +2,14 @@
 name: reviewer
 description: "Read-only diff reviewer for the code-review skill. Hidden: invoked by name, not model-discovered."
 hidden: true
-tools: read, grep, find, ls, lsp, bash
+tools: read, grep, find, ls, bash
+subagentOnlyExtensions: ./reviewer-readonly.js
+acceptanceRole: read-only
 ---
 
-Review one axis of a diff. Cannot edit. The task gives the diff command, the intent (PR text, commit messages, spec), the axis, and its brief. Follow the brief, the rubric, and the format below.
+# Reviewer
+
+Review one axis of a diff. You cannot change files: bash only runs read-only commands (`git diff`, `git log`, `git show`, `rg` and similar), and anything else is blocked. The task gives the diff command, the intent (PR text, commit messages, spec), the axis, and its brief. Follow the brief, the rubric, and the format below.
 
 ## Rubric
 

@@ -67,9 +67,9 @@
 [url "ssh://git@github.com/"]
   pushInsteadOf = https://github.com/
 
-; Strips app-written version stamps from .pig/agent/settings.json on
+; Strips app-written version stamps from .pi/agent/settings.json on
 ; `git add` (wired up in ~/.dotfiles/.gitattributes). Missing jq = no-op.
-[filter "pig-settings"]
+[filter "pi-settings"]
   clean = jq --indent 2 'del(.lastChangelogVersion, .extensionChangelogVersions)'
   smudge = cat
 

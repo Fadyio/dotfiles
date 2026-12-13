@@ -4,5 +4,6 @@
   "app.model.cycleForward": [],
   "app.message.followUp": ["enter", "alt+enter"],
   "app.session.togglePath": [],
-  "app.session.toggleNamedFilter": []
+  "app.session.toggleNamedFilter": [],
+  "app.models.toggleProvider": ["ctrl+g"]
 }
