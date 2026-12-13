@@ -1,5 +1,5 @@
 # ── Prompt ────────────────────────────────────────────────────────────
-if [[ "$TERM_PROGRAM" != "Apple_Terminal" ]] && (($+commands[oh-my-posh])); then
+if [[ "$TERM_PROGRAM" != "Apple_Terminal" ]] && [[ -n $commands[oh-my-posh] ]]; then
   eval "$(oh-my-posh init zsh --config ~/.ohmyposh.json)"
 fi
 
@@ -212,13 +212,6 @@ alias gb='git branch'
 alias gba='git branch -a'
 alias gadd='git add'
 alias ga='git add -p'
-# Guarded: plain `git checkout -- .` as an alias discarded work by accident.
-gcoall() {
-  print -n "Discard ALL uncommitted changes? [y/N] "
-  read -q ans
-  print
-  if [[ $ans == [yY] ]]; then git checkout -- .; else print "Aborted."; fi
-}
 alias gr='git remote'
 alias gre='git reset'
 alias g='git'
