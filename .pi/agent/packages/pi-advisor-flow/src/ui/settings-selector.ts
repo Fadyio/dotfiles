@@ -18,8 +18,6 @@ import type {
   AdvisorSettings,
   AdvisorSettingsSelectorOptions,
   ContextPreset,
-  JevFilterSelection,
-  JevProviderSelection,
 } from "./types.ts";
 
 export class AdvisorSettingsSelector implements Component, Focusable {
@@ -131,16 +129,7 @@ export class AdvisorSettingsSelector implements Component, Focusable {
     const items = createSettingsItems({
       effortLevels: this.options.effortLevels,
       fallbackModel,
-      keybindings: this.options.keybindings,
-      jevClassifierRegistry: this.options.jevSetupDeps?.modelRegistry,
-      jevKeyDeps: {
-        persistClassifierKey: this.options.jevSetupDeps?.persistClassifierKey,
-        resolveClassifierKey: this.options.jevSetupDeps?.resolveClassifierKey,
-        restoreClassifierKey: this.options.jevSetupDeps?.restoreClassifierKey,
-      },
       modelWhitelist,
-      onJevFilter: (selection) => this.applyJevFilter(selection),
-      onJevProvider: (selection) => this.applyJevProvider(selection),
       presets: this.presets,
       settings: this.settings,
       theme: this.options.theme,
@@ -163,101 +152,6 @@ export class AdvisorSettingsSelector implements Component, Focusable {
     }
 
     return adapter;
-  }
-
-  private applyJevSelection(
-    patch: Partial<AdvisorSettings>,
-    handler?: (settings: AdvisorSettings) => boolean
-  ): boolean {
-    const updated: AdvisorSettings = {
-      ...this.settings,
-      ...patch,
-      showUsageDetails: this.settings.showUsageDetails ?? true,
-      toolPolicies: { ...this.settings.toolPolicies },
-    };
-
-    try {
-      const result = handler
-        ? handler(updated)
-        : (this.options.onChange ?? this.options.onSave)?.(updated);
-
-      if (result === false) {
-        return false;
-      }
-    } catch {
-      return false;
-    }
-
-    Object.assign(this.settings, updated);
-
-    return true;
-  }
-
-  private applyJevFilter(selection: JevFilterSelection): boolean {
-    const patch = { jevFilterEnabled: selection.enabled };
-    const handler = this.options.onJevFilter;
-
-    if (handler) {
-      return this.applyJevSelection(patch, (settings) =>
-        handler(selection, settings)
-      );
-    }
-
-    const legacy = this.options.onJevSetup;
-
-    if (legacy) {
-      return this.applyJevSelection(patch, (settings) =>
-        legacy(
-          {
-            enabled: selection.enabled,
-            transport: settings.jevTransport ?? "auto",
-          },
-          settings
-        )
-      );
-    }
-
-    return this.applyJevSelection(patch);
-  }
-
-  private applyJevProvider(selection: JevProviderSelection): boolean {
-    let patch: Partial<AdvisorSettings>;
-
-    if (selection.classifier) {
-      patch = { jevClassifier: selection.classifier };
-    } else if (selection.transport) {
-      patch = {
-        jevBaseUrl: selection.baseUrl,
-        jevKeyProvider: selection.keyProvider,
-        jevTransport: selection.transport,
-      };
-    } else {
-      patch = {};
-    }
-
-    const handler = this.options.onJevProvider;
-
-    if (handler) {
-      return this.applyJevSelection(patch, (settings) =>
-        handler(selection, settings)
-      );
-    }
-
-    const legacy = this.options.onJevSetup;
-
-    if (legacy && selection.transport) {
-      return this.applyJevSelection(patch, (settings) =>
-        legacy(
-          {
-            enabled: settings.jevFilterEnabled ?? false,
-            transport: selection.transport,
-          },
-          settings
-        )
-      );
-    }
-
-    return this.applyJevSelection(patch);
   }
 
   private startSimpleModeGradient(): void {

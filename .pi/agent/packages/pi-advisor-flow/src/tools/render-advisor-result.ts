@@ -89,9 +89,13 @@ const attachmentLabels = (details: AdvisorToolDetails | undefined) =>
     details?.untrackedBytes
       ? `${t("render.untrackedAttached", "Untracked files attached")} · ${formatByteSize(details.untrackedBytes)}`
       : undefined,
-    details?.imageCount
-      ? `${details.imageCount} ${details.imageCount === 1 ? t("render.image", "image") : t("render.images", "images")} ${t("render.attached", "attached")}${details.imageBytes ? ` · ${formatByteSize(details.imageBytes)}` : ""}${details.imageOmissions ? ` · ${details.imageOmissions} ${t("render.withheld", "withheld")}` : ""}`
-      : undefined,
+    (() => {
+      if (!details?.imageCount) return undefined;
+      const countLabel = details.imageCount === 1 ? t("render.image", "image") : t("render.images", "images");
+      const bytesLabel = details.imageBytes ? ` · ${formatByteSize(details.imageBytes)}` : "";
+      const withheldLabel = details.imageOmissions ? ` · ${details.imageOmissions} ${t("render.withheld", "withheld")}` : "";
+      return `${details.imageCount} ${countLabel} ${t("render.attached", "attached")}${bytesLabel}${withheldLabel}`;
+    })(),
   ].filter((label): label is string => label !== undefined);
 
 const renderSkipBox = (
@@ -107,7 +111,7 @@ const renderSkipBox = (
       "dim",
       theme.bold(`◆ ADVISOR · ${t("render.skipped", "SKIPPED")}`)
     ),
-    theme.fg("dim", `  ${details?.skipReason ?? details?.jev?.reason ?? ""}`),
+    theme.fg("dim", `  ${details?.skipReason ?? ""}`),
   ];
 
   box.addChild(new Text(lines.join("\n"), 0, 0));
@@ -181,10 +185,11 @@ const renderPartialAdvisorResult = (
   }
 };
 
-const thinkingPreview = (details: AdvisorToolDetails | undefined) =>
-  details?.thinking?.trim()
-    ? `${details.thinking.slice(0, 300)}${details.thinking.length > 300 ? "…" : ""}`
-    : "";
+const thinkingPreview = (details: AdvisorToolDetails | undefined) => {
+  const thinking = details?.thinking?.trim();
+  if (!thinking) return "";
+  return `${thinking.slice(0, 300)}${thinking.length > 300 ? "…" : ""}`;
+};
 
 const finalResultLines = (
   details: AdvisorToolDetails | undefined,
@@ -239,7 +244,7 @@ const renderFinalAdvisorResult = (
 
   const details = advisorResultDetails(result);
 
-  if (details?.jev?.skipped || details?.skipReason) {
+  if (details?.skipReason) {
     renderSkipBox(box, result, expanded, theme);
 
     return;

@@ -6,7 +6,7 @@ Redaction and output limits reduce accidental disclosure; they are not a data-cl
 
 ## Chat-based configuration
 
-The `advisor_config` tool reads recognized effective settings and persisted global overrides, while omitting Jev endpoint and credential-provisioning fields. Updates are global, validated, and shown in an interactive confirmation before saving. Enabling full Git context, tracked/untracked file handoff, automatic gates, or Always on shows the relevant disclosure, blocking, or cost warning. Classifier credentials remain in the masked `/advisor-settings` flow; unknown `advisor.json` fields are preserved but never returned to the model.
+The `advisor_config` tool reads recognized effective settings and persisted global overrides. Updates are global, validated, and shown in an interactive confirmation before saving. Enabling full Git context, tracked/untracked file handoff, automatic gates, or Always on shows the relevant disclosure, blocking, or cost warning. Classifier credentials remain in the masked `/advisor-settings` flow; unknown `advisor.json` fields are preserved but never returned to the model.
 
 ## Repository context
 
@@ -52,7 +52,7 @@ Pi's persisted user role does not reliably identify who authored a message. The 
 
 Pi Codemode calls the same registered `ask_advisor` tool, with the same screening, context reconstruction, redaction, repository ceilings, and attachment consent. Nested tool results are not stored as transcript entries; pi-advisor does not retrieve them from Codemode's local variables or nested-call metadata.
 
-The existing `draft` can carry a concise, permitted summary of collected results. It is optionally redacted, capped at 8 KiB, and labelled as an unverified Executor claim, not independent evidence. It also reaches Jev when screening is enabled. Draft and question text are explicit disclosure and are not filtered by the source tools' `advisorToolPolicies`. Do not use them to copy excluded output, secrets, or file bodies withheld by repository or attachment settings. Prefer `gitContext` for patches so the configured ceiling remains effective.
+The existing `draft` can carry a concise, permitted summary of collected results. It is optionally redacted, capped at 8 KiB, and labelled as an unverified Executor claim, not independent evidence. Draft and question text are explicit disclosure and are not filtered by the source tools' `advisorToolPolicies`. Do not use them to copy excluded output, secrets, or file bodies withheld by repository or attachment settings. Prefer `gitContext` for patches so the configured ceiling remains effective.
 
 Historical Codemode calls and their emitted results are governed by the exact `codemode` tool policy, not by policies for tools called inside the script. Set `advisorToolPolicies.codemode` to `summary` or `exclude` when scripts or their output must be withheld from reconstructed history.
 
@@ -89,18 +89,6 @@ The Scout call creates separate provider usage and cost. Its metrics are local a
 `/advisor-stats` reads the local ledger only. It reports counts and rates from retained records, including the first and last timestamps and distinct pseudonymous advice hashes; it does not reconstruct advice or fabricate historical usage/cost. The ledger is capped at 1 MiB and rewritten on overflow, so the report covers only the retained window. Truncated or malformed lines are ignored.
 
 When enabled, `~/.pi/agent/advisor-outcomes.jsonl` stores bounded, rotating JSONL records containing only a version, timestamp, salted truncated advice digest, trigger, adoption, and validation status. It stores no prompt, advice, paths, tool output, repository data, session ID, or advice ID.
-
-## Jev classifier screening and the turn gate
-
-The optional consultation filter (`advisorJevFilterEnabled`) and proactive turn gate (`advisorJevTurnGateEveryTurns`) are off by default. `/advisor-settings` → **Jev classifier** offers classifier models registered with Pi whose providers have usable Pi-managed authentication, plus the explicit **Jev API Key** path. Custom classifiers require a Pi provider extension; `models.json` alone does not register classifier implementations. `advisorJevClassifier` stores only a concrete `provider/model` ref or `jev-api-key`.
-
-The selected classifier receives the existing bounded Jev evidence: a `role` marker, the Executor's question and draft (each redacted and capped at 8 KiB when present), and a recent-conversation digest capped by `advisorJevDigestMaxChars` (default 4,000 characters). The digest uses the Advisor context pipeline, so tool disclosure policies, tool-result caps, and optional secret redaction apply, and older entries are dropped first. The proactive turn gate sends the digest alone. No Git context, file attachments, images, Scout output, session summary, or project preferences are sent to classifiers.
-
-Classifier questions use typed bool and three-choice stakes outputs. The skip decision remains local: both negligible-stakes probability and self-answerability must pass the existing thresholds (`advisorJevFilterSkipConfidence` 0.85 and `advisorJevFilterNoulMargin` 0.35 by default). Probabilities outside `[0,1]`, incomplete distributions, invalid labels, unavailable models, classifier errors, and timeouts fail open. Caller cancellation propagates instead of triggering an Advisor retry. Nothing about screening activity is sent to Herdr; turn-gate consultations remain ordinary Advisor egress.
-
-The explicit Jev API Key is entered through a masked UI prompt and sent only as a request-scoped TypeSafe classifier API key. It is stored in the separate `pi-advisor-jev-classifier` secret namespace or a dedicated mode-0600 file fallback. The new-key path never reads legacy TypeSafe/OpenAI/custom-endpoint secret stores, legacy environment variables, Pi TypeSafe credentials, or plaintext keys in `advisor.json`. No key is copied into Pi provider auth, logged, placed in classifier state, sent to Herdr, or written to configuration. Missing isolated-key data fails open and never falls back to other credential sources.
-
-Pi catalog input/cache rates are used for classifier input/cache cost; JEV output tokens are always free and normalized to zero output cost. Missing usage remains unavailable rather than fabricated as zero. Screening usage is carried in the `ask_advisor` tool result and included in Pi's generic tools cost bucket exactly once. Manual consultation and turn-gate classifier calls are accounted only in the local Jev ledger because Pi exposes no supported lifecycle usage-attribution API. Legacy provider selections, endpoints, and credentials remain untouched during compatibility; they are not used by the new classifier path. The Advisor request/response rendering and blocking behavior are unchanged.
 
 ## Session summary and Herdr
 

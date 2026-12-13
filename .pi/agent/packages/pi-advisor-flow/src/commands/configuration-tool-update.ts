@@ -53,9 +53,7 @@ const prepareAdvisorConfigUpdate = async (
     throw new TypeError("Provide Advisor settings changes for action=update.");
   }
 
-  if (
-    !validateAdvisorConfigPatch(input, Boolean(existing.advisorJevClassifier))
-  ) {
+  if (!validateAdvisorConfigPatch(input)) {
     throw new TypeError("Advisor settings changes must be a JSON object.");
   }
 

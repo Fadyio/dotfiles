@@ -61,12 +61,6 @@ export const staleCheckKeys = (changes: AdvisorConfigPatch): ConfigKey[] => {
     keys.add("alwaysOn");
   }
 
-  if (
-    keys.has("advisorJevFilterEnabled") ||
-    keys.has("advisorJevTurnGateEveryTurns")
-  ) {
-    keys.add("advisorJevClassifier");
-  }
 
   return [...keys];
 };
@@ -200,17 +194,11 @@ const automationRiskNotes = (
   return notes;
 };
 
-const disclosureRiskNotes = (
+const trackedFileRiskNotes = (
   changes: AdvisorConfigPatch,
   before: AdvisorConfigSnapshot
 ) => {
   const notes: string[] = [];
-
-  if (changes.advisorGitContext === "full") {
-    notes.push(
-      "Future Advisor requests may include repository patch contents."
-    );
-  }
 
   if (changes.advisorTrackedFileContent === true) {
     notes.push(
@@ -224,18 +212,14 @@ const disclosureRiskNotes = (
     );
   }
 
-  // A null patch value resets to the extension default: consent off, advisor-named.
   const trackedFileContent =
     changes.advisorTrackedFileContent === undefined
       ? before.advisorTrackedFileContent
       : changes.advisorTrackedFileContent;
-
   const trackedFileHandoff =
     changes.advisorTrackedFileHandoff === undefined
       ? before.advisorTrackedFileHandoff
       : changes.advisorTrackedFileHandoff;
-
-  // Only a tracked-file change can create this state; unrelated updates must not repeat it.
   const touchesTrackedFiles =
     changes.advisorTrackedFileContent !== undefined ||
     changes.advisorTrackedFileHandoff !== undefined;
@@ -249,6 +233,23 @@ const disclosureRiskNotes = (
       "Executor tracked file handoff has no effect until Tracked file content is enabled."
     );
   }
+
+  return notes;
+};
+
+const disclosureRiskNotes = (
+  changes: AdvisorConfigPatch,
+  before: AdvisorConfigSnapshot
+) => {
+  const notes: string[] = [];
+
+  if (changes.advisorGitContext === "full") {
+    notes.push(
+      "Future Advisor requests may include repository patch contents."
+    );
+  }
+
+  notes.push(...trackedFileRiskNotes(changes, before));
 
   if (changes.advisorUntrackedContent === true) {
     notes.push(
@@ -295,11 +296,6 @@ const costRiskNotes = (changes: AdvisorConfigPatch) => {
     );
   }
 
-  if ((changes.advisorJevTurnGateEveryTurns ?? 0) > 0) {
-    notes.push(
-      "The Jev turn gate can initiate proactive Advisor calls and add cost."
-    );
-  }
 
   return notes;
 };

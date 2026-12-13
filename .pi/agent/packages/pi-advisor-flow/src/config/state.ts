@@ -4,23 +4,12 @@ import {
   DEFAULT_ADVISOR_TOOL_RESULT_MAX_BYTES,
   DEFAULT_ADVISOR_TOOL_RESULT_MAX_LINES,
   DEFAULT_CONTEXT_MAX_CHARS,
-  DEFAULT_JEV_DIGEST_MAX_CHARS,
-  DEFAULT_JEV_FILTER_NOUL_MARGIN,
-  DEFAULT_JEV_FILTER_OVERRIDE_WINDOW,
-  DEFAULT_JEV_FILTER_SKIP_CONFIDENCE,
-  DEFAULT_JEV_MODEL,
-  DEFAULT_JEV_PRICE_PER_MTOK,
-  DEFAULT_JEV_TIMEOUT_MS,
-  DEFAULT_JEV_TRANSPORT,
-  DEFAULT_JEV_TURN_GATE_EVERY_TURNS,
-  DEFAULT_JEV_TURN_GATE_NOUL_THRESHOLD,
   DEFAULT_SCOUT_TIMEOUT_MS,
 } from "./types.ts";
 import type {
   AdvisorActivation,
   AdvisorToolPolicies,
   GateFailureMode,
-  JevTransport,
   TrackedFileHandoffMode,
 } from "./types.ts";
 
@@ -53,29 +42,11 @@ export let advisorActivationRef: AdvisorActivation = "persistent";
 export let alwaysOnRef = false;
 export let advisorFailureModeRef: GateFailureMode = "block-session";
 export let advisorHerdrIntegrationRef = true;
-export let advisorJevFilterEnabledRef = false;
 
-export let advisorJevFilterSkipConfidenceRef =
-  DEFAULT_JEV_FILTER_SKIP_CONFIDENCE;
 
-export let advisorJevFilterNoulMarginRef = DEFAULT_JEV_FILTER_NOUL_MARGIN;
 
-export let advisorJevFilterOverrideWindowRef =
-  DEFAULT_JEV_FILTER_OVERRIDE_WINDOW;
 
-export let advisorJevModelRef = DEFAULT_JEV_MODEL;
-export let advisorJevClassifierRef: string | undefined;
-export let advisorJevClassifierModeRef: "pi" | "api-key" = "pi";
-export let advisorJevTimeoutMsRef = DEFAULT_JEV_TIMEOUT_MS;
-export let advisorJevDigestMaxCharsRef = DEFAULT_JEV_DIGEST_MAX_CHARS;
-export let advisorJevPricePerMtokRef = DEFAULT_JEV_PRICE_PER_MTOK;
-export let advisorJevBaseUrlRef: string | undefined;
-export let advisorJevKeyProviderRef: string | undefined;
-export let advisorJevTransportRef: JevTransport = DEFAULT_JEV_TRANSPORT;
-export let advisorJevTurnGateEveryTurnsRef = DEFAULT_JEV_TURN_GATE_EVERY_TURNS;
 
-export let advisorJevTurnGateNoulThresholdRef =
-  DEFAULT_JEV_TURN_GATE_NOUL_THRESHOLD;
 
 export let advisorToolResultMaxLinesRef = DEFAULT_ADVISOR_TOOL_RESULT_MAX_LINES;
 export let advisorToolResultMaxBytesRef = DEFAULT_ADVISOR_TOOL_RESULT_MAX_BYTES;
@@ -225,64 +196,6 @@ export const setAdvisorHerdrIntegrationRef = (enabled: boolean) => {
   advisorHerdrIntegrationRef = enabled;
 };
 
-export const setAdvisorJevClassifierRef = (ref: string | undefined) => {
-  advisorJevClassifierRef = ref?.trim() || undefined;
-  advisorJevClassifierModeRef =
-    advisorJevClassifierRef === "jev-api-key" ? "api-key" : "pi";
-};
-
-export const setAdvisorJevFilterEnabledRef = (enabled: boolean) => {
-  advisorJevFilterEnabledRef = enabled;
-};
-
-export const setAdvisorJevFilterSkipConfidenceRef = (value: number) => {
-  advisorJevFilterSkipConfidenceRef = value;
-};
-
-export const setAdvisorJevFilterNoulMarginRef = (value: number) => {
-  advisorJevFilterNoulMarginRef = value;
-};
-
-export const setAdvisorJevFilterOverrideWindowRef = (value: number) => {
-  advisorJevFilterOverrideWindowRef = value;
-};
-
-export const setAdvisorJevModelRef = (model: string | undefined) => {
-  advisorJevModelRef = model?.trim() || DEFAULT_JEV_MODEL;
-};
-
-export const setAdvisorJevTimeoutMsRef = (value: number) => {
-  advisorJevTimeoutMsRef = value;
-};
-
-export const setAdvisorJevDigestMaxCharsRef = (value: number) => {
-  advisorJevDigestMaxCharsRef = value;
-};
-
-export const setAdvisorJevPricePerMtokRef = (value: number) => {
-  advisorJevPricePerMtokRef = value;
-};
-
-export const setAdvisorJevBaseUrlRef = (value: string | undefined) => {
-  advisorJevBaseUrlRef = value?.trim() || undefined;
-};
-
-export const setAdvisorJevKeyProviderRef = (value: string | undefined) => {
-  advisorJevKeyProviderRef = value?.trim() || undefined;
-};
-
-export const setAdvisorJevTransportRef = (value: JevTransport) => {
-  advisorJevTransportRef = value;
-};
-
-export const setAdvisorJevTurnGateEveryTurnsRef = (value: number) => {
-  advisorJevTurnGateEveryTurnsRef = value;
-};
-
-export const setAdvisorJevTurnGateNoulThresholdRef = (value: number) => {
-  advisorJevTurnGateNoulThresholdRef = value;
-};
-
 export const setAdvisorToolResultMaxLinesRef = (value: number) => {
   advisorToolResultMaxLinesRef = value;
 };
@@ -364,20 +277,6 @@ export const getAdvisorSettings = () => ({
   gitContext: advisorGitContextRef,
   gitContextMaxChars: advisorGitContextMaxCharsRef,
   herdrIntegration: advisorHerdrIntegrationRef,
-  jevBaseUrl: advisorJevBaseUrlRef,
-  jevClassifier: advisorJevClassifierRef,
-  jevDigestMaxChars: advisorJevDigestMaxCharsRef,
-  jevFilterEnabled: advisorJevFilterEnabledRef,
-  jevFilterNoulMargin: advisorJevFilterNoulMarginRef,
-  jevFilterOverrideWindow: advisorJevFilterOverrideWindowRef,
-  jevFilterSkipConfidence: advisorJevFilterSkipConfidenceRef,
-  jevKeyProvider: advisorJevKeyProviderRef,
-  jevModel: advisorJevModelRef,
-  jevPricePerMtok: advisorJevPricePerMtokRef,
-  jevTimeoutMs: advisorJevTimeoutMsRef,
-  jevTransport: advisorJevTransportRef,
-  jevTurnGateEveryTurns: advisorJevTurnGateEveryTurnsRef,
-  jevTurnGateNoulThreshold: advisorJevTurnGateNoulThresholdRef,
   logFeedback: advisorLogFeedbackRef,
   loopThreshold: advisorLoopThresholdRef,
   maxCallsPerSession: advisorMaxCallsPerSessionRef,

@@ -4,8 +4,6 @@
   "advisorEffort": "xhigh",
   "advisor": "magpie/group/frontier",
   "advisorRedactSecrets": true,
-  "advisorJevClassifier": "typesafe/cloudflare-jev/@cf/cloudflare/clef-flash",
-  "advisorJevFilterEnabled": true,
   "advisorMaxCallsPerSession": 4,
   "advisorGitContext": "full"
 }

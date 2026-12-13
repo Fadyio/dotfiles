@@ -20,15 +20,6 @@ import {
   setAdvisorGitContextMaxCharsRef,
   setAdvisorGitContextRef,
   setAdvisorHerdrIntegrationRef,
-  setAdvisorJevClassifierRef,
-  setAdvisorJevDigestMaxCharsRef,
-  setAdvisorJevFilterEnabledRef,
-  setAdvisorJevFilterNoulMarginRef,
-  setAdvisorJevFilterOverrideWindowRef,
-  setAdvisorJevFilterSkipConfidenceRef,
-  setAdvisorJevTimeoutMsRef,
-  setAdvisorJevTurnGateEveryTurnsRef,
-  setAdvisorJevTurnGateNoulThresholdRef,
   setAdvisorLogFeedbackRef,
   setAdvisorLoopThresholdRef,
   setAdvisorMaxCallsPerSessionRef,
@@ -58,24 +49,12 @@ import {
   saveGlobalOutcomeLogging,
 } from "../config/storage.ts";
 import {
-  DEFAULT_JEV_DIGEST_MAX_CHARS,
-  DEFAULT_JEV_FILTER_NOUL_MARGIN,
-  DEFAULT_JEV_FILTER_OVERRIDE_WINDOW,
-  DEFAULT_JEV_FILTER_SKIP_CONFIDENCE,
-  DEFAULT_JEV_TIMEOUT_MS,
-  DEFAULT_JEV_TURN_GATE_EVERY_TURNS,
-  DEFAULT_JEV_TURN_GATE_NOUL_THRESHOLD,
   DEFAULT_SCOUT_TIMEOUT_MS,
 } from "../config/types.ts";
 import type { AdvisorSettings } from "../ui/types.ts";
 
-const applySessionSettings = (settings: AdvisorSettings) => {
-  setAdvisorEffortRef(
-    settings.effort === "Default (Model Default)" ? undefined : settings.effort
-  );
-  setContextMaxCharsRef(settings.contextMaxChars);
+const applyGateSessionSettings = (settings: AdvisorSettings) => {
   setAdvisorPlanGateRef(settings.planGate);
-  setAdvisorFallbackModelRef(settings.fallbackModel);
   setAdvisorFailureGateRef(settings.failureGate);
   setAdvisorCompletionGateRef(settings.completionGate);
   setAdvisorDisableSameModelRef(settings.disableSameModel ?? true);
@@ -84,6 +63,10 @@ const applySessionSettings = (settings: AdvisorSettings) => {
   setAdvisorBlockOnBlockedRef(settings.blockOnBlocked ?? true);
   setAdvisorAutoLoopGateRef(settings.autoLoopGate ?? true);
   setAdvisorLoopThresholdRef(settings.loopThreshold ?? 3);
+  setAdvisorFailureModeRef(settings.failureMode ?? "block-session");
+};
+
+const applyBudgetSessionSettings = (settings: AdvisorSettings) => {
   setAdvisorMaxCallsPerSessionRef(settings.maxCallsPerSession);
   setAdvisorModelWhitelistRef(settings.modelWhitelist ?? []);
   setAdvisorSessionSummaryRef(settings.sessionSummary ?? false);
@@ -94,36 +77,21 @@ const applySessionSettings = (settings: AdvisorSettings) => {
   );
   setShowUsageDetailsRef(settings.showUsageDetails ?? true);
   setShowUsageFooterRef(settings.showUsageFooter ?? false);
+};
+
+const applySessionSettings = (settings: AdvisorSettings) => {
+  setAdvisorEffortRef(
+    settings.effort === "Default (Model Default)" ? undefined : settings.effort
+  );
+  setContextMaxCharsRef(settings.contextMaxChars);
+  setAdvisorFallbackModelRef(settings.fallbackModel);
+  applyGateSessionSettings(settings);
+  applyBudgetSessionSettings(settings);
   setSimpleModeRef(settings.simpleMode ?? false);
   setAdvisorActivationRef(settings.advisorActivation ?? "persistent");
   setAdvisorToolsEnabledRef(settings.advisorToolsEnabled ?? true);
   setAlwaysOnRef(settings.alwaysOn ?? false);
-  setAdvisorFailureModeRef(settings.failureMode ?? "block-session");
   setAdvisorHerdrIntegrationRef(settings.herdrIntegration ?? true);
-};
-
-const applyJevSettings = (settings: AdvisorSettings) => {
-  setAdvisorJevFilterEnabledRef(settings.jevFilterEnabled ?? false);
-  setAdvisorJevClassifierRef(settings.jevClassifier);
-  setAdvisorJevFilterSkipConfidenceRef(
-    settings.jevFilterSkipConfidence ?? DEFAULT_JEV_FILTER_SKIP_CONFIDENCE
-  );
-  setAdvisorJevFilterNoulMarginRef(
-    settings.jevFilterNoulMargin ?? DEFAULT_JEV_FILTER_NOUL_MARGIN
-  );
-  setAdvisorJevFilterOverrideWindowRef(
-    settings.jevFilterOverrideWindow ?? DEFAULT_JEV_FILTER_OVERRIDE_WINDOW
-  );
-  setAdvisorJevTimeoutMsRef(settings.jevTimeoutMs ?? DEFAULT_JEV_TIMEOUT_MS);
-  setAdvisorJevDigestMaxCharsRef(
-    settings.jevDigestMaxChars ?? DEFAULT_JEV_DIGEST_MAX_CHARS
-  );
-  setAdvisorJevTurnGateEveryTurnsRef(
-    settings.jevTurnGateEveryTurns ?? DEFAULT_JEV_TURN_GATE_EVERY_TURNS
-  );
-  setAdvisorJevTurnGateNoulThresholdRef(
-    settings.jevTurnGateNoulThreshold ?? DEFAULT_JEV_TURN_GATE_NOUL_THRESHOLD
-  );
 };
 
 const applyDisclosureSettings = (settings: AdvisorSettings) => {
@@ -144,7 +112,6 @@ const applyDisclosureSettings = (settings: AdvisorSettings) => {
 
 const applyAdvisorSettings = (settings: AdvisorSettings) => {
   applySessionSettings(settings);
-  applyJevSettings(settings);
   applyDisclosureSettings(settings);
 };
 

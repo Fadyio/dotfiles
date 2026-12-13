@@ -1,27 +1,12 @@
-import type {
-  ClassifierApi,
-  ClassifierContext,
-  ClassifierModel,
-  ClassifierResult,
-  ModelsClassifierOptions,
-} from "@earendil-works/pi-ai";
 import type { Theme } from "@earendil-works/pi-coding-agent";
 import type { KeybindingsManager } from "@earendil-works/pi-tui";
 
 import type {
   AdvisorActivation,
   GateFailureMode,
-  JevTransport,
   TrackedFileHandoffMode,
 } from "../config/types.ts";
 import type { GitContextLevel } from "../git.ts";
-import type { JevClassifierKeySnapshot } from "../jev/classifier-key-store.ts";
-import type { JevKeyStoreResult } from "../jev/key-store.ts";
-import type {
-  JevCredentials,
-  JevEndpointTarget,
-  JevTransportKind,
-} from "../jev/transport.ts";
 
 export interface RenderRequester {
   requestRender: () => void;
@@ -124,20 +109,6 @@ export interface AdvisorSettings {
   gitContext?: GitContextLevel;
   gitContextMaxChars?: number;
   herdrIntegration?: boolean;
-  jevBaseUrl?: string;
-  jevClassifier?: string;
-  jevDigestMaxChars?: number;
-  jevFilterEnabled?: boolean;
-  jevFilterNoulMargin?: number;
-  jevFilterOverrideWindow?: number;
-  jevFilterSkipConfidence?: number;
-  jevKeyProvider?: string;
-  jevModel?: string;
-  jevPricePerMtok?: number;
-  jevTimeoutMs?: number;
-  jevTransport?: JevTransport;
-  jevTurnGateEveryTurns?: number;
-  jevTurnGateNoulThreshold?: number;
   loopThreshold?: number;
   maxCallsPerSession?: number;
   modelWhitelist?: string[];
@@ -158,70 +129,6 @@ export interface AdvisorSettings {
   untrackedContent?: boolean;
 }
 
-/** @deprecated Split into JevFilterSelection and JevProviderSelection, which save separately. */
-export interface JevSetupSelection {
-  enabled: boolean;
-  transport: JevTransport;
-}
-
-export interface JevFilterSelection {
-  enabled: boolean;
-}
-
-export interface JevProviderSelection {
-  baseUrl?: string;
-  classifier?: string;
-  keyProvider?: string;
-  transport: JevTransport;
-}
-
-interface JevSetupResult {
-  message?: string;
-  ok: boolean;
-}
-
-export interface JevClassifierRegistryAccess {
-  classify: (
-    model: ClassifierModel<ClassifierApi>,
-    context: ClassifierContext,
-    options?: ModelsClassifierOptions
-  ) => Promise<ClassifierResult>;
-  findOfType: (
-    type: "classifier",
-    provider: string,
-    modelId: string
-  ) => ClassifierModel<ClassifierApi> | undefined;
-  getAvailableOfType: (
-    type: "classifier",
-    provider?: string
-  ) => Promise<readonly ClassifierModel<ClassifierApi>[]>;
-  getProviderDisplayName: (provider: string) => string;
-}
-
-export interface JevSetupDeps {
-  modelRegistry?: JevClassifierRegistryAccess;
-  resolveClassifierKey?: () => Promise<JevClassifierKeySnapshot>;
-  persistClassifierKey?: (
-    key: string
-  ) => Promise<{ ok: boolean; message: string }>;
-  restoreClassifierKey?: (
-    previous: JevClassifierKeySnapshot
-  ) => Promise<boolean>;
-  clearStoredKey?: (transport: JevTransportKind) => Promise<JevKeyStoreResult>;
-  removePlaintextKey?: () => JevKeyStoreResult;
-  resolveEndpoint?: (
-    target: JevEndpointTarget
-  ) => Promise<JevCredentials | undefined>;
-  resolveTransport?: (
-    transport?: JevTransportKind
-  ) => Promise<JevCredentials | undefined>;
-  verify?: (credentials: JevCredentials) => Promise<JevSetupResult>;
-  writeKey?: (
-    key: string,
-    transport: JevTransportKind
-  ) => Promise<JevKeyStoreResult>;
-}
-
 export interface AdvisorSettingsSelectorOptions {
   effortLevels: string[];
   initial: AdvisorSettings;
@@ -232,20 +139,6 @@ export interface AdvisorSettingsSelectorOptions {
   /** @deprecated Use onChange; retained for extensions embedding this component. */
   onSave?: (settings: AdvisorSettings) => void;
   presets: ContextPreset[];
-  jevSetupDeps?: JevSetupDeps;
-  onJevFilter?: (
-    selection: JevFilterSelection,
-    settings: AdvisorSettings
-  ) => boolean;
-  onJevProvider?: (
-    selection: JevProviderSelection,
-    settings: AdvisorSettings
-  ) => boolean;
-  /** @deprecated Use onJevFilter and onJevProvider; each is saved independently. */
-  onJevSetup?: (
-    selection: JevSetupSelection,
-    settings: AdvisorSettings
-  ) => boolean;
   theme: Theme;
   tui: RenderRequester;
 }
