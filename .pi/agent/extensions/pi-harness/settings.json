@@ -1,0 +1,9 @@
+{
+	"look": {
+		"icons": "nerd",
+		"frame": {
+			"style": "line"
+		},
+		"userFrame": true
+	}
+}
