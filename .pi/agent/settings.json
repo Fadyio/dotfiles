@@ -1,10 +1,7 @@
 {
-  "subagents": {
-    "defaultThinking": "max"
-  },
-  "defaultProvider": "magpie",
-  "defaultModel": "group/workers",
   "$schema": "https://pi.dev/schemas/settings.schema.json",
+  "defaultProvider": "magpie",
+  "defaultModel": "openrouter/~z-ai/glm-latest:free",
   "defaultTools": [
     "+codemode",
     "+tool_search"
@@ -12,16 +9,12 @@
   "hideThinkingBlock": false,
   "defaultProjectTrust": "always",
   "quietStartup": true,
-  "theme": "catppuccin-mocha",
   "fullscreenScrollbar": "hidden",
   "outputPad": 0,
   "packages": [
     "npm:pi-lens",
-    "npm:pi-subagents",
-    "npm:@adeildo/pi-look",
     "npm:pi-web-access",
-    "npm:pi-context-decisions",
-    "./packages/pi-advisor-flow",
-    "git:github.com/DietrichGebert/ponytail"
+    "npm:pi-context-view",
+    "npm:@adeildo/pi-ask-questions"
   ]
 }

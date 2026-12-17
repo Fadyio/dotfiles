@@ -1,9 +1,4 @@
 {
   "tui.select.up": ["up", "ctrl+p"],
-  "tui.select.down": ["down", "ctrl+n"],
-  "app.model.cycleForward": [],
-  "app.message.followUp": ["enter", "alt+enter"],
-  "app.session.togglePath": [],
-  "app.session.toggleNamedFilter": [],
-  "app.models.toggleProvider": ["ctrl+g"]
+  "tui.select.down": ["down", "ctrl+n"]
 }

@@ -15,44 +15,15 @@ patched-src/
 # Pi agent dir lives here via the ~/.pi symlink. Only hand-written config is
 # tracked; credentials, sessions, the managed install and packages are not.
 .pi/*
-!.pi/.pi-lens.json
 !.pi/agent/
 .pi/agent/*
 !.pi/agent/settings.json
 !.pi/agent/keybindings.json
 !.pi/agent/AGENTS.md
-!.pi/agent/agents/
-.pi/agent/agents/*
-!.pi/agent/agents/reviewer.md
-!.pi/agent/agents/reviewer-readonly.js
-!.pi/agent/agents/reviewer-readonly.test.mjs
-!.pi/agent/pi-context-decisions/
-.pi/agent/pi-context-decisions/*
-!.pi/agent/pi-context-decisions/settings.json
-!.pi/agent/pi-context-decisions/allowlists.json
-!.pi/agent/themes/
-.pi/agent/themes/*
-!.pi/agent/themes/catppuccin-mocha.json
+!.pi/agent/web-search.json
 !.pi/agent/extensions/
 .pi/agent/extensions/*
-!.pi/agent/extensions/magpie-classifier/
-.pi/agent/extensions/magpie-classifier/*
-!.pi/agent/extensions/magpie-classifier/index.js
-!.pi/agent/extensions/pi-lens-guard-fix/
-!.pi/agent/extensions/pi-lens-guard-fix/*
-!.pi/agent/extensions/pi-lens-guard-fix/index.js
-!.pi/agent/packages/
-.pi/agent/packages/*
-!.pi/agent/packages/pi-advisor-flow/
-!.pi/agent/packages/pi-advisor-flow/**
-.pi/agent/packages/pi-advisor-flow/node_modules/
-.pi/agent/packages/pi-advisor-flow/.DS_Store
-.pi/agent/packages/pi-advisor-flow/coverage/
-!.pi/agent/advisor.json
-
-
-# pi-lens: only the config is tracked; its per-project cache is not.
-# Two ignore lists: ~/.pi-lens/config.json is the global list; <project>/.pi-lens.json
-# (here: repo root) is the project list and wins field-by-field over the global one.
-.pi-lens/*
-!.pi-lens/config.json
+!.pi/agent/extensions/pi-lens.json
+!.pi/agent/extensions/pi-harness/
+.pi/agent/extensions/pi-harness/*
+!.pi/agent/extensions/pi-harness/settings.json

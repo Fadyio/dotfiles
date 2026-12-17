@@ -1,0 +1,113 @@
+{
+  "$schema": "https://raw.githubusercontent.com/apmantza/pi-lens/master/docs/schema/pi-lens-config-v1.json",
+  "format": {
+    "enabled": true,
+    "mode": "deferred"
+  },
+  "autofix": {
+    "enabled": true
+  },
+  "startup": {
+    "mode": "full"
+  },
+  "widget": {
+    "hideWhenClean": true
+  },
+  "languages": {
+    "typescript": {
+      "lint": {
+        "tools": ["oxlint"],
+        "mode": "all",
+        "apply": "always"
+      },
+      "autofix": {
+        "tools": ["oxlint"]
+      }
+    },
+    "typescriptreact": {
+      "lint": {
+        "tools": ["oxlint"],
+        "mode": "all",
+        "apply": "always"
+      },
+      "autofix": {
+        "tools": ["oxlint"]
+      }
+    },
+    "javascript": {
+      "lint": {
+        "tools": ["oxlint"],
+        "mode": "all",
+        "apply": "always"
+      },
+      "autofix": {
+        "tools": ["oxlint"]
+      }
+    },
+    "javascriptreact": {
+      "lint": {
+        "tools": ["oxlint"],
+        "mode": "all",
+        "apply": "always"
+      },
+      "autofix": {
+        "tools": ["oxlint"]
+      }
+    },
+    "python": {
+      "lint": {
+        "tools": ["ruff-lint"],
+        "mode": "all",
+        "apply": "always"
+      },
+      "format": {
+        "formatter": "ruff",
+        "apply": "always"
+      },
+      "autofix": {
+        "tools": ["ruff"]
+      }
+    },
+    "shell": {
+      "lint": {
+        "tools": ["shellcheck"],
+        "mode": "all",
+        "apply": "always"
+      },
+      "format": {
+        "formatter": "shfmt",
+        "apply": "always"
+      }
+    },
+    "go": {
+      "format": {
+        "formatter": "gofmt",
+        "apply": "always"
+      }
+    },
+    "rust": {
+      "format": {
+        "formatter": "rustfmt",
+        "apply": "always"
+      }
+    },
+    "toml": {
+      "lint": {
+        "tools": ["taplo"],
+        "mode": "all",
+        "apply": "always"
+      },
+      "format": {
+        "formatter": "taplo",
+        "apply": "always"
+      }
+    },
+    "markdown": {
+      "lint": {
+        "tools": ["markdownlint"],
+        "mode": "all",
+        "apply": "always"
+      }
+    }
+  }
+}

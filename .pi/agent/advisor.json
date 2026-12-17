@@ -1,9 +1,0 @@
-{
-  "alwaysOn": true,
-  "advisorFallbackModel": "magpie/kiro/claude-opus-5.5",
-  "advisorEffort": "xhigh",
-  "advisor": "magpie/group/frontier",
-  "advisorRedactSecrets": true,
-  "advisorMaxCallsPerSession": 4,
-  "advisorGitContext": "full"
-}
