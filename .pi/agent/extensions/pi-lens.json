@@ -1,62 +1,73 @@
 {
   "$schema": "https://raw.githubusercontent.com/apmantza/pi-lens/master/docs/schema/pi-lens-config-v1.json",
-  "format": {
-    "enabled": true,
-    "mode": "deferred"
-  },
-  "autofix": {
-    "enabled": true
-  },
-  "startup": {
-    "mode": "full"
-  },
   "widget": {
     "hideWhenClean": true
+  },
+  "lsp": {
+    "queryMaxFileLines": 20000
   },
   "languages": {
     "typescript": {
       "lint": {
-        "tools": ["oxlint"],
+        "tools": [
+          "oxlint"
+        ],
         "mode": "all",
         "apply": "always"
       },
       "autofix": {
-        "tools": ["oxlint"]
+        "tools": [
+          "oxlint"
+        ]
       }
     },
     "typescriptreact": {
       "lint": {
-        "tools": ["oxlint"],
+        "tools": [
+          "oxlint"
+        ],
         "mode": "all",
         "apply": "always"
       },
       "autofix": {
-        "tools": ["oxlint"]
+        "tools": [
+          "oxlint"
+        ]
       }
     },
     "javascript": {
       "lint": {
-        "tools": ["oxlint"],
+        "tools": [
+          "oxlint"
+        ],
         "mode": "all",
         "apply": "always"
       },
       "autofix": {
-        "tools": ["oxlint"]
+        "tools": [
+          "oxlint"
+        ]
       }
     },
     "javascriptreact": {
       "lint": {
-        "tools": ["oxlint"],
+        "tools": [
+          "oxlint"
+        ],
         "mode": "all",
         "apply": "always"
       },
       "autofix": {
-        "tools": ["oxlint"]
+        "tools": [
+          "oxlint"
+        ]
       }
     },
     "python": {
       "lint": {
-        "tools": ["ruff-lint"],
+        "tools": [
+          "ruff-lint"
+        ],
         "mode": "all",
         "apply": "always"
       },
@@ -65,12 +76,16 @@
         "apply": "always"
       },
       "autofix": {
-        "tools": ["ruff"]
+        "tools": [
+          "ruff"
+        ]
       }
     },
     "shell": {
       "lint": {
-        "tools": ["shellcheck"],
+        "tools": [
+          "shellcheck"
+        ],
         "mode": "all",
         "apply": "always"
       },
@@ -93,7 +108,9 @@
     },
     "toml": {
       "lint": {
-        "tools": ["taplo"],
+        "tools": [
+          "taplo"
+        ],
         "mode": "all",
         "apply": "always"
       },
@@ -104,7 +121,9 @@
     },
     "markdown": {
       "lint": {
-        "tools": ["markdownlint"],
+        "tools": [
+          "markdownlint"
+        ],
         "mode": "all",
         "apply": "always"
       }

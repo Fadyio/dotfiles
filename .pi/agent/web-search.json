@@ -1,21 +1,44 @@
 {
-  "openaiSearchProviders": ["magpie"],
-  "openaiUseProviderBaseUrl": true,
-  "openaiSearchModel": "group/workers",
   "tinyfishApiKey": "!/usr/bin/jq -r '.searches[] | select(.vendor==\"tinyfish\") | .key' /Users/fady/.config/magpie/providers.json",
   "tavilyApiKey": "!/usr/bin/jq -r '.searches[] | select(.vendor==\"tavily\") | .key' /Users/fady/.config/magpie/providers.json",
   "firecrawlApiKey": "!/usr/bin/jq -r '.searches[] | select(.vendor==\"firecrawl\") | .key' /Users/fady/.config/magpie/providers.json",
   "exaApiKey": "!/usr/bin/jq -r '.searches[] | select(.vendor==\"exa\") | .key' /Users/fady/.config/magpie/providers.json",
   "youApiKey": "!/usr/bin/jq -r '.searches[] | select(.vendor==\"you\") | .key' /Users/fady/.config/magpie/providers.json",
   "searchRouting": {
-    "providers": ["openai", "tinyfish", "tavily", "exa", "firecrawl", "you"],
-    "fallbackOn": ["unsupported", "transient", "quota", "network", "invalid-response", "empty"]
+    "providers": [
+      "tinyfish",
+      "tavily",
+      "firecrawl",
+      "exa",
+      "you"
+    ],
+    "fallbackOn": [
+      "unsupported",
+      "transient",
+      "quota",
+      "network",
+      "invalid-response",
+      "empty"
+    ]
   },
   "webSearch": {
-    "allowedProviders": ["openai", "tinyfish", "tavily", "exa", "firecrawl", "you"]
+    "allowedProviders": [
+      "tinyfish",
+      "tavily",
+      "firecrawl",
+      "exa",
+      "you"
+    ]
   },
   "fetchRouting": {
-    "providers": ["http", "firecrawl", "jina", "tinyfish", "exa"],
+    "providers": [
+      "http",
+      "firecrawl",
+      "jina",
+      "tinyfish",
+      "exa"
+    ],
     "allowRemoteHostedProviders": true
-  }
+  },
+  "toolExposure": "deferred"
 }

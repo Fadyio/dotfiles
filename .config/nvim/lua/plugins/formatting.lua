@@ -52,8 +52,63 @@ return {
     "mason-org/mason.nvim",
     opts = {
       ensure_installed = {
+        "biome",
+        "shfmt",
         "shellcheck",
         "terraform",
+      },
+    },
+  },
+  -- Go linting (LazyVim lang.go extra registers `golangcilint` for the `go`
+  -- filetype): golangci-lint exits 7 ("error was logged") when a non-fatal
+  -- error is logged during a run even with --issues-exit-code=0, and
+  -- nvim-lint warns on any non-zero exit with no detail. Ignore the exit
+  -- code (the parser below still surfaces Report.Error as a diagnostic);
+  -- run from the module root so linting works when nvim's cwd is elsewhere
+  -- (otherwise golangci-lint exits 5, "no go files to analyze"); and queue
+  -- overlapping runs (--allow-serial-runners) instead of failing the lock.
+  -- A function-valued linter is re-evaluated per buffer by nvim-lint, so
+  -- cwd follows the buffer; deepcopy keeps the cached module pristine.
+  {
+    "mfussenegger/nvim-lint",
+    optional = true,
+    opts = {
+      linters = {
+        golangcilint = function()
+          local linter = vim.deepcopy(require("lint.linters.golangcilint"))
+          if linter.args and linter.args[1] == "run" then
+            table.insert(linter.args, 2, "--allow-serial-runners")
+          end
+          linter.ignore_exitcode = true
+          local upstream_parser = linter.parser
+          linter.parser = function(output, bufnr, cwd)
+            local diagnostics = upstream_parser(output, bufnr, cwd)
+            if output ~= nil and output ~= "" then
+              local ok, decoded = pcall(vim.json.decode, output)
+              if ok and decoded then
+                local err = decoded.Report and decoded.Report.Error
+                if type(err) == "string" and err ~= "" and #diagnostics == 0 then
+                  table.insert(diagnostics, {
+                    bufnr = bufnr,
+                    lnum = 0,
+                    col = 0,
+                    end_lnum = 0,
+                    end_col = 0,
+                    severity = vim.diagnostic.severity.WARN,
+                    source = "golangci-lint",
+                    message = err,
+                  })
+                end
+              end
+            end
+            return diagnostics
+          end
+          local file = vim.api.nvim_buf_get_name(0)
+          linter.cwd = vim.fs.root(vim.api.nvim_get_current_buf(), { "go.work", "go.mod" })
+            or (file ~= "" and vim.fs.dirname(file))
+            or vim.fn.getcwd()
+          return linter
+        end,
       },
     },
   },

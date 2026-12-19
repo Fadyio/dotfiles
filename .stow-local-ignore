@@ -8,10 +8,8 @@ CONTRIBUTING.md
 \.DS_Store
 \.stowrc
 \.stow-local-ignore
-# Linked by hand (see README): Karabiner replaces a
-# symlinked karabiner.json on save, and pi-lens writes runtime cache into
-# ~/.pi-lens (and into this repo when run here), so only its config is linked.
-# .pi is stowed normally (whole folder); .zshenv resolves ~/.pi/agent to the
-# real dotfiles path via ${dir:A}, which is what pi needs.
+# Linked by hand (see README): Karabiner replaces a symlinked karabiner.json on
+# save, so it is linked as a directory. .pi is stowed normally (whole folder);
+# .zshenv resolves ~/.pi/agent to the real dotfiles path via ${dir:A}, which is
+# what pi needs.
 ^/\.config/karabiner
-^/\.pi-lens

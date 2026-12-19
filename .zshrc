@@ -8,7 +8,7 @@ export EDITOR="nvim"
 export VISUAL="nvim"
 export LANG="en_US.UTF-8"
 export LC_ALL="en_US.UTF-8"
-export GPG_TTY=$TTY
+[[ -n $TTY ]] && export GPG_TTY=$TTY
 export GREP_COLORS="ms=01;31:mc=01;36:sl=:cx=:fn=01;35:ln=01;32:bn=01;32:se=01;33"
 export MANPAGER="nvim +Man!"
 
@@ -81,8 +81,9 @@ typeset -A ZPLUG_PINS=(
 ZSH_COMPLETIONS_PIN=989b23277ab33e8d5e82df6aed936e846db9d8b8
 
 # _zplug_checkout <dir> <sha>: fetch one commit shallowly and check it out.
+# GIT_TERMINAL_PROMPT=0: a credential prompt can hang every new shell.
 _zplug_checkout() {
-  git -C "$1" fetch -q --depth=1 origin "$2" && git -C "$1" checkout -q FETCH_HEAD
+  GIT_TERMINAL_PROMPT=0 git -C "$1" fetch -q --depth=1 origin "$2" && git -C "$1" checkout -q FETCH_HEAD
 }
 
 # _zplug_sync <dir> <url> [sha]: clone <url> into <dir> if missing, then keep
@@ -93,7 +94,7 @@ _zplug_sync() {
   local dir=$1 url=$2 pin=$3 marker=$1/.git/zplug-pin cur=
   if [[ ! -d $dir ]]; then
     print -P "%F{33}▓▒░ Installing ${url:t:r}...%f"
-    git clone -q --depth=1 "$url" "$dir" || return 1
+    GIT_TERMINAL_PROMPT=0 git clone -q --depth=1 "$url" "$dir" || return 1
   fi
   [[ -n $pin ]] || return 0
   if [[ -r $marker ]]; then

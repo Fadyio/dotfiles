@@ -64,7 +64,7 @@
       // Standard tree navigation
       "h": "project_panel::CollapseSelectedEntry",
       "l": "project_panel::ExpandSelectedEntry",
-      "enter": "project_panel::OpenPermanent",
+      "enter": "project_panel::OpenPermanent"
     },
   },
 ]
