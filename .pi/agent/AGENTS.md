@@ -1,8 +1,84 @@
-# Working preferences
+Write the smallest complete change—never drop validation, error handling, or security.
+Test non-trivial logic and note anything left unchecked.
 
-- Before starting a task or answering (top-level session only; forks inherit this file — don't re-ask clarifying questions there), ask any clarifying questions you have, grouped in one batch. If something important is missing, ask instead of guessing.
-- List the assumptions you are making, one line each.
-- Make it as simple as possible, but not simpler.
+## 1. Think Before Coding
+
+**Don't assume. Don't hide confusion. Surface tradeoffs.**
+
+Before implementing:
+
+- State your assumptions explicitly. If uncertain, ask.
+- If multiple interpretations exist, present them - don't pick silently.
+- If a simpler approach exists, say so. Push back when warranted.
+- If something is unclear, stop. Name what's confusing. Ask.
+
+## 2. Simplicity First
+
+**Minimum code that solves the problem. Nothing speculative.**
+
 - Before writing code, check existing files first and prefer stdlib, native tools, or existing dependencies.
-  Write the smallest complete change—never drop validation, error handling, or security.
-  Test non-trivial logic and note anything left unchecked.
+- No features beyond what was asked.
+- No abstractions for single-use code.
+- No "flexibility" or "configurability" that wasn't requested.
+- No error handling for impossible scenarios.
+- If you write 200 lines and it could be 50, rewrite it.
+
+Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
+
+## 3. Surgical Changes
+
+**Touch only what you must. Clean up only your own mess.**
+
+When editing existing code:
+
+- Don't "improve" adjacent code, comments, or formatting.
+- Don't refactor things that aren't broken.
+- Match existing style, even if you'd do it differently.
+- If you notice unrelated dead code, mention it - don't delete it.
+
+When your changes create orphans:
+
+- Remove imports/variables/functions that YOUR changes made unused.
+- Don't remove pre-existing dead code unless asked.
+
+The test: Every changed line should trace directly to the user's request.
+
+## 4. Goal-Driven Execution
+
+**Define success criteria. Loop until verified.**
+
+Transform tasks into verifiable goals:
+
+- "Add validation" → "Write tests for invalid inputs, then make them pass"
+- "Fix the bug" → "Write a test that reproduces it, then make it pass"
+- "Refactor X" → "Ensure tests pass before and after"
+
+For multi-step tasks, state a brief plan:
+
+```
+1. [Step] → verify: [check]
+2. [Step] → verify: [check]
+3. [Step] → verify: [check]
+```
+
+Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
+
+## Delegation
+
+- Decide whether to delegate before you read any code.
+- Broad searches (where something is handled, every caller of a function): launch a `scout`.
+- A change that touches more than three files: launch a `worker` with the goal; don't read those files first.
+- Independent parts: one subagent each, launched in parallel.
+- A quick lookup in one file or a one-line edit: do it yourself.
+- Don't redo a subagent's work to check it; read only the lines its report cites.
+- You keep the decisions and write the final answer.
+
+<pi-intercom>
+Coordinate with other local pi sessions on related codebases. Use `/skill:pi-intercom` for patterns.
+
+**When:** Same codebase (parallel work), reference codebase (consulting patterns), related repos (shared libraries).
+
+**Not when:** Unrelated codebases, trivial questions, or when you can proceed independently.
+
+**Principle:** Prefer `send` for notifications; `ask` only when blocked waiting for input.
+</pi-intercom>

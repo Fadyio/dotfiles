@@ -1,9 +1,5 @@
 {
-	"look": {
-		"icons": "nerd",
-		"frame": {
-			"style": "line"
-		},
-		"userFrame": true
+	"questions": {
+		"guidance": "Ask when a wrong guess is costly to undo: deleting or overwriting files, rewriting history, force pushes, anything touching remotes or secrets, and picks that depend on the user's taste (which tool, which layout) rather than on the code itself. Do not ask about anything you can check in the repo or revert yourself, and do not re-ask what was answered earlier in the session."
 	}
 }

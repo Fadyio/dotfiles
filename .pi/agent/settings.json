@@ -1,20 +1,33 @@
 {
   "$schema": "https://pi.dev/schemas/settings.schema.json",
   "defaultProvider": "magpie",
-  "defaultModel": "openrouter/~z-ai/glm-latest:free",
+  "defaultModel": "meta/muse-ember-1.1",
   "defaultTools": [
     "+codemode",
     "+tool_search"
   ],
-  "hideThinkingBlock": false,
   "defaultProjectTrust": "always",
   "quietStartup": true,
   "fullscreenScrollbar": "hidden",
   "outputPad": 0,
   "packages": [
-    "npm:pi-lens",
+    {
+      "source": "npm:pi-lens",
+      "skills": [
+        "!pi-lens-write-ast-grep-rule",
+        "!pi-lens-write-tree-sitter-rule"
+      ]
+    },
     "npm:pi-web-access",
     "npm:pi-context-view",
-    "npm:@adeildo/pi-ask-questions"
-  ]
+    "npm:@adeildo/pi-ask-questions",
+    "npm:pi-subagents",
+    "npm:pi-prompt-template-model",
+    "npm:pi-intercom"
+  ],
+  "subagents": {
+    "defaultThinking": "max",
+    "defaultModel": "magpie/meta/muse-ember-1.1"
+  },
+  "showHardwareCursor": true
 }

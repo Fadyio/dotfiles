@@ -23,7 +23,10 @@ patched-src/
 !.pi/agent/web-search.json
 !.pi/agent/extensions/
 .pi/agent/extensions/*
-!.pi/agent/extensions/pi-lens.json
+!.pi/agent/extensions/pi-agent-ide/
+.pi/agent/extensions/pi-agent-ide/*
+!.pi/agent/extensions/pi-agent-ide/formatters.json
+!.pi/agent/extensions/pi-agent-ide/linters.json
 !.pi/agent/extensions/pi-harness/
 .pi/agent/extensions/pi-harness/*
 !.pi/agent/extensions/pi-harness/settings.json

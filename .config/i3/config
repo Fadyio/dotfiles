@@ -178,7 +178,6 @@ bindsym $mod+Shift+9 move container to workspace $ws9; workspace $ws9
 ##------------------------ Window Rules ------------------------
 # Open specific applications in floating mode
 for_window [class="Arandr"] floating enable
-for_window [window_role="pop-up"] floating enable
 for_window [window_role="task_dialog"] floating enable
 for_window [class="Lxappearance|Nitrogen|feh"] floating enable
 for_window [class="Pavucontrol|Xfce4-power-manager-settings|Nm-connection-editor"] floating enable
@@ -197,24 +196,6 @@ gaps outer 2
 
 # Only enable gaps on a workspace when there is at least one container
 smart_gaps on
-
-set $mode_gaps Gaps: (o)uter, (i)nner
-set $mode_gaps_outer Outer Gaps: +|-|0 (local), Shift + +|-|0 (global)
-set $mode_gaps_inner Inner Gaps: +|-|0 (local), Shift + +|-|0 (global)
-
-mode "$mode_gaps_inner" {
-       bindsym plus  gaps inner current plus 5
-       bindsym minus gaps inner current minus 5
-       bindsym 0     gaps inner current set 0
-
-       bindsym Shift+plus  gaps inner all plus 5
-       bindsym Shift+minus gaps inner all minus 5
-       bindsym Shift+0     gaps inner all set 0
-
-       bindsym Return mode "$mode_gaps"
-       bindsym Escape mode "default"
-}
-
 
 
 mode "Resize" {
