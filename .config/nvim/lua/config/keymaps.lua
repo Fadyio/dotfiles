@@ -3,8 +3,8 @@
 -- Add any additional keymaps here
 --
 -- Ported from ~/.vimrc and the old Zed keymap: black-hole delete/paste,
--- visual indent stays in visual mode, J/K move lines, trailing ;/,
--- clear search highlight.
+-- J/K move lines, trailing ;/,. LazyVim already keeps visual indent in
+-- visual mode (< >) and clears search highlight on <Esc>.
 -- NOTE: Zed's <leader>sv/<leader>sh splits are intentionally not mapped:
 -- <leader>s is LazyVim's search group. Use <leader>| / <leader>- instead.
 -- Zed's <leader>e / <leader>w / <leader>ff / <leader>fg / <leader>fs and
@@ -24,10 +24,6 @@ map("n", "x", '"_x', { desc = "Delete char (black hole)" })
 -- Paste over a selection without losing the yank register
 map("x", "p", '"_dP', { desc = "Paste over (black hole)" })
 
--- Stay in indent mode
-map("v", "<", "<gv", { desc = "Indent left" })
-map("v", ">", ">gv", { desc = "Indent right" })
-
 -- Move text up and down in visual mode
 map("x", "J", ":move '>+1<CR>gv-gv", { desc = "Move line down" })
 map("x", "K", ":move '<-2<CR>gv-gv", { desc = "Move line up" })
@@ -35,9 +31,6 @@ map("x", "K", ":move '<-2<CR>gv-gv", { desc = "Move line up" })
 -- Yank without moving the cursor
 map("v", "y", "myy`y", { desc = "Yank, keep cursor" })
 map("v", "Y", "myY`y", { desc = "Yank line, keep cursor" })
-
--- Unhighlight search
-map("n", "<Esc><Esc>", "<cmd>nohlsearch<CR>", { desc = "Clear search highlight" })
 
 -- Easy trailing ; or , from insert mode
 map("i", ";;", "<Esc>A;", { desc = "Append semicolon" })
