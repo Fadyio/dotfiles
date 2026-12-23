@@ -1,8 +1,6 @@
-# Pi's agent dir must be the REAL path, not ~/.pi (a symlink into
-# ~/.dotfiles): pi-context-decisions' hardened settings store refuses
-# any symlinked path segment, so with ~/.pi/agent it fails to load
-# ~/.pi/agent/pi-context-decisions/settings.json and falls back to
-# defaults (no decision model, tool filtering off) every session.
+# Pi's agent dir is exported as the REAL path, not ~/.pi (a symlink into
+# ~/.dotfiles), so tools and extension settings stores always resolve one
+# canonical path instead of mixing the symlink and the dotfiles path.
 # .zshenv is sourced by every zsh invocation (interactive, login and
 # non-interactive), unlike .zshrc which only covers interactive shells.
 # ${dir:A} resolves symlinks like realpath but without forking, and the
