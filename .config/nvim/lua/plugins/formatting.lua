@@ -82,7 +82,12 @@ return {
           linter.ignore_exitcode = true
           local upstream_parser = linter.parser
           linter.parser = function(output, bufnr, cwd)
-            local diagnostics = upstream_parser(output, bufnr, cwd)
+            -- upstream decodes without a guard; with the exit code ignored, a
+            -- fatal non-JSON message would make it throw
+            local parsed, diagnostics = pcall(upstream_parser, output, bufnr, cwd)
+            if not parsed then
+              diagnostics = {}
+            end
             if output ~= nil and output ~= "" then
               local ok, decoded = pcall(vim.json.decode, output)
               if ok and decoded then
