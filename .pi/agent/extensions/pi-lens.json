@@ -6,127 +6,37 @@
   "lsp": {
     "queryMaxFileLines": 20000
   },
+  "tools": {
+    "symbol_search": { "enabled": false },
+    "project_report": { "enabled": false },
+    "module_report": { "enabled": false },
+    "read_symbol": { "enabled": false },
+    "read_enclosing": { "enabled": false },
+    "effective_config": { "enabled": false }
+  },
   "languages": {
     "typescript": {
-      "lint": {
-        "tools": [
-          "oxlint"
-        ],
-        "mode": "all",
-        "apply": "always"
-      },
-      "autofix": {
-        "tools": [
-          "oxlint"
-        ]
-      }
+      "lsp": { "server": "typescript" },
+      "lint": { "tools": ["oxlint"], "apply": "always" },
+      "autofix": { "tools": ["oxlint"] }
     },
     "typescriptreact": {
-      "lint": {
-        "tools": [
-          "oxlint"
-        ],
-        "mode": "all",
-        "apply": "always"
-      },
-      "autofix": {
-        "tools": [
-          "oxlint"
-        ]
-      }
+      "lsp": { "server": "typescript" },
+      "lint": { "tools": ["oxlint"], "apply": "always" },
+      "autofix": { "tools": ["oxlint"] }
     },
     "javascript": {
-      "lint": {
-        "tools": [
-          "oxlint"
-        ],
-        "mode": "all",
-        "apply": "always"
-      },
-      "autofix": {
-        "tools": [
-          "oxlint"
-        ]
-      }
+      "lsp": { "server": "typescript" },
+      "lint": { "tools": ["oxlint"], "apply": "always" },
+      "autofix": { "tools": ["oxlint"] }
     },
     "javascriptreact": {
-      "lint": {
-        "tools": [
-          "oxlint"
-        ],
-        "mode": "all",
-        "apply": "always"
-      },
-      "autofix": {
-        "tools": [
-          "oxlint"
-        ]
-      }
-    },
-    "python": {
-      "lint": {
-        "tools": [
-          "ruff-lint"
-        ],
-        "mode": "all",
-        "apply": "always"
-      },
-      "format": {
-        "formatter": "ruff",
-        "apply": "always"
-      },
-      "autofix": {
-        "tools": [
-          "ruff"
-        ]
-      }
+      "lsp": { "server": "typescript" },
+      "lint": { "tools": ["oxlint"], "apply": "always" },
+      "autofix": { "tools": ["oxlint"] }
     },
     "shell": {
-      "lint": {
-        "tools": [
-          "shellcheck"
-        ],
-        "mode": "all",
-        "apply": "always"
-      },
-      "format": {
-        "formatter": "shfmt",
-        "apply": "always"
-      }
-    },
-    "go": {
-      "format": {
-        "formatter": "gofmt",
-        "apply": "always"
-      }
-    },
-    "rust": {
-      "format": {
-        "formatter": "rustfmt",
-        "apply": "always"
-      }
-    },
-    "toml": {
-      "lint": {
-        "tools": [
-          "taplo"
-        ],
-        "mode": "all",
-        "apply": "always"
-      },
-      "format": {
-        "formatter": "taplo",
-        "apply": "always"
-      }
-    },
-    "markdown": {
-      "lint": {
-        "tools": [
-          "markdownlint"
-        ],
-        "mode": "all",
-        "apply": "always"
-      }
+      "lint": { "tools": ["shellcheck"], "apply": "always" }
     }
   }
 }

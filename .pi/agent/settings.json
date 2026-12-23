@@ -4,7 +4,8 @@
   "defaultModel": "meta/muse-ember-1.1",
   "defaultTools": [
     "+codemode",
-    "+tool_search"
+    "+tool_search",
+    "+ls"
   ],
   "defaultProjectTrust": "always",
   "quietStartup": true,
@@ -19,15 +20,27 @@
       ]
     },
     "npm:pi-web-access",
-    "npm:pi-context-view",
     "npm:@adeildo/pi-ask-questions",
     "npm:pi-subagents",
     "npm:pi-prompt-template-model",
-    "npm:pi-intercom"
+    "npm:@ff-labs/pi-fff"
   ],
   "subagents": {
-    "defaultThinking": "max",
-    "defaultModel": "magpie/meta/muse-ember-1.1"
+    "defaultModel": "magpie/meta/muse-ember-1.1",
+    "agentOverrides": {
+      "researcher": {
+        "subagentOnlyExtensions": [
+          "npm:pi-web-access"
+        ]
+      },
+      "evidence-auditor": {
+        "subagentOnlyExtensions": [
+          "npm:pi-web-access"
+        ]
+      }
+    }
   },
-  "showHardwareCursor": true
+  "showHardwareCursor": true,
+  "hideThinkingBlock": true,
+  "theme": "omp-opencode"
 }

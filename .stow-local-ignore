@@ -9,7 +9,8 @@ CONTRIBUTING.md
 \.stowrc
 \.stow-local-ignore
 # Linked by hand (see README): Karabiner replaces a symlinked karabiner.json on
-# save, so it is linked as a directory. .pi is stowed normally (whole folder);
+# save, so it is linked as a directory. ~/.pi is linked to the whole .pi tree;
 # .zshenv resolves ~/.pi/agent to the real dotfiles path via ${dir:A}, which is
-# what pi needs.
+# what Pi needs.
 ^/\.config/karabiner
+^/\.pi
