@@ -652,7 +652,7 @@ export default function (pi: ExtensionAPI) {
 				render(width: number): string[] {
 					const statuses = [...data.getExtensionStatuses().entries()]
 						.filter(([key]) => key !== LSP_STATUS_KEY)
-						.map(([, s]) => s.replace(/\s+/g, " ").trim())
+						.map(([, s]) => stripAnsi(s).replace(/\s+/g, " ").trim())
 						.filter(Boolean);
 					if (statuses.length === 0) return [];
 					return [truncateToWidth(` ${fg(STATUSES, statuses.join(G.dot))}`, width, G.ellipsis)];

@@ -166,6 +166,17 @@ describe("parseGrepOutput", () => {
 	test("No matches", () => {
 		assert.deepEqual(parseGrepOutput("No matches found"), { groups: [], matchCount: 0, notices: [] });
 	});
+	test("file named 'No match…' still parses as a match", () => {
+		const p = parseGrepOutput("No matchmaker.ts:3: hit");
+		assert.ok(p);
+		assert.equal(p.matchCount, 1);
+		assert.equal(p.groups[0]!.file, "No matchmaker.ts");
+	});
+	test("pi-fff 'No matching definitions… in the requested scope' suggestions are notices", () => {
+		const text =
+			"No matching definitions or other matches found in the requested scope. These filenames may be relevant; their contents are unverified:\nsrc/a.ts";
+		assert.deepEqual(parseGrepOutput(text), { groups: [], matchCount: 0, notices: text.split("\n") });
+	});
 	test("header-only fff groups are dropped", () => {
 		const p = parseGrepOutput(["some warning banner", "src/a.ts", " 1: hit"].join("\n"));
 		assert.ok(p);
