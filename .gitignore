@@ -31,6 +31,8 @@ patched-src/
 !.pi/agent/themes/**
 !.pi/agent/prompts/
 !.pi/agent/prompts/**
+!.pi/agent/agents/
+!.pi/agent/agents/**
 !.pi/agent/extensions/pi-harness/
 .pi/agent/extensions/pi-harness/*
 !.pi/agent/extensions/pi-harness/settings.json
