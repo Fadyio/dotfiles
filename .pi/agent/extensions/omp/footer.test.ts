@@ -40,6 +40,7 @@ function bootFooter(sessionManager: any = { getBranch: () => [], getEntries: () 
 	(footer.default)(pi as never);
 	const passCalls: Array<[string, unknown, unknown]> = [];
 	let editorFactory: unknown;
+	let footerFactory: unknown;
 	const ui = {
 		theme: {},
 		setWidget: (key: string, content: unknown, options: unknown) => {
@@ -48,7 +49,9 @@ function bootFooter(sessionManager: any = { getBranch: () => [], getEntries: () 
 		setEditorComponent: (factory: unknown) => {
 			editorFactory = factory;
 		},
-		setFooter: () => {},
+		setFooter: (factory: unknown) => {
+			footerFactory = factory;
+		},
 	};
 	const ctx = {
 		hasUI: true,
@@ -60,7 +63,13 @@ function bootFooter(sessionManager: any = { getBranch: () => [], getEntries: () 
 		sessionManager,
 	};
 	handlers.session_start!({}, ctx);
-	return { ui, passCalls, handlers, editorFactory: editorFactory as (tui: unknown, theme: unknown, kb: unknown) => any };
+	return {
+		ui,
+		passCalls,
+		handlers,
+		editorFactory: editorFactory as (tui: unknown, theme: unknown, kb: unknown) => any,
+		footerFactory: footerFactory as (tui: unknown, theme: unknown, data: unknown) => any,
+	};
 }
 
 const fakeTui = () => ({ requestRender() {}, terminal: { rows: 24, columns: 80, write() {} } });
@@ -108,13 +117,18 @@ describe("lens widget factory (real footer.ts wiring)", () => {
 		const row = strip(ed.render(80).at(-1) ?? "");
 		doesNotMatchNoBar(row); // status row renders without the lens segment
 	});
-	test("extension statuses strip OSC/APC sequences, not just SGR", () => {
-		// footer strips statuses with pi-tui stripTerminalSequences; OSC-8 hyperlink
-		// and OSC-52 sequences must not survive into the composer row.
+	test("footer extension statuses strip OSC/APC sequences, not just SGR", () => {
 		const dirty = "\x1b]8;;https://evil\x07link\x1b]8;;\x07 \x1b]52;c;AAAA\x07done";
-		const cleaned = strip(dirty);
-		assert.equal(cleaned, "link done");
-		assert.ok(!cleaned.includes("\x07"));
+		const { footerFactory } = bootFooter();
+		const data = {
+			getExtensionStatuses: () => new Map([["other-ext", dirty]]),
+			onBranchChange: () => () => {},
+			getGitBranch: () => null,
+		};
+		const out = footerFactory(fakeTui(), fakeTheme, data).render(80).join("\n");
+		assert.ok(!out.includes("\x1b]"), "no OSC sequence survives");
+		assert.ok(!out.includes("\x07"), "no BEL survives");
+		assert.equal(strip(out).trim(), "link done");
 	});
 });
 

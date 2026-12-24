@@ -13,8 +13,7 @@
     "types": ["node"],
     "typeRoots": ["../../install/releases/1.11.0/node_modules/@types"],
     "paths": {
-      "@earendil-works/*": ["../../install/releases/1.11.0/node_modules/@earendil-works/*"],
-      "*": ["../../install/releases/1.11.0/node_modules/*"]
+      "@earendil-works/*": ["../../install/releases/1.11.0/node_modules/@earendil-works/*"]
     }
   },
   "include": ["**/*.ts"]

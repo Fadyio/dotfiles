@@ -443,6 +443,14 @@ const ANNOTATION = /^(.*?)\s{2}\[(?:[^\]]+ in git|(?:VERY )?often touched file)\
 /** A whole-line pi-fff banner ("[0 exact matches. Maybe you meant this?]"). */
 const BANNER = /^\[[^\]]*\]$/;
 
+/**
+ * Exact no-results first lines: builtin/pi-fff `No matches found` and pi-fff's
+ * two out-of-scope suggestion headers. Exact, so a file named
+ * `No matchmaker.ts` still parses as a match.
+ */
+const NO_MATCH =
+	/^(?:No matches found$|No matches in the requested scope\. |No matching definitions or other matches found in the requested scope\. )/;
+
 function stripAnnotation(file: string): string {
 	const m = ANNOTATION.exec(file.trim());
 	return m ? m[1]!.trim() : file.trim();
@@ -462,9 +470,8 @@ export function parseGrepOutput(
 	while (lines.length && BANNER.test(lines[0]!)) banners.push(lines.shift()!);
 	notices.unshift(...banners);
 	if (!lines.length) return banners.length ? { groups: [], matchCount: 0, notices } : null;
-	if (lines[0]!.startsWith("No match")) {
-		// "No matches found", or pi-fff's "No matches in the requested scope.
-		// These files … contain the pattern:" followed by suggested paths.
+	if (NO_MATCH.test(lines[0]!)) {
+		// No matches, or a pi-fff out-of-scope header followed by suggested paths.
 		return { groups: [], matchCount: 0, notices: lines.length > 1 ? [...notices, ...lines] : notices };
 	}
 
