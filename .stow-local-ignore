@@ -14,3 +14,6 @@ CONTRIBUTING.md
 # what Pi needs.
 ^/\.config/karabiner
 ^/\.pi
+# Gitignored scratch dirs; never link them into $HOME.
+^/local-patch
+^/patched-src

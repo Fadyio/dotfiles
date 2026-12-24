@@ -39,12 +39,12 @@
 
 ## Screenshots
 
-![Arch](/Assets/Arch1.png)
-![Arch](/Assets/Arch2.png)
+![Arch](Assets/Arch1.png)
+![Arch](Assets/Arch2.png)
 
 ## Details
 
-**OS**: [Arch Linux](https://archlinux.org) And [Mac OS](https://www.apple.com/uk/macos/macos-sequoia)
+**OS**: [Arch Linux](https://archlinux.org) And [macOS](https://www.apple.com/macos/)
 
 **Bar (Linux)**: [i3status-rust](https://github.com/greshake/i3status-rust)
 
@@ -69,8 +69,9 @@ I use [GNU Stow](https://www.gnu.org/software/stow/) to manage my dotfiles. It i
 ### Notes
 
 - **Neovim** is a LazyVim config tracked in `.config/nvim` (based on the LazyVim starter).
-- **Git signing key** is machine-local: create `~/.config/git/config.local` (gitignored) containing a `[user]` section with `signingkey = <your key id>`; the tracked config includes it if present.
-- **Pi** keeps its agent dir at `~/.pi` (a symlink into this repo, linked by hand after stowing). Only hand-written config under `.pi/agent/` is tracked: `settings.json`, `keybindings.json`, `AGENTS.md`, `web-search.json`, `pi-fff.json`, `extensions/pi-lens.json`, `extensions/omp/`, `extensions/pi-harness/settings.json`, `themes/` and `prompts/`; sessions, models, packages, the managed install, credentials and generated `extensions/magpie.ts` are gitignored. Install Pi with `curl -fsSL https://pi.dev/install.sh | sh`, then copy `auth.json` and `models.json` into `~/.pi/agent/` (mode 600). Pi installs the packages listed in `settings.json` on first start. `~/.zshenv` exports `PI_CODING_AGENT_DIR` as the real dotfiles path. After a Pi update, bump the pinned `1.11.0` paths in `.pi/agent/extensions/omp/tsconfig.json` and its test files.
+- **Git signing key** is machine-local: create `~/.config/git/config.local` (gitignored) containing a `[user]` section with `signingkey = <your key id>`; the tracked config includes it if present. Commit and tag signing are on, so commits fail on a new machine until this file exists.
+- **Git filter**: `.gitattributes` runs `.pi/agent/settings.json` through the `pi-settings` filter, defined in `.config/git/config`, to strip Pi's version stamps. It only takes effect after stowing, and needs `jq`.
+- **Pi** keeps its agent dir at `~/.pi` (a symlink into this repo, linked by hand after stowing). Only hand-written config under `.pi/agent/` is tracked: `settings.json`, `keybindings.json`, `AGENTS.md`, `web-search.json`, `pi-fff.json`, `extensions/pi-lens.json`, `extensions/omp/`, `extensions/pi-harness/settings.json`, `themes/`, `prompts/` and `agents/`; sessions, models, packages, the managed install, credentials and generated `extensions/magpie.ts` are gitignored. Install Pi with `curl -fsSL https://pi.dev/install.sh | sh`, then copy `auth.json` and `models.json` into `~/.pi/agent/` (mode 600). Pi installs the packages listed in `settings.json` on first start. `~/.zshenv` exports `PI_CODING_AGENT_DIR` as the real dotfiles path. After a Pi update, bump the pinned `1.11.0` paths in `.pi/agent/extensions/omp/tsconfig.json` and its test files.
 - **Zsh plugins** are cloned into `~/.zplugins` on first shell start, pinned to commits in `.zshrc` (`ZPLUG_PINS`). Bumping a pin checks the new commit out on the next shell start.
 - **Yazi** flavors are pinned in `.config/yazi/package.toml`; run `ya pkg install` after stowing.
 
