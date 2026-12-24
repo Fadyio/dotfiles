@@ -1,5 +1,5 @@
 {
-  // Bump the Pi version in these paths after a Pi update.
+  // Bump the Pi version in these paths after a Pi update; parse.test.ts fails until you do.
   "compilerOptions": {
     "target": "ESNext",
     "module": "ESNext",

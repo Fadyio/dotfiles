@@ -434,8 +434,14 @@ export interface GrepGroup {
 	matches: GrepMatch[];
 }
 
-/** pi-fff annotation suffixes ("  [modified in git]", "  [often touched file]"). */
-const ANNOTATION = /^(.*)\s{2}\[(modified|added|deleted|renamed|often touched file|VERY often touched file)[^\]]*\]$/;
+/**
+ * pi-fff annotation suffixes: "  [<git status> in git]" (modified, untracked,
+ * staged_new, …) or "  [often touched file]" / "  [VERY often touched file]".
+ */
+const ANNOTATION = /^(.*?)\s{2}\[(?:[^\]]+ in git|(?:VERY )?often touched file)\]$/;
+
+/** A whole-line pi-fff banner ("[0 exact matches. Maybe you meant this?]"). */
+const BANNER = /^\[[^\]]*\]$/;
 
 function stripAnnotation(file: string): string {
 	const m = ANNOTATION.exec(file.trim());
@@ -451,9 +457,15 @@ export function parseGrepOutput(
 ): { groups: GrepGroup[]; matchCount: number; notices: string[] } | null {
 	const { lines: raw, notices } = stripNotices(outputLines(text));
 	const lines = raw.filter((l) => l.trim() !== "");
-	if (!lines.length) return null;
-	if (lines.length === 1 && lines[0]!.startsWith("No matches")) {
-		return { groups: [], matchCount: 0, notices };
+	// pi-fff prepends banners (fuzzy fallback, definition-stage notices).
+	const banners: string[] = [];
+	while (lines.length && BANNER.test(lines[0]!)) banners.push(lines.shift()!);
+	notices.unshift(...banners);
+	if (!lines.length) return banners.length ? { groups: [], matchCount: 0, notices } : null;
+	if (lines[0]!.startsWith("No match")) {
+		// "No matches found", or pi-fff's "No matches in the requested scope.
+		// These files … contain the pattern:" followed by suggested paths.
+		return { groups: [], matchCount: 0, notices: lines.length > 1 ? [...notices, ...lines] : notices };
 	}
 
 	const groups: GrepGroup[] = [];
@@ -546,7 +558,7 @@ export function parseFindText(text: string): { files: string[]; none: boolean; n
 	if (lines.length === 1 && lines[0] === "No files found matching pattern") {
 		return { files: [], none: true, notices };
 	}
-	return { files: lines.filter((l) => l !== ""), none: false, notices };
+	return { files: lines.filter((l) => l !== "").map(stripAnnotation), none: false, notices };
 }
 
 // ── edit/write ──────────────────────────────────────────────────────────
