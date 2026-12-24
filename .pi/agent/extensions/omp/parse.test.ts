@@ -180,6 +180,31 @@ describe("parseGrepOutput", () => {
 		assert.equal(parseGrepOutput(""), null);
 		assert.equal(parseGrepOutput("garbage line\nmore garbage"), null);
 	});
+	test("pi-fff untracked header annotation is stripped", () => {
+		const p = parseGrepOutput("src/new.ts  [untracked in git]\n 1: hit");
+		assert.equal(p?.groups[0]!.file, "src/new.ts");
+	});
+	test("pi-fff leading banner is surfaced as a notice", () => {
+		const p = parseGrepOutput("[0 exact matches. Maybe you meant this?]\nsrc/a.ts\n 3: foo\n\n[Continue with cursor=\"x\"]");
+		assert.ok(p);
+		assert.equal(p.matchCount, 1);
+		assert.deepEqual(p.notices, ["[0 exact matches. Maybe you meant this?]", '[Continue with cursor="x"]']);
+	});
+	test("pi-fff banner before No matches found", () => {
+		assert.deepEqual(parseGrepOutput("[No matching definitions or other matches found.]\nNo matches found"), {
+			groups: [],
+			matchCount: 0,
+			notices: ["[No matching definitions or other matches found.]"],
+		});
+	});
+	test("pi-fff out-of-scope suggestions are not parsed as matches", () => {
+		const text = "No matches in the requested scope. These files elsewhere in the indexed project contain the pattern:\nsrc/a.ts\nnotes-2024-01-x.md";
+		const p = parseGrepOutput(text);
+		assert.ok(p);
+		assert.equal(p.matchCount, 0);
+		assert.deepEqual(p.groups, []);
+		assert.deepEqual(p.notices, text.split("\n"));
+	});
 	test("unknown first line, then matches (notice banner tolerated)", () => {
 		const p = parseGrepOutput("[fuzzy notice]\nDockerfile:3: x");
 		assert.ok(p);
@@ -217,6 +242,14 @@ describe("parseLsText / parseFindText", () => {
 			none: false,
 			notices: ["[3 results limit reached. 50.0KB limit reached]"],
 		});
+	});
+	test("pi-fff find annotations are stripped", () => {
+		assert.deepEqual(parseFindText("src/a.ts  [modified in git]\nb.ts  [VERY often touched file]\nc.ts  [staged_new in git]\nd.ts").files, [
+			"src/a.ts",
+			"b.ts",
+			"c.ts",
+			"d.ts",
+		]);
 	});
 	test("a final [1, 2, 3] entry line survives", () => {
 		assert.deepEqual(parseLsText("a\n[1, 2, 3]"), { entries: ["a", "[1, 2, 3]"], empty: false, notices: [] });
@@ -453,5 +486,18 @@ describe("formatTokens", () => {
 		assert.equal(formatTokens(1_000_000), "1M");
 		assert.equal(formatTokens(1_048_576), "1M");
 		assert.equal(formatTokens(4_194_304), "4.2M");
+	});
+});
+
+// tsconfig.json is static JSON, so its Pi paths can't follow install/current-version
+// on their own. Fail loudly after a Pi upgrade instead of type-checking against a stale release.
+describe("tsconfig.json Pi release paths", () => {
+	test("match install/current-version", async () => {
+		const { readFileSync } = await import("node:fs");
+		const current = readFileSync(new URL("../../install/current-version", import.meta.url), "utf8").trim();
+		const tsconfig = readFileSync(new URL("./tsconfig.json", import.meta.url), "utf8");
+		const pinned = [...tsconfig.matchAll(/install\/releases\/([^/]+)\//g)].map((m) => m[1]);
+		assert.ok(pinned.length > 0);
+		assert.deepEqual([...new Set(pinned)], [current], `bump extensions/omp/tsconfig.json to Pi ${current}`);
 	});
 });

@@ -2,13 +2,15 @@
 // The tool renderers import Pi packages, which are not resolvable from this
 // folder under plain `node --test` (no node_modules here, and Pi's exports
 // map is consumed by Pi's loader), so register a resolve hook redirecting
-// the bare specifiers to the installed 1.11.0 dist, then live-import.
+// the bare specifiers to the current installed Pi release's dist, then live-import.
 // Run: node --test extensions/omp/tools/tools.test.ts
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { registerHooks } from "node:module";
+import { readFileSync } from "node:fs";
 
-const dist = (pkg: string) => new URL(`../../../install/releases/1.11.0/node_modules/@earendil-works/${pkg}/dist/index.js`, import.meta.url).href;
+const release = readFileSync(new URL("../../../install/current-version", import.meta.url), "utf8").trim();
+const dist = (pkg: string) => new URL(`../../../install/releases/${release}/node_modules/@earendil-works/${pkg}/dist/index.js`, import.meta.url).href;
 const entries: Record<string, string> = {
 	"@earendil-works/pi-coding-agent": dist("pi-coding-agent"),
 	"@earendil-works/pi-tui": dist("pi-tui"),
