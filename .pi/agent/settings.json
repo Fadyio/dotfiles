@@ -27,6 +27,9 @@
   ],
   "subagents": {
     "defaultModel": "magpie/meta/muse-ember-1.1",
+    "defaultSubagentOnlyExtensions": [
+      "npm:@ff-labs/pi-fff"
+    ],
     "agentOverrides": {
       "researcher": {
         "subagentOnlyExtensions": [
@@ -37,6 +40,24 @@
         "subagentOnlyExtensions": [
           "npm:pi-web-access"
         ]
+      },
+      "claude-code": {
+        "disabled": true
+      },
+      "claude-code-writer": {
+        "disabled": true
+      },
+      "codex-exec": {
+        "disabled": true
+      },
+      "codex-exec-writer": {
+        "disabled": true
+      },
+      "cursor-agent": {
+        "disabled": true
+      },
+      "cursor-agent-writer": {
+        "disabled": true
       }
     }
   },

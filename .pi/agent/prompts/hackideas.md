@@ -1,7 +1,7 @@
 ---
 description: Ideas for hackathon projects.
-model: magpie/kiro/claude-opus-5.5
-thinking: medium
+model: magpie/nebius/moonshotai/Kimi-K3.1-Pro
+thinking: high
 skill: agent-reach
 ---
 
