@@ -1,5 +1,5 @@
 # ── Prompt ────────────────────────────────────────────────────────────
-if [[ "$TERM_PROGRAM" != "Apple_Terminal" ]] && [[ -n $commands[oh-my-posh] ]]; then
+if [[ "$TERM_PROGRAM" != "Apple_Terminal" ]] && [[ -n "${commands[oh-my-posh]:-}" ]]; then
   eval "$(oh-my-posh init zsh --config ~/.ohmyposh.json)"
 fi
 
@@ -201,6 +201,7 @@ fi
 # ── Aliases ───────────────────────────────────────────────────────────
 alias c='clear'
 alias v='nvim'
+alias lg='lazygit'
 alias gc="git commit -m"
 alias gca="git commit -a -m"
 alias gp="git push origin HEAD"

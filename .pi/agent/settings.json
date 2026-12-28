@@ -7,7 +7,13 @@
     "+tool_search",
     "+ls"
   ],
-  "defaultProjectTrust": "always",
+  "defaultProjectTrust": "ask",
+  "notices": {
+    "cacheMisses": true,
+    "cacheWarming": true,
+    "compactionCosts": true,
+    "reasoningDrops": true
+  },
   "quietStartup": true,
   "fullscreenScrollbar": "hidden",
   "outputPad": 0,
@@ -15,8 +21,8 @@
     {
       "source": "npm:pi-lens",
       "skills": [
-        "!pi-lens-write-ast-grep-rule",
-        "!pi-lens-write-tree-sitter-rule"
+        "!skills/pi-lens-write-ast-grep-rule/SKILL.md",
+        "!skills/pi-lens-write-tree-sitter-rule/SKILL.md"
       ]
     },
     "npm:pi-web-access",
@@ -33,12 +39,14 @@
     "agentOverrides": {
       "researcher": {
         "subagentOnlyExtensions": [
-          "npm:pi-web-access"
+          "npm:pi-web-access",
+          "npm:@ff-labs/pi-fff"
         ]
       },
       "evidence-auditor": {
         "subagentOnlyExtensions": [
-          "npm:pi-web-access"
+          "npm:pi-web-access",
+          "npm:@ff-labs/pi-fff"
         ]
       },
       "claude-code": {

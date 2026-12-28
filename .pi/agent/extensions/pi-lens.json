@@ -1,5 +1,8 @@
 {
   "$schema": "https://raw.githubusercontent.com/apmantza/pi-lens/master/docs/schema/pi-lens-config-v1.json",
+  "contextInjection": {
+    "enabled": false
+  },
   "widget": {
     "hideWhenClean": true
   },
@@ -17,26 +20,22 @@
   "languages": {
     "typescript": {
       "lsp": { "server": "typescript" },
-      "lint": { "tools": ["oxlint"], "apply": "always" },
-      "autofix": { "tools": ["oxlint"] }
+      "lint": { "tools": ["oxlint"] }
     },
     "typescriptreact": {
       "lsp": { "server": "typescript" },
-      "lint": { "tools": ["oxlint"], "apply": "always" },
-      "autofix": { "tools": ["oxlint"] }
+      "lint": { "tools": ["oxlint"] }
     },
     "javascript": {
       "lsp": { "server": "typescript" },
-      "lint": { "tools": ["oxlint"], "apply": "always" },
-      "autofix": { "tools": ["oxlint"] }
+      "lint": { "tools": ["oxlint"] }
     },
     "javascriptreact": {
       "lsp": { "server": "typescript" },
-      "lint": { "tools": ["oxlint"], "apply": "always" },
-      "autofix": { "tools": ["oxlint"] }
+      "lint": { "tools": ["oxlint"] }
     },
     "shell": {
-      "lint": { "tools": ["shellcheck"], "apply": "always" }
+      "lint": { "tools": ["shellcheck"] }
     }
   }
 }

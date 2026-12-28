@@ -2,15 +2,59 @@
   "tinyfishApiKey": "!/usr/bin/jq -r '.searches[] | select(.vendor==\"tinyfish\") | .key' /Users/fady/.config/magpie/providers.json",
   "tavilyApiKey": "!/usr/bin/jq -r '.searches[] | select(.vendor==\"tavily\") | .key' /Users/fady/.config/magpie/providers.json",
   "firecrawlApiKey": "!/usr/bin/jq -r '.searches[] | select(.vendor==\"firecrawl\") | .key' /Users/fady/.config/magpie/providers.json",
+  "firecrawlBaseUrl": "https://api.firecrawl.dev",
+  "firecrawlFreshScrape": true,
   "exaApiKey": "!/usr/bin/jq -r '.searches[] | select(.vendor==\"exa\") | .key' /Users/fady/.config/magpie/providers.json",
   "youApiKey": "!/usr/bin/jq -r '.searches[] | select(.vendor==\"you\") | .key' /Users/fady/.config/magpie/providers.json",
+  "keenableApiKey": "!/usr/bin/jq -r '.searches[] | select(.vendor==\"keenable\") | .key' /Users/fady/.config/magpie/providers.json",
+  "customSearchProviders": {
+    "context-dev": {
+      "url": "https://api.context.dev/v1/search",
+      "method": "POST",
+      "apiKey": "!/usr/bin/jq -r '.searches[] | select(.vendor==\"contextdev\") | .key' /Users/fady/.config/magpie/providers.json",
+      "apiKeyHeader": "Authorization",
+      "apiKeyPrefix": "Bearer ",
+      "body": { "query": "{query}", "limit": "{count}" },
+      "results": "results",
+      "fields": { "title": "title", "url": "url", "snippet": "description" }
+    }
+  },
+  "customFetchProviders": {
+    "keenable": {
+      "url": "https://api.keenable.ai/v1/fetch",
+      "method": "POST",
+      "apiKey": "!/usr/bin/jq -r '.searches[] | select(.vendor==\"keenable\") | .key' /Users/fady/.config/magpie/providers.json",
+      "apiKeyHeader": "X-API-Key",
+      "body": { "urls": ["{url}"] },
+      "content": "results.0.content",
+      "title": "results.0.title",
+      "error": "results.0.error.code"
+    },
+    "context-dev": {
+      "url": "https://api.context.dev/v1/web/scrape",
+      "method": "POST",
+      "apiKey": "!/usr/bin/jq -r '.searches[] | select(.vendor==\"contextdev\") | .key' /Users/fady/.config/magpie/providers.json",
+      "apiKeyHeader": "Authorization",
+      "apiKeyPrefix": "Bearer ",
+      "body": {
+        "url": "{url}",
+        "formats": { "markdown": true },
+        "sharedParams": { "mainContentOnly": true }
+      },
+      "content": "markdown.data",
+      "title": "metadata.title",
+      "error": "markdown.error_code"
+    }
+  },
   "searchRouting": {
     "providers": [
+      "keenable",
       "tinyfish",
       "tavily",
       "firecrawl",
       "exa",
-      "you"
+      "you",
+      "context-dev"
     ],
     "fallbackOn": [
       "unsupported",
@@ -18,23 +62,28 @@
       "quota",
       "network",
       "invalid-response",
-      "empty"
-    ]
+      "empty",
+      "domain-miss"
+    ],
+    "timeoutMs": 120000
   },
   "webSearch": {
     "allowedProviders": [
+      "keenable",
       "tinyfish",
       "tavily",
       "firecrawl",
       "exa",
-      "you"
+      "you",
+      "context-dev"
     ]
   },
   "fetchRouting": {
     "providers": [
       "http",
+      "keenable",
       "firecrawl",
-      "jina",
+      "context-dev",
       "tinyfish",
       "exa"
     ],
