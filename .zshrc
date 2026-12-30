@@ -73,7 +73,7 @@ ZPLUGINDIR="$HOME/.zplugins"
 
 # Pinned plugin commits — bump deliberately, don't track moving HEADs.
 typeset -A ZPLUG_PINS=(
-  fadyio/tv-tab 1409987b271ae9f21647768f5739e8de037f84fe
+  fadyio/tv-tab 881769921bf0187efe58e554c87cfdb63f8138e6
   zsh-users/zsh-autosuggestions 85919cd1ffa7d2d5412f6d3fe437ebdbeeec4fc5
   zdharma-continuum/fast-syntax-highlighting 4672ad5dd9ad68a7effc1476d65afb7c584ce2b3
   jeffreytse/zsh-vi-mode 91cafe4a09b6670cb8e761aa413e5f7b9e00816f
