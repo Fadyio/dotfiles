@@ -134,53 +134,24 @@ _zcompile_once() {
 ZPLUGINDIR="$HOME/.zplugins"
 [[ ! -d "$ZPLUGINDIR" ]] && mkdir -p "$ZPLUGINDIR"
 
-# Pinned plugin commits — bump deliberately, don't track moving HEADs.
-typeset -A ZPLUG_PINS=(
-  fadyio/tv-tab 881769921bf0187efe58e554c87cfdb63f8138e6
-  zsh-users/zsh-autosuggestions 85919cd1ffa7d2d5412f6d3fe437ebdbeeec4fc5
-  zdharma-continuum/fast-syntax-highlighting 4672ad5dd9ad68a7effc1476d65afb7c584ce2b3
-  jeffreytse/zsh-vi-mode 91cafe4a09b6670cb8e761aa413e5f7b9e00816f
-)
-ZSH_COMPLETIONS_PIN=989b23277ab33e8d5e82df6aed936e846db9d8b8
-
-# _zplug_checkout <dir> <sha>: fetch one commit shallowly and check it out.
+# _zplug_sync <dir> <url>: clone <url> into <dir> if missing.
 # GIT_TERMINAL_PROMPT=0: a credential prompt can hang every new shell.
-_zplug_checkout() {
-  GIT_TERMINAL_PROMPT=0 git -C "$1" fetch -q --depth=1 origin "$2" && git -C "$1" checkout -q FETCH_HEAD
-}
-
-# _zplug_sync <dir> <url> [sha]: clone <url> into <dir> if missing, then keep
-# it on <sha>. The checked-out pin is recorded in <dir>/.git/zplug-pin and read
-# with $(<file) (no fork), so bumping a pin above re-checks out the plugin on
-# the next shell start, and an unchanged pin costs nothing.
 _zplug_sync() {
-  local dir=$1 url=$2 pin=$3 marker=$1/.git/zplug-pin cur=
-  if [[ ! -d $dir ]]; then
-    print -P "%F{33}▓▒░ Installing ${url:t:r}...%f"
-    GIT_TERMINAL_PROMPT=0 git clone -q --depth=1 "$url" "$dir" || return 1
-  fi
-  [[ -n $pin ]] || return 0
-  if [[ -r $marker ]]; then
-    cur=$(<$marker)
-  else
-    cur=$(git -C "$dir" rev-parse HEAD 2>/dev/null) # one-time, seeds the marker
-  fi
-  if [[ $cur != $pin ]]; then
-    print -P "%F{33}▓▒░ Pinning ${dir:t} to ${pin[1,12]}...%f"
-    _zplug_checkout "$dir" "$pin" || return 1
-  fi
-  [[ $cur == $pin && -r $marker ]] || print -r -- "$pin" >$marker
+  local dir=$1 url=$2
+  [[ -d $dir ]] && return 0
+  print -P "%F{33}▓▒░ Installing ${url:t:r}...%f"
+  GIT_TERMINAL_PROMPT=0 git clone -q --depth=1 "$url" "$dir"
 }
 
 zplug_safe() {
   local repo="$1"
   local dir="$ZPLUGINDIR/${repo:t}"
-  _zplug_sync "$dir" "https://github.com/$repo.git" "${ZPLUG_PINS[$repo]}" || return 1
+  _zplug_sync "$dir" "https://github.com/$repo.git" || return 1
 
   # Explicit file targeting is safer than pure globs. Entry points are
   # zcompiled once (measured: vi-mode ~-4ms, fast-syntax ~-3ms per start;
-  # tv-tab unchanged). Stale .zwc are ignored automatically, and a pin
-  # bump re-checks out the plugin which makes its .zsh newer than the .zwc.
+  # fzf-tab unchanged). Stale .zwc are ignored automatically, and a
+  # plugin update makes its .zsh newer than the .zwc.
   if [[ -f "$dir/${repo:t}.plugin.zsh" ]]; then
     _zcompile_once "$dir/${repo:t}.plugin.zsh"
     source "$dir/${repo:t}.plugin.zsh"
@@ -197,7 +168,7 @@ zplug_safe() {
 }
 
 # ── Completion System ────────────────────────────────────────────────
-_zplug_sync "$ZPLUGINDIR/zsh-completions" https://github.com/zsh-users/zsh-completions.git "$ZSH_COMPLETIONS_PIN"
+_zplug_sync "$ZPLUGINDIR/zsh-completions" https://github.com/zsh-users/zsh-completions.git
 fpath=($ZPLUGINDIR/zsh-completions/src $fpath)
 
 zmodload -i zsh/complist
@@ -229,7 +200,7 @@ _zcache kubectl-completion kubectl completion zsh
 
 # ── Plugins & UI (Strict Load Order Required) ─────────────────────────
 
-zplug_safe "fadyio/tv-tab"
+zplug_safe "fadyio/fzf-tab"
 zplug_safe "zsh-users/zsh-autosuggestions"
 zplug_safe "zdharma-continuum/fast-syntax-highlighting"
 
