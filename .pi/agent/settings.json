@@ -19,17 +19,17 @@
   "outputPad": 0,
   "packages": [
     {
-      "source": "npm:pi-lens",
+      "source": "npm:pi-lens@4.9.0",
       "skills": [
         "!skills/pi-lens-write-ast-grep-rule/SKILL.md",
         "!skills/pi-lens-write-tree-sitter-rule/SKILL.md"
       ]
     },
-    "npm:pi-web-access",
-    "npm:@adeildo/pi-ask-questions",
-    "npm:pi-subagents",
-    "npm:pi-prompt-template-model",
-    "npm:@ff-labs/pi-fff"
+    "npm:pi-web-access@0.49.0",
+    "npm:@adeildo/pi-ask-questions@7.3.3",
+    "npm:pi-subagents@0.91.0",
+    "npm:pi-prompt-template-model@0.12.3",
+    "npm:@ff-labs/pi-fff@0.12.1"
   ],
   "subagents": {
     "defaultModel": "magpie/meta/muse-ember-1.1",

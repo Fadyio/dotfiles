@@ -3,8 +3,14 @@
   "contextInjection": {
     "enabled": false
   },
+  "startup": {
+    "mode": "quick"
+  },
   "widget": {
     "hideWhenClean": true
+  },
+  "ui": {
+    "compactWidget": true
   },
   "lsp": {
     "queryMaxFileLines": 20000
