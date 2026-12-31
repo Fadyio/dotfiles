@@ -32,7 +32,7 @@ require("lazy").setup({
   },
   install = { colorscheme = { "tokyonight", "habamax" } },
   checker = {
-    enabled = true, -- check for plugin updates periodically
+    enabled = false, -- check for plugin updates periodically (disabled: network/git work on startup; run :Lazy check manually)
     notify = false, -- notify on update
   }, -- automatically check for plugin updates
   performance = {
@@ -40,13 +40,18 @@ require("lazy").setup({
       -- disable some rtp plugins
       disabled_plugins = {
         "gzip",
-        -- "matchit",
-        -- "matchparen",
-        -- "netrwPlugin",
+        -- snacks.nvim (LazyVim's default explorer) replaces netrw; :Explore
+        -- would lose its handler, but directories open in snacks.explorer.
+        "netrwPlugin",
         "tarPlugin",
         "tohtml",
         "tutor",
-        "zipPlugin",
+        -- Nvim 0.13 renamed zipPlugin.vim to zip.lua; "zipPlugin" no longer matches.
+        "zip",
+        -- matchit/% motion is unused here; keep matchparen (highlighting).
+        "matchit",
+        -- NOTE: "net" (remote-file BufReadCmd) and "spellfile" deliberately
+        -- kept: tiny, and the remote-file handler is a real feature.
       },
     },
   },

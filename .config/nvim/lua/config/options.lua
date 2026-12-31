@@ -7,3 +7,5 @@ vim.opt.wrap = true
 
 -- Format on save is ON by default in LazyVim. Toggle per-session with
 -- <leader>uf, per-buffer with <leader>uF. Nothing to set here.
+
+vim.g.lazyvim_lua_lsp = "emmylua_ls"
