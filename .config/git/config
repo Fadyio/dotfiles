@@ -6,6 +6,7 @@
 [core]
   editor = nvim
   pager = delta              # Use delta for displaying diffs and logs
+  untrackedCache = true      # Cache untracked-file scans (faster git status / prompt)
 
 [commit]
   gpgsign = true             # Automatically sign all commits with GPG
