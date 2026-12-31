@@ -10,9 +10,8 @@ import {
 	durationText,
 	oneLine,
 	rule,
-	sanitizeToolText,
 } from "./shared.ts";
-import { bashDisplayNotices, parseBash, type BashOutcome } from "./parse.ts";
+import { bashDisplayNotices, parseBash, parseBashLite, type BashOutcome } from "./parse.ts";
 
 const PREVIEW_CAP = 80;
 
@@ -29,6 +28,12 @@ function bashLineCount(outcome: BashOutcome): number {
 	return outcome.lines.length;
 }
 
+type BashLite = ReturnType<typeof parseBashLite>;
+function bashSummaryLite(outcome: BashLite): string {
+	if (outcome.exitCode === 0) return `exit 0 · ${linesText(outcome.lineCount)}`;
+	if (outcome.exitCode !== null) return `exit ${outcome.exitCode} · ${linesText(outcome.lineCount)}`;
+	return outcome.isError ? "failed" : linesText(outcome.lineCount);
+}
 function bashSummary(outcome: BashOutcome): string {
 	const count = bashLineCount(outcome);
 	if (outcome.exitCode === 0) return `exit 0 · ${linesText(count)}`;
@@ -48,24 +53,29 @@ export function renderBashCall(args: Record<string, unknown>, theme: Theme, cont
 }
 
 export function renderBashResult(result: AgentToolResult<unknown>, options: ToolRenderResultOptions, theme: Theme, context: RenderContext) {
-	const outcome = parseBash(result, options.isPartial || context.isPartial);
+	const partial = options.isPartial || context.isPartial;
+	const expanded = options.expanded || context.expanded;
+	// Collapsed renders need only exit code + line count: skip the sanitize
+	// regex passes (raw text is never rendered). Expanded parses sanitize.
+	const lite = expanded ? null : parseBashLite(result, partial);
+	const outcome = expanded ? parseBash(result, partial) : null;
+	const exitCode = (outcome ?? lite)!.exitCode;
 	const dur = durationText(context.durationMs);
 	const args = context.args ?? {};
 	const command = typeof args.command === "string" ? args.command : "";
 	const key = oneLine(command, 72);
-	const isErr = context.isError || !!result.isError || outcome.isError;
-	const summary = bashSummary(outcome);
-	const count = bashLineCount(outcome);
-	const expanded = options.expanded || context.expanded;
+	const isErr = context.isError || !!result.isError || (outcome ?? lite)!.isError;
+	const summary = outcome ? bashSummary(outcome) : bashSummaryLite(lite!);
+	const count = outcome ? bashLineCount(outcome) : lite!.lineCount;
 
 	if (!expanded) {
 		// exitCode null = still running (streaming partial): show the neutral mark, not red ✗.
-		updateCallLine(context, "bash", key, summary, dur, extraOf(args), theme, isErr, outcome.exitCode === null ? null : outcome.exitCode === 0);
+		updateCallLine(context, "bash", key, summary, dur, extraOf(args), theme, isErr, exitCode === null ? null : exitCode === 0);
 		return setResultText(context, "");
 	}
 
-	const exitText = outcome.exitCode !== null ? `exit ${outcome.exitCode}` : isErr ? "failed" : "running";
-	const mark = outcome.exitCode === 0 || (outcome.exitCode === null && !isErr)
+	const exitText = outcome!.exitCode !== null ? `exit ${outcome!.exitCode}` : isErr ? "failed" : "running";
+	const mark = outcome!.exitCode === 0 || (outcome!.exitCode === null && !isErr)
 		? theme.fg("success", "✓")
 		: theme.fg("error", "✗");
 	const out: string[] = [
@@ -73,11 +83,12 @@ export function renderBashResult(result: AgentToolResult<unknown>, options: Tool
 		`${mark} ${theme.fg(isErr ? "error" : "success", exitText)}  (${linesText(count)})`,
 		rule(theme),
 	];
-	// parseBash lines come from parse.ts's Pi-mirrored sanitiser, which now
-	// expands tabs; run them through the shared display sanitiser too so any
-	// tab-bearing line can never reach Text raw (Pi replaceTabs parity).
-	const body = outcome.lines.map((l: string) => theme.fg("toolOutput", sanitizeToolText(l)));
-	const notices = bashNotices(outcome, result.details);
+	// parseBash lines are already sanitized + tab-expanded by parse.ts's
+	// Pi-mirrored sanitiser (sanitizeDisplayText), so render them as-is:
+	// a second sanitizeToolText pass is pure duplication (and this branch
+	// is only reached with the expanded parse, never raw text).
+	const body = outcome!.lines.map((l: string) => theme.fg("toolOutput", l));
+	const notices = bashNotices(outcome!, result.details);
 	const { shown, more } = capLines(body, PREVIEW_CAP);
 	out.push(...shown);
 	if (more > 0) out.push(theme.fg("muted", `… ${more} more lines`));

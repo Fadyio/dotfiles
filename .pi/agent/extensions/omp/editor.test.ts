@@ -268,6 +268,99 @@ describe("grapheme-aware vim motions (real editor: emoji, combining marks, CJK)"
 	});
 });
 
+describe("count cap + paste bound (audit 1: no OOM/hang)", () => {
+	function seed(text: string, col = 0): any {
+		const ed = makeEditor();
+		ed.setText(text);
+		ed.state.cursorLine = 0;
+		ed.state.cursorCol = col;
+		return ed;
+	}
+	const keys = (ed: any, ks: string) => { for (const k of ks) ed.handleInput(k); return ed; };
+	test("9999999p after a yank cannot allocate unbounded output", () => {
+		const ed = seed("hello world");
+		keys(ed, "yw"); // register = "hello " (6 chars)
+		keys(ed, "9999999p");
+		// count capped at 9999: body = 6*9999 = 59994 chars, well under the 1M guard
+		assert.equal(ed.getText().length, 11 + 6 * 9999);
+	});
+	test("999999999u does not spin billions of undos", () => {
+		const ed = seed("ab");
+		keys(ed, "x"); // one real undo step
+		const t0 = performance.now();
+		keys(ed, "999999999u");
+		assert.ok(performance.now() - t0 < 1000, "undo loop must be bounded");
+		// setText pushed a snapshot too; repeated undo walks to the empty floor, then no-ops.
+		assert.equal(ed.getText(), "");
+	});
+	test("paste() skips when the repeated body would exceed 1,000,000 chars", () => {
+		const ed = seed("x");
+		ed.register = { text: "y".repeat(200_000), linewise: false };
+		keys(ed, "9999p");
+		assert.equal(ed.getText(), "x", "oversize paste is dropped, prompt untouched");
+	});
+	test("ordinary counts still work (2x, 12d3w multiplies)", () => {
+		const ed = seed("abcdef");
+		keys(ed, "2x");
+		assert.equal(ed.getText(), "cdef");
+		const ed2 = seed("one two three four five six seven");
+		keys(ed2, "2d3w"); // 2*3 = 6 words deleted
+		assert.equal(ed2.getText(), "seven");
+	});
+});
+
+describe("Enter with a pending command cancels it (audit 2)", () => {
+	function seed(text: string): any {
+		const ed = makeEditor();
+		ed.setText(text);
+		ed.state.cursorLine = 0;
+		ed.state.cursorCol = 0;
+		return ed;
+	}
+	test("r<Enter> keeps the text and stays in normal mode (no submit)", () => {
+		const ed = seed("ab");
+		ed.handleInput("r");
+		ed.handleInput("\r");
+		assert.equal(ed.getText(), "ab");
+		assert.equal(ed.vimMode, "normal");
+	});
+	test("f<Enter> / operator+Enter cancel instead of submitting", () => {
+		for (const pending of ["f", "t", "d"]) {
+			const ed = seed("ab cd");
+			ed.handleInput(pending);
+			ed.handleInput("\r");
+			assert.equal(ed.getText(), "ab cd", `pending ${pending}`);
+			assert.equal(ed.vimMode, "normal");
+		}
+	});
+	test("Enter with no pending command still submits via the base Editor", () => {
+		const ed = seed("ab");
+		let submitted: string | undefined;
+		ed.onSubmit = (v: string) => { submitted = v; };
+		ed.handleInput("\r");
+		assert.equal(submitted, "ab");
+	});
+});
+
+describe("graphemeSpans memoization (audit 4)", () => {
+	test("repeated motions over unchanged text stay correct (cache is read-only)", () => {
+		const ed = makeEditor();
+		ed.setText("héllo monde");
+		ed.state.cursorLine = 0;
+		ed.state.cursorCol = 0;
+		for (const k of "wwbb") ed.handleInput(k);
+		assert.equal(ed.state.cursorCol, 0);
+		ed.handleInput("w");
+		ed.handleInput("b");
+		assert.equal(ed.state.cursorCol, 0);
+		// findChar copies spans before annotating: cache must not be corrupted
+		ed.handleInput("f"); ed.handleInput("o");
+		assert.equal(ed.state.cursorCol, 4);
+		ed.handleInput("w"); // still correct after a findChar on the same text
+		assert.equal(ed.state.cursorCol, 6);
+	});
+});
+
 describe("vim mode fail-safe (real editor)", () => {
 	test("this Pi's editor has every private member vim mode needs", () => {
 		const ed = makeEditor();

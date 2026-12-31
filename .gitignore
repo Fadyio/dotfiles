@@ -21,7 +21,6 @@ patched-src/
 !.pi/agent/keybindings.json
 !.pi/agent/AGENTS.md
 !.pi/agent/web-search.json
-!.pi/agent/pi-fff.json
 !.pi/agent/extensions/
 .pi/agent/extensions/*
 !.pi/agent/extensions/omp/

@@ -40,7 +40,7 @@ const fg = (hex: string, s: string) => `\x1b[38;2;${rgb(hex)}m${s}\x1b[39m`;
 const BG = (hex: string) => `\x1b[48;2;${rgb(hex)}m`;
 /** Rows the base Editor drew last render. */
 function visibleRows(editor: VimEditor): number | undefined {
-	// SAFETY: pi-tui's Editor sets the private renderedVisibleLineCount in every render() (pi-tui 1.11.0);
+	// SAFETY: pi-tui's Editor sets the private renderedVisibleLineCount in every render() (pi-tui 1.12.0);
 	// undefined if a later Pi drops it, and callers fall back to Pi's own layout.
 	const rows = (editor as unknown as { renderedVisibleLineCount?: unknown }).renderedVisibleLineCount;
 	return typeof rows === "number" ? rows : undefined;
@@ -192,12 +192,31 @@ export default function (pi: ExtensionAPI) {
 	// Concrete ui captured at session_start: after runner.invalidate() the
 	// ctx.ui getter throws (assertActive), so shutdown must read this
 	// reference, never ctxRef.ui. Each bind creates a fresh ui object in
-	// 1.11.0, hence why the wrapper is (re)installed per session_start.
+	// 1.12.0, hence why the wrapper is (re)installed per session_start.
 	let uiRef: any;
 	let tuiRef: TUI | undefined;
 	let footerData: ReadonlyFooterDataProvider | undefined;
 	// pi-lens's widget, rendered into the bar instead of under it
 	let lensWidget: { render(width: number): string[]; dispose?(): void; invalidate?(): void } | undefined;
+	// Cached first lens line: pi-lens (4.9.0) mounts ONE widget object via
+	// setWidget and mutates its internal state, signalling changes only by
+	// calling the fake TUI's requestRender (its `renderInvalidator`). So the
+	// cache is keyed on widget identity, invalidated whenever our
+	// requestRender fires while the widget is installed, and TTL-capped at
+	// 1s as a safety net. Renders then call lensWidget.render() at most
+	// ~1/s (plus once per invalidation), not at ~17Hz ticker rate.
+	const LENS_CACHE_MS = 1000;
+	const lensCache = { widget: undefined as unknown, line: "", at: 0, dirty: true };
+	function lensFirstLine(): string {
+		const w = lensWidget;
+		if (!w) return "";
+		const now = Date.now();
+		if (lensCache.widget === w && !lensCache.dirty && now - lensCache.at < LENS_CACHE_MS) return lensCache.line;
+		let line = "";
+		try { line = w.render(200)?.[0] ?? ""; } catch { line = ""; }
+		Object.assign(lensCache, { widget: w, line, at: now, dirty: false });
+		return line;
+	}
 	let workingSince: number | undefined;
 	let ticker: ReturnType<typeof setInterval> | undefined;
 	const git = { staged: 0, unstaged: 0, untracked: 0, inFlight: false, last: 0 };
@@ -205,7 +224,12 @@ export default function (pi: ExtensionAPI) {
 	// Output tokens per second of the latest reply, timed from its first streamed token (see turn_start below).
 	const stream = { firstAt: 0, chars: 0, thinking: false, rate: 0 };
 
-	const requestRender = () => tuiRef?.requestRender();
+	const requestRender = () => {
+		// pi-lens signals widget updates only via this callback (its fake TUI
+		// requestRender), so any render request may carry a fresh lens line.
+		if (lensWidget) lensCache.dirty = true;
+		tuiRef?.requestRender();
+	};
 
 	const disposeLensWidget = () => {
 		// pi-lens components expose invalidate(), not dispose(); call both so
@@ -213,10 +237,11 @@ export default function (pi: ExtensionAPI) {
 		try { lensWidget?.dispose?.(); } catch { /* replaced/dead widget */ }
 		try { lensWidget?.invalidate?.(); } catch { /* replaced/dead widget */ }
 		lensWidget = undefined;
+		Object.assign(lensCache, { widget: undefined, line: "", at: 0, dirty: true });
 	};
 
 	// pi-lens interception, as a handler the single setWidget wrapper on the
-	// per-bind ui object calls through ui.__ompLensHandler. In 1.11.0 each
+	// per-bind ui object calls through ui.__ompLensHandler. In 1.12.0 each
 	// bind creates a fresh ExtensionUIContext (reload does not reuse the ui
 	// object), so the wrapper is installed per session_start and re-pointed
 	// at the live instance; uiRef below keeps the concrete object so
@@ -273,6 +298,12 @@ export default function (pi: ExtensionAPI) {
 	// the last render, keyed on the manager instance / session id and resetting
 	// when the entry count shrinks or the session changes.
 	const costCache = { manager: undefined as unknown, sessionId: undefined as string | undefined, leafId: undefined as string | null | undefined, count: 0, total: 0 };
+	// When getLeafId() is undefined (a future Pi renames it) the leaf-keyed
+	// caches above/below can never hit; fall back to a 500ms time throttle
+	// so renders don't walk the whole session at ticker rate.
+	const FALLBACK_MS = 500;
+	let costFallbackAt = 0;
+	let contextFallbackAt = 0;
 	// Entries Pi's own footer counts: usage records, assistant replies, tool results with
 	// nested usage (subagents, codemode), branch summaries and compactions.
 	function entryCost(entry: SessionEntry): number {
@@ -290,6 +321,8 @@ export default function (pi: ExtensionAPI) {
 		// so the per-frame path skips getEntries(), which copies the whole entry list
 		const leafId = manager?.getLeafId?.();
 		if (manager === costCache.manager && sessionId === costCache.sessionId && leafId !== undefined && leafId === costCache.leafId) return costCache.total;
+		if (leafId === undefined && manager === costCache.manager && sessionId === costCache.sessionId && Date.now() - costFallbackAt < FALLBACK_MS) return costCache.total;
+		costFallbackAt = Date.now();
 		const entries = manager?.getEntries?.() ?? [];
 		if (manager !== costCache.manager || sessionId !== costCache.sessionId || entries.length < costCache.count) {
 			Object.assign(costCache, { manager, sessionId, count: 0, total: 0 });
@@ -314,6 +347,10 @@ export default function (pi: ExtensionAPI) {
 		if (leafId !== undefined && contextCache.sessionId === sessionId && contextCache.leafId === leafId && contextCache.model === model) {
 			return contextCache.usage;
 		}
+		if (leafId === undefined && contextCache.sessionId === sessionId && contextCache.model === model && Date.now() - contextFallbackAt < FALLBACK_MS) {
+			return contextCache.usage;
+		}
+		contextFallbackAt = Date.now();
 		const usage = ctx.getContextUsage?.();
 		Object.assign(contextCache, { sessionId, leafId, model, usage });
 		return usage;
@@ -398,9 +435,9 @@ export default function (pi: ExtensionAPI) {
 		// pi-lens LSP status, colored by its state
 		const lspStatus = stripAnsi(footerData?.getExtensionStatuses?.().get(LSP_STATUS_KEY) ?? "");
 		// first widget line is " pi-lens  ts py  ●2E !1W"; keep what follows the name.
-		// A throwing pi-lens widget must never break the composer render.
-		let lensLine = "";
-		try { lensLine = lensWidget?.render(200)?.[0] ?? ""; } catch { lensLine = ""; }
+		// Cached (see lensFirstLine): no per-frame lens render, and a throwing
+		// widget still cannot break the composer render.
+		const lensLine = lensFirstLine();
 		const lens = stripAnsi(lensLine).replace(/^\s*pi-lens\s*/, "");
 		const lsp = [lspStatus, lens].map((x) => x.replace(/\s+/g, " ").trim()).filter(Boolean).join(G.dot);
 		if (lsp) {
@@ -663,7 +700,7 @@ export default function (pi: ExtensionAPI) {
 		});
 		void refreshGit(true);
 		clearInterval(gitPoll);
-		gitPoll = setInterval(() => void refreshGit(), 5000);
+		gitPoll = setInterval(() => void refreshGit(), 15000); // 15s idle poll; tool_execution_end still forces
 		gitPoll.unref?.();
 	});
 

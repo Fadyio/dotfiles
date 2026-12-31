@@ -12,7 +12,7 @@
 //
 // formatSize/DEFAULT_MAX_BYTES/DEFAULT_MAX_LINES ARE exported from the
 // package root, but local copies are kept below so this module stays Pi-free
-// for plain `node --test` (values pinned to Pi 1.11.0).
+// for plain `node --test` (values pinned to Pi 1.12.0).
 const ANSI_RE = new RegExp(
 	"(?:\\u001B\\][\\s\\S]*?(?:\\u0007|\\u001B\\\\|\\u009C))" +
 		"|(?:\\u001B[_PX][\\s\\S]*?(?:\\u0007|\\u001B\\\\|\\u009C))" +
@@ -38,7 +38,7 @@ export function outputLines(text: string): string[] {
 
 /**
  * Tool notices appended after a blank line ("[N matches limit reached…]").
- * Pi's and pi-fff's ls/find/grep append exactly one trailing line per tool,
+ * Pi's ls/find/grep append exactly one trailing line per tool,
  * and only after a "\n\n" separator — real content that merely starts with
  * "[" (a final "[1, 2, 3]", "[INFO] done") has no such separator and survives.
  */
@@ -116,7 +116,7 @@ function hasBashTruncation(details: unknown): boolean {
 	return d.truncation?.truncated === true || bashFooterMarker(details) !== null;
 }
 
-/** Pi 1.11.0 bash footer shapes (bash.js formatOutput): a single "[Showing … <fullOutput>]" line. */
+/** Pi 1.12.0 bash footer shapes (bash.js formatOutput): a single "[Showing … <fullOutput>]" line. */
 const BASH_FOOTER_RE = /^\[Showing (?:lines \d+-\d+ of \d+|last \S+ of line \d+ \(line is [^)]+\))(?: \([^\]]*\))?\. (?:Full output: .+|Could not save the full output: .+)\]$/;
 
 /**
@@ -173,9 +173,30 @@ export function parseReadText(text: string, details: unknown): ReadOutcome {
  * "\n\nCommand exited with code N"; timeouts/aborts are thrown errors whose
  * text ends with a status line (isError). Streamed partials have no status.
  */
-export function parseBash(result: BashResultLike, isPartial: boolean): BashOutcome {
-	const lines = outputLines(resultTextOf(result));
-	if (isPartial) return { exitCode: null, lines, isError: !!result.isError, notices: [] };
+/**
+ * Outcome without DisplayText lines; `lines` is set only when `expand` asks
+ * for renderable (sanitised) lines. Collapsed/partial renders need only the
+ * exit code, error flag and line count, which the raw text yields exactly:
+ * sanitising only strips ANSI/control chars and expands tabs, none of which
+ * create or destroy `\n`, and CRs are stripped in raw counting instead
+ * (raw lines are split on \n and a trailing \r dropped via outputLines).
+ */
+export interface BashOutcomeLite {
+	exitCode: number | null;
+	isError: boolean;
+	notices: string[];
+	/** Sanitised body lines (only when requested); "" entry stands for each raw body line when not. */
+	lines: string[];
+	/** Body line count without materialising sanitised lines. */
+	lineCount: number;
+}
+function parseBashCore(result: BashResultLike, isPartial: boolean, expanded: boolean): BashOutcomeLite {
+	const clean = expanded;
+	const textOf = (): string => clean ? resultTextOf(result) : rawTextOf(result);
+	const lines = outputLines(textOf());
+	const done = (o: { exitCode: number | null; isError: boolean; notices: string[]; body: string[] }): BashOutcomeLite =>
+		({ exitCode: o.exitCode, isError: o.isError, notices: o.notices, lines: o.body, lineCount: o.body.length });
+	if (isPartial) return done({ exitCode: null, isError: !!result.isError, notices: [], body: lines });
 
 	const status = lines.length ? lines[lines.length - 1]! : "";
 	// Dropping the status line also drops the blank separator before it, so a
@@ -192,16 +213,25 @@ export function parseBash(result: BashResultLike, isPartial: boolean): BashOutco
 	const exited = /^Command exited with code (-?\d+)$/.exec(status);
 	if (exited) {
 		const f = withFooter(dropStatus());
-		return { exitCode: Number(exited[1]), lines: f.body, isError: true, notices: f.notices };
+		return done({ exitCode: Number(exited[1]), isError: true, notices: f.notices, body: f.body });
 	}
 	if (/^Command (timed out|aborted)/.test(status) || status.startsWith("Command terminated")) {
 		const f = withFooter(dropStatus());
-		return { exitCode: null, lines: f.body, isError: true, notices: f.notices };
+		return done({ exitCode: null, isError: true, notices: f.notices, body: f.body });
 	}
 	const details = result.details as { exitCode?: unknown } | undefined;
 	const code = typeof details?.exitCode === "number" ? details.exitCode : 0;
 	const f = withFooter(lines);
-	return { exitCode: code, lines: f.body, isError: !!result.isError, notices: f.notices };
+	return done({ exitCode: code, isError: !!result.isError, notices: f.notices, body: f.body });
+}
+/** Full parse with sanitised display lines (expanded renders, tests). */
+export function parseBash(result: BashResultLike, isPartial: boolean): BashOutcome {
+	const o = parseBashCore(result, isPartial, true);
+	return { exitCode: o.exitCode, lines: o.lines, isError: o.isError, notices: o.notices };
+}
+/** Collapsed/partial parse: no sanitize regex passes; `lines` holds raw body lines (never rendered). */
+export function parseBashLite(result: BashResultLike, isPartial: boolean): BashOutcomeLite {
+	return parseBashCore(result, isPartial, false);
 }
 
 function resultTextOf(result: BashResultLike): string {
@@ -211,11 +241,18 @@ function resultTextOf(result: BashResultLike): string {
 	}
 	return parts.join("\n");
 }
+/** Raw text (CRs normalised to match sanitize's drop) for collapsed counting only; never rendered. */
+function rawTextOf(result: BashResultLike): string {
+	const parts: string[] = [];
+	for (const c of result.content ?? []) {
+		if (c.type === "text") parts.push((c.text ?? "").replace(/\r/g, ""));
+	}
+	return parts.join("\n");
+}
 
-// ── shared detail/limit helpers (built-in + pi-fff shapes) ─────────────
+// ── shared detail/limit helpers (built-in shapes) ─────────────────────
 
 interface ToolDetailsLike {
-	totalMatched?: unknown;
 	matchLimitReached?: unknown;
 	resultLimitReached?: unknown;
 	entryLimitReached?: unknown;
@@ -252,16 +289,14 @@ function numDetail(details: ToolDetailsLike | undefined, key: keyof ToolDetailsL
 }
 
 /**
- * Count label honouring pi-fff's exact totalMatched first, then the built-in
- * limit fields (which only say "at least the limit"): "100+ matches".
+ * Count label honouring the built-in limit fields (which only say "at least
+ * the limit"): "100+ matches"; otherwise the parsed count.
  */
 export function countSummary(
 	parsedCount: number,
 	details: ToolDetailsLike | undefined,
 	format: (n: number) => string,
 ): string {
-	const total = numDetail(details, "totalMatched");
-	if (total !== undefined) return format(total);
 	const limit =
 		numDetail(details, "matchLimitReached") ??
 		numDetail(details, "resultLimitReached") ??
@@ -270,7 +305,7 @@ export function countSummary(
 }
 
 /**
- * Detail truncation notice mirroring Pi 1.11.0's renderer shape. Returns null
+ * Detail truncation notice mirroring Pi 1.12.0's renderer shape. Returns null
  * when there is no truncation, so callers never synthesise a wrong notice.
  * - first line too large: `[First line exceeds <size> limit]`
  * - truncatedBy "lines": `[Truncated: showing X of Y lines (Z line limit)]`
@@ -341,7 +376,7 @@ export function mergeNotices(textNotices: string[], detailNotices: string[]): st
 
 
 /**
- * Bash warnings synthesised from details, mirroring Pi 1.11.0's bash
+ * Bash warnings synthesised from details, mirroring Pi 1.12.0's bash
  * renderer: full-output fact first, then the truncation fact (kind-aware:
  * "showing X of Y lines" for line truncation, "X lines shown (<size> limit)"
  * for byte truncation). Used when the generated text footer was stripped.
@@ -434,46 +469,20 @@ export interface GrepGroup {
 	matches: GrepMatch[];
 }
 
-/**
- * pi-fff annotation suffixes: "  [<git status> in git]" (modified, untracked,
- * staged_new, …) or "  [often touched file]" / "  [VERY often touched file]".
- */
-const ANNOTATION = /^(.*?)\s{2}\[(?:[^\]]+ in git|(?:VERY )?often touched file)\]$/;
-
-/** A whole-line pi-fff banner ("[0 exact matches. Maybe you meant this?]"). */
-const BANNER = /^\[[^\]]*\]$/;
+/** Exact no-results first line: built-in `No matches found`. Exact, so a file named `No matchmaker.ts` still parses as a match. */
+const NO_MATCH = /^No matches found$/;
 
 /**
- * Exact no-results first lines: builtin/pi-fff `No matches found` and pi-fff's
- * two out-of-scope suggestion headers. Exact, so a file named
- * `No matchmaker.ts` still parses as a match.
- */
-const NO_MATCH =
-	/^(?:No matches found$|No matches in the requested scope\. |No matching definitions or other matches found in the requested scope\. )/;
-
-function stripAnnotation(file: string): string {
-	const m = ANNOTATION.exec(file.trim());
-	return m ? m[1]!.trim() : file.trim();
-}
-
-/**
- * Parse a grep result text into file groups. Returns null when the text
- * looks like neither known shape (caller falls back to plain text).
+ * Parse a built-in grep result text into file groups. Returns null when the
+ * text does not match the built-in shape (caller falls back to plain text).
  */
 export function parseGrepOutput(
 	text: string,
 ): { groups: GrepGroup[]; matchCount: number; notices: string[] } | null {
 	const { lines: raw, notices } = stripNotices(outputLines(text));
 	const lines = raw.filter((l) => l.trim() !== "");
-	// pi-fff prepends banners (fuzzy fallback, definition-stage notices).
-	const banners: string[] = [];
-	while (lines.length && BANNER.test(lines[0]!)) banners.push(lines.shift()!);
-	notices.unshift(...banners);
-	if (!lines.length) return banners.length ? { groups: [], matchCount: 0, notices } : null;
-	if (NO_MATCH.test(lines[0]!)) {
-		// No matches, or a pi-fff out-of-scope header followed by suggested paths.
-		return { groups: [], matchCount: 0, notices: lines.length > 1 ? [...notices, ...lines] : notices };
-	}
+	if (!lines.length) return null;
+	if (NO_MATCH.test(lines[0]!)) return { groups: [], matchCount: 0, notices };
 
 	const groups: GrepGroup[] = [];
 	let current: GrepGroup | undefined;
@@ -491,34 +500,7 @@ export function parseGrepOutput(
 	// Built-in ripgrep shape: "path:line: text" / "path-line- text".
 	const builtin = /^(.+?)([:-])(\d+)([:-]) ?(.*)$/;
 
-	// pi-fff shape: a bare file header line, then " N: text" / " N- text".
-	const fffLine = /^ (\d+)([:-]) ?(.*)$/;
-
-	// Detect the shape once per output: any indented fff line means pi-fff,
-	// so non-indented lines are headers; otherwise the built-in shape applies.
-	const isFff = lines.some((l) => fffLine.test(l));
-
-	let currentFile = "";
 	for (const line of lines) {
-		if (isFff) {
-			const fm = fffLine.exec(line);
-			if (fm && currentFile) {
-				anyParsed = true;
-				const isMatch = fm[2] === ":";
-				push(currentFile, Number(fm[1]), fm[3]!, isMatch);
-				if (isMatch) matched++;
-				continue;
-			}
-			if (!fm && /^\S/.test(line)) {
-				currentFile = stripAnnotation(line);
-				current = { file: currentFile, matches: [] };
-				groups.push(current);
-				anyParsed = true;
-				continue;
-			}
-			// Indented line before any header, or unrecognised: keep parsing.
-			continue;
-		}
 		const bm = builtin.exec(line);
 		if (bm && bm[2] === bm[4]) {
 			anyParsed = true;
@@ -527,12 +509,9 @@ export function parseGrepOutput(
 			if (isMatch) matched++;
 			continue;
 		}
-		// Unrecognised line (e.g. a "[notice]" banner): keep parsing the rest.
+		// Unrecognised line: keep parsing the rest.
 	}
-	// Drop header-only groups (e.g. a pi-fff warning banner parsed as a
-	// header) so they never render as empty file groups.
-	const nonEmpty = groups.filter((g) => g.matches.length > 0);
-	return anyParsed ? { groups: nonEmpty, matchCount: matched, notices } : null;
+	return anyParsed ? { groups, matchCount: matched, notices } : null;
 }
 
 // ── find ────────────────────────────────────────────────────────────────
@@ -565,7 +544,7 @@ export function parseFindText(text: string): { files: string[]; none: boolean; n
 	if (lines.length === 1 && lines[0] === "No files found matching pattern") {
 		return { files: [], none: true, notices };
 	}
-	return { files: lines.filter((l) => l !== "").map(stripAnnotation), none: false, notices };
+	return { files: lines.filter((l) => l !== ""), none: false, notices };
 }
 
 // ── edit/write ──────────────────────────────────────────────────────────

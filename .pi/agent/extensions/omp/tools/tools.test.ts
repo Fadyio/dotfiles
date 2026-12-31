@@ -248,6 +248,28 @@ describe("bash rendering (real renderer)", () => {
 		assert.ok(!line.includes("✗"), line);
 		assert.equal(plain(body.text), "");
 	});
+	test("expanded body never carries raw escapes/control chars (single sanitize still strips)", () => {
+		// parse.ts sanitizeDisplayText strips CSI (any final), OSC, DCS/APC and
+		// control chars; the dropped second pass (bash.ts) was pure duplication.
+		// Expanded renders must still be escape-free even for hostile output.
+		const { r, c } = setup();
+		const dirty = "\x1b[31mred\x1b[0m \x1b]8;;https://evil\x07link\x1b]8;;\x07 \x1bPz$qd\x1b\\dcs \x00ctl";
+		const body = r.renderResult(result(dirty), { expanded: true, isPartial: false }, theme, { ...c, expanded: true });
+		const text = linesOf(body).join("\n");
+		assert.ok(!text.includes("\x1b"), "no ESC reaches the expanded body");
+		assert.ok(!text.includes("\x00"), "no control chars reach the expanded body");
+		assert.match(text, /red link dcs ctl/);
+	});
+	test("collapsed dirty output still summarises exit + count without rendering it", () => {
+		const { r, c } = setup();
+		const dirty = "\x1b[31mred\x1b[0m\nsecond\n\nCommand exited with code 3";
+		const body = r.renderResult(result(dirty, { isError: true }), { expanded: false, isPartial: false }, theme, { ...c, isError: true });
+		assert.equal(plain(body.text), "", "collapsed body stays empty (raw text never rendered)");
+		const line = plain(c.state.callComponent.text);
+		assert.match(line, /exit 3/);
+		assert.match(line, /2 lines/);
+		assert.ok(!line.includes("\x1b[31m"), "no raw escape in the call line either");
+	});
 	test("partial result renders running body when expanded", () => {
 		const { r, c } = setup();
 		const body = r.renderResult(result("still going"), { expanded: true, isPartial: true }, theme, { ...c, expanded: true, isPartial: true });

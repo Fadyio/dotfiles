@@ -36,6 +36,7 @@ export function gradientAt(t: number): string {
 }
 /** Pi's footer token format (1.2k, 35k, 1.5M), without a trailing ".0" (1M, not 1.0M). */
 export function formatTokens(count: number): string {
+	if (!Number.isFinite(count)) return "?";
 	if (count < 1000) return `${Math.round(count)}`;
 	if (count < 10_000) return `${(count / 1000).toFixed(1).replace(/\.0$/, "")}k`;
 	if (count < 1_000_000) return `${Math.round(count / 1000)}k`;
@@ -45,6 +46,7 @@ export function formatTokens(count: number): string {
 
 /** $1.48 at or above $1, $0.042 down to a cent, then two significant digits ($0.000029) so cheap replies still move it. */
 export function formatCost(cost: number): string {
+	if (!Number.isFinite(cost)) return "?";
 	if (cost >= 1) return `$${cost.toFixed(2)}`;
 	if (cost >= 0.01 || cost <= 0) return `$${cost.toFixed(3)}`;
 	const decimals = Math.min(8, 1 - Math.floor(Math.log10(cost)));

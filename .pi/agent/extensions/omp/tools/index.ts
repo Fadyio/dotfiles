@@ -1,6 +1,6 @@
 // Tool renderer wiring: pi.registerToolRenderer(resolver) for read, bash,
 // ls, find, grep, edit and write. Never pi.registerTool — Pi's built-in tools
-// and pi-fff own execution. Any other tool returns next().
+// own execution. Any other tool returns next().
 import type { ExtensionAPI, ToolRenderers } from "@earendil-works/pi-coding-agent";
 import { renderBashCall, renderBashResult } from "./bash.ts";
 import { withCallReg } from "./call.ts";

@@ -1,6 +1,6 @@
 ---
 description: Ideas for hackathon projects.
-model: magpie/nebius/moonshotai/Kimi-K3.1-Pro
+model: magpie/meta/muse-ember-1.1
 thinking: high
 skill: agent-reach
 ---

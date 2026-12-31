@@ -18,6 +18,7 @@ import {
 	mergeNotices,
 	outputLines,
 	parseBash,
+	parseBashLite,
 	parseFindText,
 	parseGrepOutput,
 	parseLsText,
@@ -139,30 +140,6 @@ describe("parseGrepOutput", () => {
 		assert.equal(p.groups[1]!.matches[0]!.line, 13);
 		assert.equal(p.groups[1]!.matches[1]!.text, "prev context");
 	});
-	test("pi-fff shape with annotated header", () => {
-		const text = [
-			"src/a.ts  [modified in git]",
-			" 12- prev context",
-			" 13: match line",
-			" 14- next context",
-			"",
-			"src/b.ts",
-			" 1: another",
-		].join("\n");
-		const p = parseGrepOutput(text);
-		assert.ok(p);
-		assert.equal(p.matchCount, 2);
-		assert.equal(p.groups[0]!.file, "src/a.ts");
-		assert.deepEqual(p.groups[0]!.matches.map((m) => [m.line, m.isMatch]), [[12, false], [13, true], [14, false]]);
-		assert.equal(p.groups[1]!.file, "src/b.ts");
-	});
-	test("pi-fff notes-2024-01-x.md header (digits/dashes are not line refs)", () => {
-		const text = ["notes-2024-01-x.md", " 5: dated", "", "[More available. cursor=\"abc\" to continue]"].join("\n");
-		const p = parseGrepOutput(text);
-		assert.ok(p);
-		assert.equal(p.matchCount, 1);
-		assert.equal(p.groups[0]!.file, "notes-2024-01-x.md");
-	});
 	test("No matches", () => {
 		assert.deepEqual(parseGrepOutput("No matches found"), { groups: [], matchCount: 0, notices: [] });
 	});
@@ -171,16 +148,6 @@ describe("parseGrepOutput", () => {
 		assert.ok(p);
 		assert.equal(p.matchCount, 1);
 		assert.equal(p.groups[0]!.file, "No matchmaker.ts");
-	});
-	test("pi-fff 'No matching definitions… in the requested scope' suggestions are notices", () => {
-		const text =
-			"No matching definitions or other matches found in the requested scope. These filenames may be relevant; their contents are unverified:\nsrc/a.ts";
-		assert.deepEqual(parseGrepOutput(text), { groups: [], matchCount: 0, notices: text.split("\n") });
-	});
-	test("header-only fff groups are dropped", () => {
-		const p = parseGrepOutput(["some warning banner", "src/a.ts", " 1: hit"].join("\n"));
-		assert.ok(p);
-		assert.deepEqual(p.groups.map((g) => g.file), ["src/a.ts"]);
 	});
 	test("text notices are returned for the renderer to surface", () => {
 		const p = parseGrepOutput(["a.ts:1: x", "", "[100 matches limit reached. Use limit=200 for more]"].join("\n"));
@@ -191,33 +158,8 @@ describe("parseGrepOutput", () => {
 		assert.equal(parseGrepOutput(""), null);
 		assert.equal(parseGrepOutput("garbage line\nmore garbage"), null);
 	});
-	test("pi-fff untracked header annotation is stripped", () => {
-		const p = parseGrepOutput("src/new.ts  [untracked in git]\n 1: hit");
-		assert.equal(p?.groups[0]!.file, "src/new.ts");
-	});
-	test("pi-fff leading banner is surfaced as a notice", () => {
-		const p = parseGrepOutput("[0 exact matches. Maybe you meant this?]\nsrc/a.ts\n 3: foo\n\n[Continue with cursor=\"x\"]");
-		assert.ok(p);
-		assert.equal(p.matchCount, 1);
-		assert.deepEqual(p.notices, ["[0 exact matches. Maybe you meant this?]", '[Continue with cursor="x"]']);
-	});
-	test("pi-fff banner before No matches found", () => {
-		assert.deepEqual(parseGrepOutput("[No matching definitions or other matches found.]\nNo matches found"), {
-			groups: [],
-			matchCount: 0,
-			notices: ["[No matching definitions or other matches found.]"],
-		});
-	});
-	test("pi-fff out-of-scope suggestions are not parsed as matches", () => {
-		const text = "No matches in the requested scope. These files elsewhere in the indexed project contain the pattern:\nsrc/a.ts\nnotes-2024-01-x.md";
-		const p = parseGrepOutput(text);
-		assert.ok(p);
-		assert.equal(p.matchCount, 0);
-		assert.deepEqual(p.groups, []);
-		assert.deepEqual(p.notices, text.split("\n"));
-	});
-	test("unknown first line, then matches (notice banner tolerated)", () => {
-		const p = parseGrepOutput("[fuzzy notice]\nDockerfile:3: x");
+	test("unknown first line, then matches (unrecognised line skipped)", () => {
+		const p = parseGrepOutput("some notice\nDockerfile:3: x");
 		assert.ok(p);
 		assert.equal(p.matchCount, 1);
 	});
@@ -254,14 +196,6 @@ describe("parseLsText / parseFindText", () => {
 			notices: ["[3 results limit reached. 50.0KB limit reached]"],
 		});
 	});
-	test("pi-fff find annotations are stripped", () => {
-		assert.deepEqual(parseFindText("src/a.ts  [modified in git]\nb.ts  [VERY often touched file]\nc.ts  [staged_new in git]\nd.ts").files, [
-			"src/a.ts",
-			"b.ts",
-			"c.ts",
-			"d.ts",
-		]);
-	});
 	test("a final [1, 2, 3] entry line survives", () => {
 		assert.deepEqual(parseLsText("a\n[1, 2, 3]"), { entries: ["a", "[1, 2, 3]"], empty: false, notices: [] });
 	});
@@ -294,9 +228,8 @@ describe("patternsFor literal default", () => {
 	});
 });
 
-describe("detail helpers (built-in + pi-fff)", () => {
-	test("countSummary prefers totalMatched, then limit+, then parsed", () => {
-		assert.equal(countSummary(3, { totalMatched: 42 }, matchesText), "42 matches");
+describe("detail helpers (built-in)", () => {
+	test("countSummary prefers limit+, then parsed", () => {
 		assert.equal(countSummary(3, { matchLimitReached: 100 }, matchesText), "100 matches+");
 		assert.equal(countSummary(3, { resultLimitReached: 5 }, filesText), "5 files+");
 		assert.equal(countSummary(3, {}, filesText), "3 files");
@@ -321,7 +254,7 @@ describe("detail helpers (built-in + pi-fff)", () => {
 	});
 });
 
-describe("formatSize / truncationNotice kinds (Pi 1.11.0 truncate.js)", () => {
+describe("formatSize / truncationNotice kinds (Pi 1.12.0 truncate.js)", () => {
 	test("formatSize matches Pi", () => {
 		assert.equal(formatSize(512), "512B");
 		assert.equal(formatSize(50 * 1024), "50.0KB");
@@ -475,11 +408,52 @@ describe("contextBar", () => {
 	});
 });
 
+describe("parseBashLite (collapsed: no sanitize passes, same counts/exit)", () => {
+	const res = (text: string, extra: object = {}) => ({ content: [{ type: "text", text }], ...extra });
+	const cases: Array<[string, unknown]> = [
+		["exit 0", res("hello\nworld", { details: { exitCode: 0 } })],
+		["nonzero", res("boom\n\nCommand exited with code 3")],
+		["timeout", res("partial\n\nCommand timed out after 5 seconds")],
+		["aborted", res("x\n\nCommand aborted")],
+		["terminated only", res("Command terminated without an exit code")],
+		["dirty ANSI/tab/CR", res("\x1b[2Kclean\tok\r\nsecond\x00line", { details: { exitCode: 0 } })],
+		["empty", res("")],
+		["trailing blanks", res("a\n\n\n")],
+	];
+	for (const [name, r] of cases) {
+		test(`${name}: lite matches full parse (exit/isError/count)`, () => {
+			const full = parseBash(r as never, false);
+			const lite = parseBashLite(r as never, false);
+			assert.equal(lite.exitCode, full.exitCode);
+			assert.equal(lite.isError, full.isError);
+			assert.equal(lite.lineCount, full.lines.length);
+			assert.deepEqual(lite.notices, full.notices);
+		});
+	}
+	test("partial lite keeps everything, exit null", () => {
+		const lite = parseBashLite(res("still\nrunning"), true);
+		assert.equal(lite.exitCode, null);
+		assert.equal(lite.lineCount, 2);
+	});
+	test("multi-block text joins with \\n like the full parse", () => {
+		const r = { content: [{ type: "text", text: "a" }, { type: "text", text: "b\n\nCommand exited with code 7" }] };
+		const lite = parseBashLite(r, false);
+		const full = parseBash(r, false);
+		assert.equal(lite.exitCode, 7);
+		assert.equal(lite.lineCount, full.lines.length);
+	});
+});
+
 describe("formatCost", () => {
 	test("sub-cent totals keep two significant digits, so cheap replies move it", () => {
 		assert.equal(formatCost(0.000029136), "$0.000029");
 		assert.equal(formatCost(0.000134), "$0.00013");
 		assert.equal(formatCost(0.0042), "$0.0042");
+	});
+	test("non-finite costs render ?, not $NaN/$Infinity", () => {
+		assert.equal(formatCost(Number.NaN), "?");
+		assert.equal(formatCost(Number.POSITIVE_INFINITY), "?");
+		assert.equal(formatCost(Number.NEGATIVE_INFINITY), "?");
 	});
 	test("a cent to a dollar keeps 3 decimals, a dollar and up keeps 2", () => {
 		assert.equal(formatCost(0), "$0.000");
@@ -489,6 +463,11 @@ describe("formatCost", () => {
 });
 
 describe("formatTokens", () => {
+	test("non-finite counts render ?, not NaNM", () => {
+		assert.equal(formatTokens(Number.NaN), "?");
+		assert.equal(formatTokens(Number.POSITIVE_INFINITY), "?");
+		assert.equal(formatTokens(Number.NEGATIVE_INFINITY), "?");
+	});
 	test("matches Pi's footer, without a trailing .0", () => {
 		assert.equal(formatTokens(950), "950");
 		assert.equal(formatTokens(1000), "1k");

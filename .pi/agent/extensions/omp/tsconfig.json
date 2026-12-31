@@ -11,9 +11,9 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "types": ["node"],
-    "typeRoots": ["../../install/releases/1.11.0/node_modules/@types"],
+    "typeRoots": ["../../install/releases/1.12.0/node_modules/@types"],
     "paths": {
-      "@earendil-works/*": ["../../install/releases/1.11.0/node_modules/@earendil-works/*"]
+      "@earendil-works/*": ["../../install/releases/1.12.0/node_modules/@earendil-works/*"]
     }
   },
   "include": ["**/*.ts"]

@@ -8,7 +8,7 @@ import { decodePrintableKey, matchesKey, sliceByColumn, visibleWidth } from "@ea
 type VimMode = "normal" | "insert" | "visual" | "visual-line";
 
 // ── private Editor surface (isolated) ───────────────────────────────
-// pi-tui 1.11.0's Editor keeps its state/layout/undo helpers private; they
+// pi-tui 1.12.0's Editor keeps its state/layout/undo helpers private; they
 // exist at runtime but are not in the public .d.ts. Every such access in
 // this file goes through this one cast so a Pi upgrade breaks in one place.
 interface EditorPriv {
@@ -24,7 +24,7 @@ interface EditorPriv {
 	exitHistoryBrowsing(): void;
 	undo(): void;
 }
-// SAFETY: pi-tui 1.11.0 Editor declares these members private, so they are
+// SAFETY: pi-tui 1.12.0 Editor declares these members private, so they are
 // absent from the public types; the runtime fields/methods verified in
 // editor.js (state, paddingX, lastWidth, scrollOffset,
 // renderedVisibleLineCount, pastes, getVisualLayout, setCursorCol,
@@ -56,7 +56,7 @@ interface PasteMarkerSpan {
 	end: number;
 	id: number;
 }
-// Mirrors pi-tui 1.11.0's PASTE_MARKER_REGEX (editor.js).
+// Mirrors pi-tui 1.12.0's PASTE_MARKER_REGEX (editor.js).
 const PASTE_MARKER_REGEX = /\[paste #(\d+)( (\+\d+ lines|\d+ chars))?\]/g;
 
 /** Spans of paste markers whose id is still valid (present in the Editor's paste map). */
@@ -146,8 +146,16 @@ type Kind = "word" | "punct" | "space";
 // or underscore (so `e\u0301`, `é` and CJK characters are word chars).
 const graphemeSegmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 interface GraphemeSpan { segment: string; index: number; end: number }
+// Single-entry memo keyed on the text: motions within one keystroke (and
+// repeated motions over an unchanged prompt) re-segment the whole buffer
+// otherwise. Callers must not mutate the returned array or its spans;
+// every caller only reads them (findChar copies spans before annotating).
+let graphemeCache: { text: string; spans: GraphemeSpan[] } | undefined;
 function graphemeSpans(text: string): GraphemeSpan[] {
-	return [...graphemeSegmenter.segment(text)].map((s) => ({ segment: s.segment, index: s.index, end: s.index + s.segment.length }));
+	if (graphemeCache?.text === text) return graphemeCache.spans;
+	const spans = [...graphemeSegmenter.segment(text)].map((s) => ({ segment: s.segment, index: s.index, end: s.index + s.segment.length }));
+	graphemeCache = { text, spans };
+	return spans;
 }
 /** Index of the grapheme containing `off` (or the next one when `off` is a boundary). */
 function graphemeIndexAt(spans: readonly GraphemeSpan[], off: number): number {
@@ -490,6 +498,7 @@ export class VimEditor extends CustomEditor {
 	private paste(after: boolean, count: number): void {
 		const { text, linewise } = this.register;
 		if (!text) return;
+		if (text.length * count > 1_000_000) return; // cap: repeat + segmentation would OOM/hang
 		const body = text.repeat(count);
 		const off = this.offset();
 		if (linewise) {
@@ -554,7 +563,13 @@ export class VimEditor extends CustomEditor {
 		const cp = data.codePointAt(0);
 		const key = decoded ?? (cp !== undefined && cp >= 32 && cp !== 127 && isSingleGrapheme(data) ? data : undefined);
 		if (key === undefined) {
-			// Enter, arrows, Ctrl keys, paste: the app and the base editor handle them.
+			// Enter with a pending r/f/t/operator cancels it; never submit (base Editor treats \r as submit).
+			if (this.pending && matchesKey(data, "enter")) {
+				this.pending = "";
+				this.tui.requestRender();
+				return;
+			}
+			// Arrows, Ctrl keys, paste: the app and the base editor handle them.
 			this.pending = "";
 			super.handleInput(data);
 			if (this.mode === "normal") this.clamp();
@@ -574,7 +589,7 @@ export class VimEditor extends CustomEditor {
 		let rest = "";
 		let num = "";
 		const flush = () => {
-			if (num) count *= Number(num);
+			if (num) count = Math.min(count * Number(num), 9999); // cap: sinks like paste()/undo loops must stay bounded
 			num = "";
 		};
 		for (const ch of keys) {
@@ -785,7 +800,7 @@ export class VimEditor extends CustomEditor {
 		const sel = this.selection();
 		if (!sel) return lines;
 		const p = priv(this);
-		// pi-tui 1.11.0 has no buildVisualLineMap; the layout rows come from
+		// pi-tui 1.12.0 has no buildVisualLineMap; the layout rows come from
 		// the private getVisualLayout(lastWidth).rows (editor.js).
 		const map = p.getVisualLayout(p.lastWidth ?? width).rows;
 		const pad = Math.min(p.paddingX, Math.max(0, Math.floor((width - 1) / 2)));

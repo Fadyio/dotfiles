@@ -1,10 +1,4 @@
-// grep rendering. Parses both output shapes:
-//   pi-fff (grouped):
-//     src/a.ts  [modified in git]
-//      12- prev context
-//      13: match line
-//      14- next context
-//   built-in (ripgrep):
+// grep rendering. Parses the built-in (ripgrep) output shape:
 //     src/a.ts:13: match line
 //     src/a.ts-12- prev context
 // Expanded: "N matches", grouped by file (icon + blue bold name), a gutter

@@ -229,6 +229,66 @@ describe("context usage is cached per frame (keyed on session/leaf/entries/model
 	});
 });
 
+describe("lens line cache (audit 3: no per-frame lens render)", () => {
+	test("lensWidget.render runs at most once per second, and refreshes on invalidation", () => {
+		mock.timers.enable({ apis: ["Date"] });
+		try {
+			const { ui, editorFactory, handlers } = bootFooter();
+			let renders = 0;
+			let line = "pi-lens  ts ●2E";
+			ui.setWidget("pi-lens", (_tui: never, _theme: never) => ({
+				render: () => { renders++; return [line]; },
+		}), undefined);
+			const ed = editorFactory(fakeTui(), fakeTheme, fakeKeybindings);
+			ed.setText("hi");
+			const row = () => strip(ed.render(160).at(-1) ?? "");
+			assert.match(row(), /2E/);
+			const afterFirst = renders;
+			assert.ok(afterFirst >= 1);
+			row(); row(); row();
+			assert.equal(renders, afterFirst, "unchanged frames reuse the cached lens line");
+			// pi-lens signals a change by calling the fake TUI requestRender; simulate via a handler that requestRenders.
+			line = "pi-lens  ts ●5E";
+			handlers.thinking_level_select!({}, {});
+			assert.match(row(), /5E/, "invalidated cache shows the new lens line");
+			assert.ok(renders > afterFirst, "exactly one re-render on invalidation");
+			const afterRefresh = renders;
+			row(); row();
+			assert.equal(renders, afterRefresh, "cached again after refresh");
+			mock.timers.tick(1100);
+			row();
+			assert.equal(renders, afterRefresh + 1, "1s TTL safety net re-renders once");
+		} finally { mock.timers.reset(); }
+	});
+});
+
+describe("leafId-undefined fallback throttles recompute (audit 7)", () => {
+	const usage = (id: string, total: number) => ({ type: "message", id, message: { role: "assistant", usage: { cost: { total } } } });
+	test("getEntries/getContextUsage run at most every 500ms when leafId is undefined", () => {
+		mock.timers.enable({ apis: ["Date"] });
+		try {
+			let entryReads = 0;
+			let ctxCalls = 0;
+			const entries = [usage("a", 0.5)];
+			const sessionManager = { getBranch: () => entries, getEntries: () => (entryReads++, entries), getSessionId: () => "s", getLeafId: () => undefined };
+			const { editorFactory } = bootFooter(sessionManager, () => { ctxCalls++; return { tokens: 10, contextWindow: 100, percent: 10 }; });
+			const ed = editorFactory(fakeTui(), fakeTheme, fakeKeybindings);
+			ed.setText("hi");
+			ed.render(160);
+			const e1 = entryReads;
+			const c1 = ctxCalls;
+			assert.ok(e1 >= 1 && c1 >= 1, "first render computes");
+			ed.render(160); ed.render(160); ed.render(160);
+			assert.equal(entryReads, e1, "cost fallback: no re-walk within 500ms");
+			assert.equal(ctxCalls, c1, "context fallback: no recompute within 500ms");
+			mock.timers.tick(600);
+			ed.render(160);
+			assert.equal(entryReads, e1 + 1, "cost recomputes after 500ms");
+			assert.equal(ctxCalls, c1 + 1, "context recomputes after 500ms");
+		} finally { mock.timers.reset(); }
+	});
+});
+
 describe("forwardAutocompleteY (exported from real footer.ts)", () => {
 	test("first autocomplete row maps to base rows+2", () => {
 		// rows=2, filler=0, below=0 → padding=2; first Omp autocomplete row = 2+0+0+3 = 5
