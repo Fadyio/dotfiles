@@ -1,6 +1,60 @@
 # ── Prompt ────────────────────────────────────────────────────────────
+# oh-my-posh init is slow to fork (~13ms) and emits a fresh UUID per run, so
+# its output cannot be cached verbatim like _zcache's. Instead, regenerate
+# only when the binary or config is newer: capture the secondary-prompt
+# assignment, the POSH_MULTILINE_KEEPPROMPT value and the path of omp's own
+# generated script from one real init run. Per shell we then just mint a
+# session id from builtin expansions (no fork) and source omp's script.
+# If the dispatcher's shape ever stops matching, the cache records a
+# fallback marker and we eval the real init as before.
+_omp_cached_init() {
+  local bin=${${:-=oh-my-posh}:A} cfg=$HOME/.ohmyposh.json
+  # Separate local: within one local statement later expansions don't see
+  # earlier assignments (same reason _zcache splits bin/dir from file).
+  local dir=${XDG_CACHE_HOME:-$HOME/.cache}/zsh
+  local file=$dir/oh-my-posh-init.zsh
+  local l1= l2= l3= l4= script= secondary= multiline=
+  if [[ -r $file ]]; then
+    { IFS= read -r l1; IFS= read -r l2; IFS= read -r l3; IFS= read -r l4; } <$file
+  fi
+  script=${l2#\# script:}
+  if [[ $l1 != "# $bin" || $bin -nt $file || $cfg -nt $file || ! -r $script ]]; then
+    mkdir -p $dir
+    chmod 700 $dir 2>/dev/null || true
+    local disp=$(oh-my-posh init zsh --config $cfg)
+    script=${disp##*source }
+    script=${script#\$\'}
+    script=${script%\'}
+    multiline=${disp##*POSH_MULTILINE_KEEPPROMPT=}
+    multiline=${multiline%%;*}
+    if [[ $disp != *"source $'"*"'" || $script == $disp || -z $multiline ]]; then
+      { print -r -- "# $bin"; print -r -- '# fallback:1' } >$file.$$ && mv -f $file.$$ $file && chmod 600 $file
+      return 1
+    fi
+    secondary=$(oh-my-posh print secondary --shell=zsh --eval)
+    {
+      print -r -- "# $bin"
+      print -r -- "# script:$script"
+      print -r -- "# secondary:$secondary"
+      print -r -- "# multiline:$multiline"
+    } >$file.$$ && mv -f $file.$$ $file && chmod 600 $file
+    l3="# secondary:$secondary"
+    l4="# multiline:$multiline"
+  fi
+  [[ $l2 == '# fallback:1' ]] && return 1
+  secondary=${l3#\# secondary:}
+  multiline=${l4#\# multiline:}
+  [[ -n $script && -n $secondary && -n $multiline && -r $script ]] || return 1
+  zmodload zsh/datetime 2>/dev/null
+  local t=${EPOCHREALTIME//[^0-9]}
+  export POSH_SESSION_ID="${t[1,8]}-${t[9,12]}-4${t[13,16]}-${$}-${RANDOM}${RANDOM}"
+  export POSH_CONFIG=$cfg
+  eval "$secondary"
+  POSH_MULTILINE_KEEPPROMPT=$multiline
+  source $script
+}
 if [[ "$TERM_PROGRAM" != "Apple_Terminal" ]] && [[ -n "${commands[oh-my-posh]:-}" ]]; then
-  eval "$(oh-my-posh init zsh --config ~/.ohmyposh.json)"
+  _omp_cached_init || eval "$(oh-my-posh init zsh --config ~/.ohmyposh.json)"
 fi
 
 # ── Environment ───────────────────────────────────────────────────────
@@ -67,6 +121,15 @@ _zcache() {
   source $file
 }
 
+# _zcompile_once <file>: zcompile <file> if its .zwc is missing or stale.
+# A stale .zwc is ignored by zsh automatically, so the worst case of a
+# missed refresh is one slow start, never wrong code. Only the first shell
+# after a change pays the compile cost (~10-35ms, once).
+_zcompile_once() {
+  local f=$1
+  [[ -f $f && ( ! -e $f.zwc || $f -nt $f.zwc ) ]] && zcompile $f 2>/dev/null
+}
+
 # ── Plugin Manager ───────────────────────────────────────────────────
 ZPLUGINDIR="$HOME/.zplugins"
 [[ ! -d "$ZPLUGINDIR" ]] && mkdir -p "$ZPLUGINDIR"
@@ -114,14 +177,22 @@ zplug_safe() {
   local dir="$ZPLUGINDIR/${repo:t}"
   _zplug_sync "$dir" "https://github.com/$repo.git" "${ZPLUG_PINS[$repo]}" || return 1
 
-  # Explicit file targeting is safer than pure globs
+  # Explicit file targeting is safer than pure globs. Entry points are
+  # zcompiled once (measured: vi-mode ~-4ms, fast-syntax ~-3ms per start;
+  # tv-tab unchanged). Stale .zwc are ignored automatically, and a pin
+  # bump re-checks out the plugin which makes its .zsh newer than the .zwc.
   if [[ -f "$dir/${repo:t}.plugin.zsh" ]]; then
+    _zcompile_once "$dir/${repo:t}.plugin.zsh"
     source "$dir/${repo:t}.plugin.zsh"
   elif [[ -f "$dir/${repo:t}.zsh" ]]; then
+    _zcompile_once "$dir/${repo:t}.zsh"
     source "$dir/${repo:t}.zsh"
   else
     local init=("$dir"/*.plugin.zsh(N) "$dir"/*.zsh(N))
-    ((${#init[@]})) && source "${init[1]}"
+    if ((${#init[@]})); then
+      _zcompile_once "${init[1]}"
+      source "${init[1]}"
+    fi
   fi
 }
 
@@ -135,11 +206,14 @@ autoload -Uz compinit
 # rewrites the dump when the completion file count changes, so touch it;
 # otherwise a stale dump makes every shell take the slow path forever.
 _zdump=${ZDOTDIR:-$HOME}/.zcompdump
-if [[ -n $_zdump(#qN.m-1) ]]; then
+if [[ -n $_zdump(#qN.mh-24) ]]; then
   compinit -C -d $_zdump
 else
   compinit -d $_zdump && touch $_zdump
 fi
+# Warm path measured ~8ms faster with a compiled dump; the full path above
+# rewrites the dump, so this also keeps the .zwc in step after a rebuild.
+_zcompile_once $_zdump
 unset _zdump
 autoload -Uz bashcompinit && bashcompinit
 
