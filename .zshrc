@@ -66,6 +66,18 @@ export LC_ALL="en_US.UTF-8"
 export GREP_COLORS="ms=01;31:mc=01;36:sl=:cx=:fn=01;35:ln=01;32:bn=01;32:se=01;33"
 export MANPAGER="nvim +Man!"
 
+# fzf: official Catppuccin Mocha theme (catppuccin/fzf) matching Ghostty,
+# plus the rounded/reverse layout most configs use. Applies everywhere
+# fzf runs (z/cdi included); zoxide's own opts win when _ZO_FZF_OPTS set.
+export FZF_DEFAULT_OPTS=" \
+--color=bg+:#313244,bg:#1E1E2E,spinner:#F5E0DC,hl:#F38BA8 \
+--color=fg:#CDD6F4,header:#F38BA8,info:#CBA6F7,pointer:#F5E0DC \
+--color=marker:#B4BEFE,fg+:#CDD6F4,prompt:#CBA6F7,hl+:#F38BA8 \
+--color=selected-bg:#45475A \
+--color=border:#6C7086,label:#CDD6F4 \
+--height=60% --layout=reverse --border=rounded \
+--prompt='❯ ' --pointer='◆' --marker='✓'"
+
 # ── PATH ──────────────────────────────────────────────────────────────
 export PNPM_HOME="$HOME/Library/pnpm"
 
@@ -206,6 +218,9 @@ zplug_safe "zdharma-continuum/fast-syntax-highlighting"
 
 # Zoxide
 _zcache zoxide-init zoxide init zsh --cmd cd
+# Upstream `--cmd` changes the prefix of both commands (--cmd cd gives
+# `cd` + `cdi`, no `zi`); alias the documented interactive picker to `z`.
+alias z=cdi
 
 # 5. Vi-Mode & Atuin (Conflict Resolution)
 # Current zsh-vi-mode runs 'zvm_after_init_commands' at init (the legacy
