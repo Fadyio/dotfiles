@@ -13,15 +13,19 @@ update_check = true
 ## address of the sync server
 sync_address = "https://api.atuin.sh"
 
-## how often to sync history
-sync_frequency = "6h"
+## how often to sync history (client; daemon has its own below)
+sync_frequency = "1h"
 
-## which search mode to use
-## possible values: prefix, fulltext, fuzzy, skim
-search_mode = "fuzzy"
+## which search mode to use for interactive search
+## possible values: prefix, fulltext, fuzzy, daemon-fuzzy
+## daemon-fuzzy: fzf-style matching from the daemon's in-memory index,
+## ranked by fuzzy score + frecency (frequency/recency of the exact command).
+## Cycle other modes with ctrl-s in the TUI.
+search_mode = "daemon-fuzzy"
 
 ## which filter mode to use
-## possible values: global, host, session, directory
+## possible values: global, host, session, directory, workspace, session-preload
+## global = all hosts/dirs (kept intentionally); cycle with ctrl-r in the TUI.
 filter_mode = "global"
 
 ## which style to use
@@ -30,7 +34,10 @@ style = "compact"
 
 ## the maximum number of lines the interface should take up
 ## set it to 0 to always go full screen
-inline_height = 10
+inline_height = 15
+
+## pressing enter runs the selected command immediately (tab edits it first)
+enter_accept = true
 
 ## what to do when the escape key is pressed when searching
 ## possible values: return-original, return-query
@@ -53,3 +60,30 @@ history_filter = [
   "--token",
   "gh auth token",
 ]
+
+## Columns in the interactive search TUI: time + command only, so long
+## commands get the maximum width. Add "duration"/"directory"/"exit" back
+## here if wanted. Syntax highlighting uses the theme/default ANSI colors.
+[ui]
+columns = ["time", "command"]
+syntax_highlight = true
+
+## Daemon: enables daemon-fuzzy, fast in-memory search, and background sync.
+## On macOS autostart installs a launchd agent
+## (~/Library/LaunchAgents/sh.atuin.daemon.plist).
+[daemon]
+enabled = true
+autostart = true
+sync_frequency = "1h"
+
+[threads]
+enabled = true
+# Picker (Ctrl-T / `atuin resume`) opens on this repo's threads; falls back
+# to global outside a repo or when the repo has none. Ctrl-R cycles
+# all/repo/branch/dir/host inside the picker. Full tool capture, redacted
+# by secrets_filter/history_filter (env/token commands → name only).
+filter_mode = "workspace"
+capture_tools = true
+# Threads picker takes the full screen (0 = fullscreen per docs) so titles
+# span the whole terminal; history search keeps inline_height = 15 above.
+inline_height = 0
