@@ -208,8 +208,18 @@ zplug_safe "zdharma-continuum/fast-syntax-highlighting"
 _zcache zoxide-init zoxide init zsh --cmd cd
 
 # 5. Vi-Mode & Atuin (Conflict Resolution)
-# Vi-mode lazy-loads and wipes out external keybindings. We MUST use
-# 'zvm_after_init' to load Atuin and custom binds so they survive the wipe.
+# Current zsh-vi-mode runs 'zvm_after_init_commands' at init (the legacy
+# zvm_after_init() function is no longer called). Register ours there, and
+# init at sourcing time instead of first-prompt precmd so Atuin binds exist
+# from the first prompt. Re-sourcing must not re-wrap zvm widgets (recursion
+# spam: zvm_update_cursor/zvm_widget_wrapper FUNCNEST errors) — guard it.
+typeset -gA _ZRC_LOADED
+if [[ -n ${_ZRC_LOADED[zvm]} ]]; then
+  zplug_safe "jeffreytse/zsh-vi-mode"
+else
+  _ZRC_LOADED[zvm]=1
+fi
+ZVM_INIT_MODE=sourcing
 function zvm_after_init() {
   _zcache atuin-init atuin init zsh
 
@@ -222,6 +232,8 @@ function zvm_after_init() {
   bindkey -a "\e[3~" delete-char
 }
 zplug_safe "jeffreytse/zsh-vi-mode"
+typeset -ga zvm_after_init_commands
+(( ${#zvm_after_init_commands} )) || zvm_after_init_commands=(zvm_after_init)
 
 # Fork-free drop-in for zsh-vi-mode's zvm_define_widget. Upstream runs
 # $(zle -l -L) once per widget (48 subshells, ~40ms per shell). This reads
